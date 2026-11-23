@@ -1,0 +1,29 @@
+# Random Seeds for Reproducibility
+
+# Data generator seed (used in VASOTONIN_generate_corrected_v2.py)
+generator_seed: 20261123
+
+# MI imputation seeds
+mi_seeds:
+  base: 20261123
+  # Each imputation uses base + imputation_index
+
+# MNAR sensitivity seeds
+mnar_seeds:
+  delta_adjusted: 20261123
+  j2r: 20261124
+
+# Optimization seeds (for MMRM)
+mmrm_seed: 20261125
+
+# Subgroup analysis seed
+subgroup_seed: 20261126
+
+# Safety analysis seed
+safety_seed: 20261127
+
+# Verification seed
+verification_seed: 20261128
+
+# All seeds derived from base for full reproducibility
+base_seed: 20261123

@@ -1,0 +1,95 @@
+# VASOTONIN Analysis Configuration
+
+# Study identification
+study: "VASOTONIN"
+protocol: "VST-301"
+sap_version: "2.0"
+sap_sha256: "fcc0fe23b3518b3c5591d0d2d4b50d658f7a95ac04186b335dff9a585fdbf78a"
+
+# Input data
+dataset_file: "VASOTONIN_synthetic_corrected_v2.csv"
+dataset_sha256: "82abced9da313661308b71d27e2c9164b06229cec45264fb19678d52beaf50fd"
+generator_file: "VASOTONIN_generate_corrected_v2.py"
+generator_sha256: "bc409122d2ffc8a5541b4e01313698084211df4246004d419cb96c14fbe85e5c"
+
+# Design parameters
+n_subjects: 272
+n_arms: 2
+n_per_arm: 136
+n_sites: 12
+visits: [2, 4, 8, 12]
+baseline_visit: 0
+strata:
+  - name: "sbp"
+    levels: ["low", "high"]
+    threshold: 150
+  - name: "age"
+    levels: ["young", "old"]
+    threshold: 60
+
+# Analysis parameters
+alpha: 0.05
+primary_endpoint: "sbp_wk12"
+secondary_endpoints: ["dbp_wk12", "responder_wk12", "hr_wk12"]
+multiplicity_method: "fixed_sequence"
+
+# MMRM parameters
+mmrm:
+  covariance: "unstructured"
+  estimation: "REML"
+  df_method: "residual_approximation"  # Kenward-Roger preferred but not implemented
+  fallback_covariance: "heterogeneous_ar1"
+  include_post_discontinuation: true
+  include_post_rescue: true
+
+# Multiple Imputation
+mi:
+  n_imputations: 100
+  method: "PMM"  # Predictive Mean Matching
+  pooling: "Rubin_Barnard_Rubin"
+  outcomes: ["sbp_wk12", "dbp_wk12"]
+
+# MNAR Sensitivity
+mnar:
+  delta_grid: [-10, -8, -6, -4, -2, 0, 2, 4, 6, 8, 10]
+  j2r_imputations: 50
+
+# Safety
+safety:
+  denominator: "all_randomized"
+  ae_categories:
+    - "any_teae"
+    - "serious_ae"
+    - "ae_discontinuation"
+    - "dizziness_ae"
+    - "hypotension_ae"
+    - "hyperkalemia_ae"
+    - "cough_ae"
+    - "headache_ae"
+    - "fatigue_ae"
+    - "other_ae"
+  ci_method: "Newcombe"
+
+# Subgroups
+subgroups:
+  - "randomization_stratum_sbp"
+  - "randomization_stratum_age"
+  - "sex"
+  - "race"
+site_analysis: true
+
+# Independent verification
+verification:
+  method: "GLS_same_covariance"
+  tolerance_estimate: 1e-4
+  tolerance_se: 1e-3
+
+# Evidence mode
+evidence_mode: "LOCAL_ONLY"
+vaults:
+  - "hermes-second-brain"
+  - "hermes-wiki"
+
+# Output
+output_dir: "results/local_only"
+report_format: "markdown"

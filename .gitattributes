@@ -1,0 +1,50 @@
+# Git Attributes for VASOTONIN Analysis Repository
+
+# Text files - ensure LF line endings
+*.md text eol=lf
+*.txt text eol=lf
+*.py text eol=lf
+*.yaml text eol=lf
+*.yml text eol=lf
+*.json text eol=lf
+*.csv text eol=lf
+*.cff text eol=lf
+*.rst text eol=lf
+
+# Documentation
+docs/** text eol=lf
+reports/** text eol=lf
+
+# Source code
+src/** text eol=lf
+scripts/** text eol=lf
+tests/** text eol=lf
+config/** text eol=lf
+
+# Binary files - do not modify
+*.docx binary
+*.pdf binary
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.ico binary
+*.woff binary
+*.woff2 binary
+*.ttf binary
+*.eot binary
+
+# Large data files - use LFS if needed
+inputs/frozen/*.csv filter=lfs diff=lfs merge=lfs -text
+inputs/frozen/*.docx filter=lfs diff=lfs merge=lfs -text
+inputs/frozen/*.py filter=lfs diff=lfs merge=lfs -text
+
+# Lock files
+*.lock text eol=lf
+
+# Export ignore
+.gitattributes export-ignore
+.gitignore export-ignore
+README.md export-ignore
+LICENSE export-ignore
+CITATION.cff export-ignore

@@ -1,0 +1,39 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it as below."
+authors:
+  - family-names: Baradez
+    given-names: Marc-Olivier
+    orcid: "https://orcid.org/0000-0000-0000-0000"
+title: "VASOTONIN Synthetic Hypertension Study - Reproducible Analysis"
+version: 1.0.0
+doi: ""
+date-released: 2026-11-23
+url: "https://github.com/mobaradez314/vasotonin-synthetic-sap-reproducible-analysis"
+repository-code: "https://github.com/mobaradez314/vasotonin-synthetic-sap-reproducible-analysis"
+license: "MIT"
+keywords:
+  - "clinical-trial"
+  - "statistical-analysis"
+  - "reproducible-research"
+  - "MMRM"
+  - "multiple-imputation"
+  - "synthetic-data"
+  - "hypertension"
+  - "VASOTONIN"
+references:
+  - type: "software"
+    title: "SciPy"
+    url: "https://scipy.org"
+    version: "1.13"
+  - type: "software"
+    title: "NumPy"
+    url: "https://numpy.org"
+    version: "1.26"
+  - type: "software"
+    title: "pandas"
+    url: "https://pandas.pydata.org"
+    version: "2.2"
+  - type: "software"
+    title: "statsmodels"
+    url: "https://www.statsmodels.org"
+    version: "0.15"

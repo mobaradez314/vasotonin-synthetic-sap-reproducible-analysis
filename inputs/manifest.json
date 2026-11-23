@@ -1,0 +1,41 @@
+{
+  "project": "vasotonin-synthetic-sap-reproducible-analysis",
+  "created": "2026-11-23T16:15:00Z",
+  "description": "Immutable input inventory for VASOTONIN synthetic hypertension study (VST-301)",
+  "files": [
+    {
+      "path": "inputs/frozen/VASOTONIN_Statistical_Analysis_Plan_v2.docx",
+      "sha256": "fcc0fe23b3518b3c5591d0d2d4b50d658f7a95ac04186b335dff9a585fdbf78a",
+      "size_bytes": 49219,
+      "modified": "2026-11-23T16:12:21.999419101Z",
+      "description": "Statistical Analysis Plan v2.0 for synthetic VASOTONIN Phase III hypertension simulation",
+      "role": "governing_sap"
+    },
+    {
+      "path": "inputs/frozen/VASOTONIN_synthetic_corrected_v2.csv",
+      "sha256": "82abced9da313661308b71d27e2c9164b06229cec45264fb19678d52beaf50fd",
+      "size_bytes": 120318,
+      "modified": "2026-11-23T16:12:22.003419347Z",
+      "description": "Synthetic participant-level clinical trial dataset, 272 rows x 102 columns",
+      "role": "primary_dataset"
+    },
+    {
+      "path": "inputs/frozen/VASOTONIN_generate_corrected_v2.py",
+      "sha256": "bc409122d2ffc8a5541b4e01313698084211df4246004d419cb96c14fbe85e5c",
+      "size_bytes": 13510,
+      "modified": "2026-11-23T16:12:22.007419592Z",
+      "description": "Deterministic data generator for independent regeneration (SEED=20261123, N=272)",
+      "role": "generator_script"
+    }
+  ],
+  "dataset_verification": {
+    "expected_rows": 272,
+    "expected_columns": 102,
+    "expected_arms": { "0": 136, "1": 136 },
+    "expected_sites": 12,
+    "expected_visits": [2, 4, 8, 12]
+  },
+  "source_directory": "/mnt/c/Users/Marc-Olivier Baradez/Documents/Fake vasotonin clinical trial",
+  "integrity_verified": true,
+  "verification_timestamp": "2026-11-23T16:15:00Z"
+}
