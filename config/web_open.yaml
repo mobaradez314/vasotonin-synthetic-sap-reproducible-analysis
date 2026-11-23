@@ -1,0 +1,65 @@
+# WEB_OPEN Mode Configuration
+# Uses live web search for methodological evidence from authoritative sources
+
+mode: "WEB_OPEN"
+description: "Independent external literature, regulator guidance, software docs via live web. No vault access."
+
+web_sources:
+  - category: "regulator_guidance"
+    sources:
+      - name: "ICH E9(R1) Addendum"
+        url: "https://database.ich.org/sites/default/files/E9-R1_Step4_Guideline_2019_1203.pdf"
+        trust_tier: 1
+      - name: "EMA Missing Data Guideline"
+        url: "https://www.ema.europa.eu/en/scientific-guidelines/missing-data-confirmatory-clinical-trials"
+        trust_tier: 1
+      - name: "FDA Multiple Imputation Guidance"
+        url: "https://www.fda.gov/media/135695/download"
+        trust_tier: 1
+      - name: "FDA Multiplicity Guidance"
+        url: "https://www.fda.gov/media/135696/download"
+        trust_tier: 1
+
+  - category: "methods_literature"
+    sources:
+      - name: "Mallinckrodt et al. 2012 - MMRM for longitudinal"
+        search_query: "Mallinckrodt MMRM longitudinal clinical trial"
+        trust_tier: 2
+      - name: "Rubin 1987 - Multiple Imputation"
+        search_query: "Rubin Multiple Imputation 1987"
+        trust_tier: 2
+      - name: "Carpenter & Kenward 2013 - MI book"
+        search_query: "Carpenter Kenward Multiple Imputation book"
+        trust_tier: 2
+      - name: "White et al. 2011 - MICE guidance"
+        search_query: "White Royston Wood multiple imputation chained equations guidance"
+        trust_tier: 2
+      - name: "Kenward-Roger df original paper"
+        search_query: "Kenward Roger small sample inference fixed effects REML"
+        trust_tier: 2
+
+  - category: "software_docs"
+    sources:
+      - name: "R mmrm package vignette"
+        url: "https://cran.r-project.org/web/packages/mmrm/vignettes/mmrm.html"
+        trust_tier: 2
+      - name: "statsmodels MixedLM docs"
+        url: "https://www.statsmodels.org/stable/examples/notebooks/generated/mixed_lm.html"
+        trust_tier: 2
+      - name: "SAS PROC MIXED documentation"
+        url: "https://documentation.sas.com/doc/en/pgmsascdc/9.4_3.5/statug/statug_mixed_details.htm"
+        trust_tier: 2
+
+evidence_retrieval:
+  strategy: "targeted_search -> verify_primary_source -> log_receipt"
+  conflict_resolution: "document_both_sources; regulator > methods_lit > software_docs"
+
+prohibited:
+  - vault_access (hermes-second-brain, hermes-wiki)
+  - local_only_evidence_reuse
+  - private_vault_modification
+
+output_dir: "results/web_open"
+evidence_ledger: "evidence/web_open/ledger.csv"
+search_receipts: "evidence/web_open/search_receipts.json"
+manifest: "evidence/web_open/manifest.json"

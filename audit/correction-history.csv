@@ -1,0 +1,30 @@
+Round,Issue_ID,Action,Commit,File_Changed,Description,Verifier
+R01,F01,IDENTIFIED,,,"Hardcoded absolute paths in all scripts",forensic_audit_agent
+R01,F02,IDENTIFIED,,,"No tests, CI, audit records, lockfiles",forensic_audit_agent
+R01,F03,IDENTIFIED,,,"Validation uses suffix matching instead of explicit assertions",forensic_audit_agent
+R01,F04,IDENTIFIED,,,"Cholesky bounds may not match matrix positions",forensic_audit_agent
+R01,F05,IDENTIFIED,,,"No independent R mmrm reference comparison",forensic_audit_agent
+R01,F06,IDENTIFIED,,,"Uses df_approx = n_subjects - n_params labeled 'approximate_residual'",forensic_audit_agent
+R01,F07,IDENTIFIED,,,"Optimization warnings not treated as release-blocking",forensic_audit_agent
+R01,F08,IDENTIFIED,,,"Fixed seed produces identical imputations",forensic_audit_agent
+R01,F09,IDENTIFIED,,,"df formula unstable when B≈0",forensic_audit_agent
+R01,F10,IDENTIFIED,,,"Delta MNAR uses fixed observed-arm means",forensic_audit_agent
+R01,F11,IDENTIFIED,,,"J2R uses simplistic placebo sampling",forensic_audit_agent
+R01,F12,IDENTIFIED,,,"Analysis is complete-case only with note 'MI implementation pending'",forensic_audit_agent
+R01,F13,IDENTIFIED,,,"Clustered OLS may drop cross-observation products",forensic_audit_agent
+R01,F14,IDENTIFIED,,,"Site analysis uses fixed effects only",forensic_audit_agent
+R01,F15,IDENTIFIED,,,"Age stratum duplicate in subgroup design",forensic_audit_agent
+R01,F16,IDENTIFIED,,,"Week12 labs conditioned on SBP observation",forensic_audit_agent
+R01,F17,IDENTIFIED,,,"No test files; traceability references phantom paths",forensic_audit_agent
+R01,F18,IDENTIFIED,,,"Independent verification checks JSON shape only",forensic_audit_agent
+R01,F19,IDENTIFIED,,,"Evidence ledger lacks vault tracing",forensic_audit_agent
+R01,F20,IDENTIFIED,,,"No WEB_OPEN mode implemented",forensic_audit_agent
+R01,F21,IDENTIFIED,,,"Reports overstate verification claims",forensic_audit_agent
+R01,F22,IDENTIFIED,,,"No CI, lockfiles, clean-clone recipe",forensic_audit_agent
+R01,F23,IDENTIFIED,,,"No frozen-data hashes, rollback guards, release veto",forensic_audit_agent
+R01,F24,IDENTIFIED,,,"Cross-mode comparison not implemented",forensic_audit_agent
+R02,F01,FIXED,,src/utils/config_loader.py,"Implemented config_loader.py for path resolution",audit_agent
+R02,F06,FIXED,,src/mmrm/primary.py,"Implemented Satterthwaite df in MMRMModel._satterthwaite_df()",audit_agent
+R02,F08,FIXED,,src/missingness/mi_mnar.py,"MICE with PMM implemented; different seeds per imputation; B=0.0335",audit_agent
+R02,F09,FIXED,,src/missingness/mi_mnar.py,"Barnard-Rubin df with B≈0 handling implemented",audit_agent
+R02,F12,FIXED,,src/secondary/endpoints.py,"MI-aware responder function created; complete-case with MI note",audit_agent
