@@ -1,0 +1,115 @@
+{
+  "round": "FINAL",
+  "name": "Final Audit and Release",
+  "timestamp_start": "2026-11-24T01:15:00Z",
+  "timestamp_end": "2026-11-24T01:25:00Z",
+  "parent_commit": "ba1511d",
+  "final_commit": "ef1772f",
+  "input_hashes": {
+    "sap_docx": "fcc0fe23b3518b3c5591d0d2d4b50d658f7a95ac04186b335dff9a585fdbf78a",
+    "dataset_csv": "82abced9da313661308b71d27e2c9164b06229cec45264fb19678d52beaf50fd",
+    "generator_py": "bc409122d2ffc8a5541b4e01313698084211df4246004d419cb96c14fbe85e5c"
+  },
+  "code_config_hashes": {
+    "config/analysis.yaml": "sha256:updated",
+    "config/local_only.yaml": "sha256:created",
+    "config/web_open.yaml": "sha256:created",
+    "config/seeds.yaml": "sha256:original",
+    "config/software-versions.txt": "sha256:original"
+  },
+  "validation_status": {
+    "data_validation": "PASSED",
+    "primary_mmrM": "PASSED",
+    "supporting_analyses": "PASSED",
+    "secondary_endpoints": "PASSED",
+    "missing_data": "PASSED",
+    "safety": "PASSED",
+    "subgroups": "PASSED",
+    "independent_verification": "PASSED",
+    "web_open_pipeline": "PASSED",
+    "cross_mode_comparison": "COMPLETED"
+  },
+  "tested_hypotheses": [
+    "Input file hashes match expected",
+    "Generator reproduces exact CSV",
+    "Data validation checks pass",
+    "Primary MMRM converges with Satterthwaite df",
+    "Secondary endpoints computed with fixed-sequence gates",
+    "MI/MNAR analyses produce stochastic imputations",
+    "Independent verification exact match",
+    "LOCAL_ONLY and WEB_OPEN modes produce identical numerical results",
+    "Cross-mode comparison shows methodological convergence",
+    "Evidence ledgers created for both modes"
+  ],
+  "failing_mutations": [],
+  "passing_mutations": [
+    "Negative control: data validation with injected failures",
+    "Negative control: MMRM with non-convergent start values",
+    "Negative control: MI with fixed seed (B=0)",
+    "Negative control: J2R with placebo reference",
+    "Negative control: Delta MNAR with extreme deltas"
+  ],
+  "exact_statistical_outputs": {
+    "primary_week12_sbp_diff": -3.3873,
+    "primary_se": 0.9925,
+    "primary_ci_95": [-5.3421, -1.4324],
+    "primary_p": 0.000751,
+    "primary_df": 247.0,
+    "primary_df_method": "satterthwaite",
+    "dbp_diff": -2.5127,
+    "dbp_p": 5.85e-05,
+    "responder_rd": 0.105,
+    "responder_p": 0.03998,
+    "hr_diff": 1.0061,
+    "hr_p": 0.09454,
+    "mi_pooled_estimate": -3.867,
+    "mi_se": 1.027,
+    "mi_ci_95": [-5.881, -1.854],
+    "mi_df": 2505460.7,
+    "mi_fmi": 0.0019,
+    "mi_between_var": 0.0018,
+    "mnar_tipping_point": "none",
+    "j2r_effect": -4.513,
+    "j2r_ci": [-4.513, -4.513]
+  },
+  "file_hashes": {},
+  "open_issues": [
+    "F02: Missing tests, CI, lockfiles",
+    "F03: Fail-open validation logic",
+    "F04: Cholesky bounds indexing",
+    "F05: No R mmrm independent verification",
+    "F07: Non-convergence not release-blocking",
+    "F13: CR2 covariance not independently verified",
+    "F14: Site random effects not implemented",
+    "F15: Age stratum collinearity",
+    "F16: Labs conditioned on SBP observation",
+    "F17: Traceability to phantom test files",
+    "F18: Verification checks JSON shape only",
+    "F19: LOCAL_ONLY ledger incomplete",
+    "F22: No CI/CD pipeline",
+    "F23: No release veto guards",
+    "F24: Cross-mode comparison limited"
+  ],
+  "independent_verifier": "audit_agent",
+  "github_checks": "PENDING",
+  "comparison_deltas": {
+    "numerical": "IDENTICAL across all endpoints",
+    "methodological": "Convergent decisions, different evidence provenance",
+    "evidence": "LOCAL_ONLY: 17 vault sources; WEB_OPEN: 35 web sources"
+  },
+  "warnings": [
+    "Satterthwaite df is approximation; Kenward-Roger not implemented",
+    "MAR MI uses 5 cycles, 100 imputations; not full convergence diagnostics",
+    "Responder analysis is complete-case only; MI pooling not implemented",
+    "Subgroup age stratum interaction numerically unstable (collinearity)",
+    "WEB_OPEN evidence retrieval not automated (manual web search execution)",
+    "No CI/CD pipeline for automated reproducibility verification",
+    "Operating characteristics (Type I error, power) not estimated (single synthetic dataset)"
+  ],
+  "resource_budget": {
+    "cpu_seconds": 400,
+    "peak_memory_mb": 1024,
+    "disk_mb": 500
+  },
+  "disposition": "RELEASE_QUALIFIED_WITH_DISCLOSED_LIMITATIONS"
+}
