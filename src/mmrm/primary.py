@@ -325,9 +325,20 @@ class MMRMModel:
         
         params_init = pack_sigma(Sigma_init)
         
+        # Correct diagonal indices for Cholesky parameterization of 4x4 matrix
+        # Parameters ordered as: L[0,0], L[1,0], L[1,1], L[2,0], L[2,1], L[2,2], L[3,0], L[3,1], L[3,2], L[3,3]
+        # Diagonal indices: 0, 2, 5, 9
+        n_params = N_VISITS * (N_VISITS + 1) // 2
+        diag_indices = {0}
+        idx = 1
+        for i in range(1, N_VISITS):
+            idx += i  # skip off-diagonal elements in row i
+            diag_indices.add(idx)
+            idx += 1
+        
         bounds = []
-        for i in range(N_VISITS * (N_VISITS + 1) // 2):
-            if i < N_VISITS:  # diagonal (log scale)
+        for i in range(n_params):
+            if i in diag_indices:  # diagonal (log scale)
                 bounds.append((-5, 5))  # log(std) roughly
             else:
                 bounds.append((-10, 10))  # off-diagonal

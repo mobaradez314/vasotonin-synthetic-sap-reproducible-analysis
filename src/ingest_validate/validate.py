@@ -352,8 +352,10 @@ def check_post_discontinuation_rescue(df: pd.DataFrame) -> Dict[str, Any]:
     """Verify post-discontinuation and post-rescue indicators.
     
     Note: In the generator, post_discontinuation_wk{w} and post_rescue_wk{w} are set based on
-    the scheduled visit day (with jitter) for ALL visits including missed ones.
+    the ACTUAL visit day (with jitter) for observed visits, and based on scheduled visit day
+    for missed visits (since missed visits don't have actual days).
     For observed visits, they should match actual visit_day vs discontinuation/rescue day.
+    For missed visits, they should match scheduled visit_target_day vs discontinuation/rescue day.
     """
     results = {}
     
@@ -361,6 +363,7 @@ def check_post_discontinuation_rescue(df: pd.DataFrame) -> Dict[str, Any]:
         disc_day = pd.to_numeric(df['treatment_discontinuation_day'].replace('', np.nan), errors='coerce')
         rescue_day = pd.to_numeric(df['rescue_start_day'].replace('', np.nan), errors='coerce')
         visit_day = pd.to_numeric(df[f'visit_day_wk{w}'].replace('', np.nan), errors='coerce')
+        scheduled_day = df[f'visit_target_day_wk{w}']  # nominal day
         missed = pd.to_numeric(df[f'missed_wk{w}'].replace('', np.nan), errors='coerce') == 1
         post_disc = pd.to_numeric(df[f'post_discontinuation_wk{w}'].replace('', np.nan), errors='coerce') == 1
         post_rescue = pd.to_numeric(df[f'post_rescue_wk{w}'].replace('', np.nan), errors='coerce') == 1
@@ -379,14 +382,18 @@ def check_post_discontinuation_rescue(df: pd.DataFrame) -> Dict[str, Any]:
             results[f'wk{w}_post_disc_observed_correct'] = True
             results[f'wk{w}_post_rescue_observed_correct'] = True
         
-        # For ALL visits: the flag is set based on scheduled visit timing (generator design)
-        # This is informational - not a validation failure if missed visits have flags set
-        scheduled_day = df[f'visit_target_day_wk{w}']  # nominal day
-        expected_post_disc_all = disc_day.notna() & (scheduled_day > disc_day)
-        results[f'wk{w}_post_disc_all_matches_scheduled'] = bool((expected_post_disc_all == post_disc).all())
-        
-        expected_post_rescue_all = rescue_day.notna() & (scheduled_day > rescue_day)
-        results[f'wk{w}_post_rescue_all_matches_scheduled'] = bool((expected_post_rescue_all == post_rescue).all())
+        # For MISSED visits only: the flag is set based on scheduled visit timing
+        if missed.any():
+            expected_post_disc_miss = disc_day[missed].notna() & (scheduled_day[missed] > disc_day[missed])
+            actual_post_disc_miss = post_disc[missed]
+            results[f'wk{w}_post_disc_missed_correct'] = bool((expected_post_disc_miss == actual_post_disc_miss).all())
+            
+            expected_post_rescue_miss = rescue_day[missed].notna() & (scheduled_day[missed] > rescue_day[missed])
+            actual_post_rescue_miss = post_rescue[missed]
+            results[f'wk{w}_post_rescue_missed_correct'] = bool((expected_post_rescue_miss == actual_post_rescue_miss).all())
+        else:
+            results[f'wk{w}_post_disc_missed_correct'] = True
+            results[f'wk{w}_post_rescue_missed_correct'] = True
     
     return results
 
@@ -515,13 +522,12 @@ def run_all_checks() -> Dict[str, Any]:
         result = func(df)
         report['checks'][name] = result
         
-        # Determine if check passed
+        # Determine if check passed - check ALL boolean values in result
         passed = True
         for key, value in result.items():
-            if key.endswith('_ok') or key.endswith('_correct') or key.endswith('_matches') or key.endswith('_consistent') or key.endswith('_balanced') or key.endswith('_in_range') or key == 'no_sentinels' or key == 'has_literal_none':
-                if isinstance(value, bool) and not value:
-                    passed = False
-                    print(f"    FAIL: {key} = {value}")
+            if isinstance(value, bool) and not value:
+                passed = False
+                print(f"    FAIL: {key} = {value}")
         
         if passed:
             print(f"    PASS")
