@@ -1,5 +1,5 @@
 {
-  "timestamp": "2026-11-24T00:38:19.856002Z",
+  "timestamp": "2026-11-24T09:30:39.197997Z",
   "input_file": "/home/mobaradez/vasotonin-analysis/inputs/frozen/VASOTONIN_synthetic_corrected_v2.csv",
   "input_sha256": "82abced9da313661308b71d27e2c9164b06229cec45264fb19678d52beaf50fd",
   "generator_sha256": "bc409122d2ffc8a5541b4e01313698084211df4246004d419cb96c14fbe85e5c",
@@ -496,20 +496,20 @@
     "post_discontinuation_rescue": {
       "wk2_post_disc_observed_correct": true,
       "wk2_post_rescue_observed_correct": true,
-      "wk2_post_disc_all_matches_scheduled": true,
-      "wk2_post_rescue_all_matches_scheduled": true,
+      "wk2_post_disc_missed_correct": true,
+      "wk2_post_rescue_missed_correct": true,
       "wk4_post_disc_observed_correct": true,
       "wk4_post_rescue_observed_correct": true,
-      "wk4_post_disc_all_matches_scheduled": true,
-      "wk4_post_rescue_all_matches_scheduled": true,
+      "wk4_post_disc_missed_correct": true,
+      "wk4_post_rescue_missed_correct": true,
       "wk8_post_disc_observed_correct": true,
       "wk8_post_rescue_observed_correct": true,
-      "wk8_post_disc_all_matches_scheduled": true,
-      "wk8_post_rescue_all_matches_scheduled": false,
+      "wk8_post_disc_missed_correct": true,
+      "wk8_post_rescue_missed_correct": true,
       "wk12_post_disc_observed_correct": true,
       "wk12_post_rescue_observed_correct": true,
-      "wk12_post_disc_all_matches_scheduled": true,
-      "wk12_post_rescue_all_matches_scheduled": true
+      "wk12_post_disc_missed_correct": true,
+      "wk12_post_rescue_missed_correct": true
     },
     "randomization_balance": {
       "strata_balance": {

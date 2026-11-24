@@ -1,36 +1,32 @@
 query_name,rank,url,title,trust_tier,accessed
-mmrm_unstructured_kenward_roger,1,https://openpharma.github.io/mmrm/v0.2.2,Mixed Models for Repeated Measures • mmrm,2,2026-11-24T00:33:32.191861Z
-mmrm_unstructured_kenward_roger,2,https://pharmasug.org/proceedings/2015/SP/PharmaSUG-2015-SP02.pdf,MMRM: Macro for Selecting Best Covariance Structure,2,2026-11-24T00:33:32.191879Z
-mmrm_unstructured_kenward_roger,3,https://www.beshstat.eu/beshstatng/help/latest/methods/mixed-models-for-repeated-measures-mmrm,BESHStat MMRM Overview,2,2026-11-24T00:33:32.191882Z
-mmrm_unstructured_kenward_roger,4,https://pubmed.ncbi.nlm.nih.gov/26265765,Comparison of bias-corrected covariance estimators for MMRM,1,2026-11-24T00:33:32.191884Z
-mmrm_satterthwaite_df,1,https://metricgate.com/blogs/satterthwaite-vs-kenward-roger-df,Satterthwaite vs Kenward-Roger Degrees of Freedom,2,2026-11-24T00:33:32.191886Z
-mmrm_satterthwaite_df,2,https://www.stata.com/features/overview/small-sample-mixed-models,Denominator degrees of freedom for mixed models | Stata,2,2026-11-24T00:33:32.191888Z
-mmrm_satterthwaite_df,3,https://people.math.aau.dk/~rw/Undervisning/Mat6F12/Handouts/kenwardroger97.pdf,Kenward-Roger 1997 original paper,1,2026-11-24T00:33:32.191890Z
-mice_pmm_multiple_imputation,1,https://statisticelle.com/impute-cluster-trials,MICE with PMM for Cluster Randomized Trials,2,2026-11-24T00:33:32.191892Z
-mice_pmm_multiple_imputation,2,https://stats.oarc.ucla.edu/r/faq/how-do-i-perform-multiple-imputation-using-predictive-mean-matching-in-r,How to perform Multiple Imputation using PMM in R,2,2026-11-24T00:33:32.191894Z
-mice_pmm_multiple_imputation,3,https://statisticalhorizons.com/predictive-mean-matching,Imputation by Predictive Mean Matching: Promise & Peril,2,2026-11-24T00:33:32.191896Z
-mice_pmm_multiple_imputation,4,https://arxiv.org/html/2506.22981v1,PMM Can Be Severely Biased When MAR,1,2026-11-24T00:33:32.191898Z
-barnard_rubin_df,1,https://rdrr.io/cran/rbmi/man/rubin_df.html,Barnard-Rubin degrees of freedom in rbmi package,2,2026-11-24T00:33:32.191899Z
-barnard_rubin_df,2,https://stefvanbuuren.name/fimd/sec-whyandwhen.html,Stef van Buuren - Why and when multiple imputation works,2,2026-11-24T00:33:32.191901Z
-barnard_rubin_df,3,https://pmc.ncbi.nlm.nih.gov/articles/PMC2862970,Inference from Multiple Imputation for Missing Data Using Mixtures of Normals,1,2026-11-24T00:33:32.191903Z
-barnard_rubin_df,4,https://casrai.org/guides/rubins-rules-pooling-imputed-estimates,Rubin's Rules for Pooling Imputed Estimates — CASRAI,2,2026-11-24T00:33:32.191905Z
-delta_adjusted_mnar,1,https://statsally.com/case-studies/mnar-sensitivity-analysis-after-multiple-imputation,MNAR Sensitivity Analysis After Multiple Imputation,2,2026-11-24T00:33:32.191907Z
-delta_adjusted_mnar,2,https://pharmasug.org/proceedings/2019/ST/PharmaSUG-2019-ST-103.pdf,SAS V9.4 MNAR statement for multiple imputations,2,2026-11-24T00:33:32.191908Z
-delta_adjusted_mnar,3,https://casrai.org/guides/pattern-mixture-models-mnar-sensitivity-analysis,Pattern-Mixture Models for MNAR Sensitivity — CASRAI,2,2026-11-24T00:33:32.191910Z
-jump_to_reference,1,https://pmc.ncbi.nlm.nih.gov/articles/PMC5796638,Reference-based sensitivity analysis via multiple imputation for longitudinal trials,1,2026-11-24T00:33:32.191912Z
-jump_to_reference,2,https://www.clinicalbiostats.com/tutorials/reference-based-multiple-imputation,Reference-Based Multiple Imputation Methods: A Practical Guide,2,2026-11-24T00:33:32.191914Z
-jump_to_reference,3,https://cran.r-project.org/web/packages/RefBasedMI/RefBasedMI.pdf,RefBasedMI: Reference-Based Imputation for Longitudinal Data,2,2026-11-24T00:33:32.191916Z
-jump_to_reference,4,https://onlinelibrary.wiley.com/doi/10.1002/sim.10301,Reference-Based Multiple Imputation for Longitudinal Binary Data,1,2026-11-24T00:33:32.191917Z
-fixed_sequence_multiplicity,1,https://meddeviceguide.com/blog/multiplicity-multiple-endpoints-medical-device-clinical-trials-guide,Multiplicity and Multiple-Endpoint Testing in Medical Device Clinical Trials,2,2026-11-24T00:33:32.191922Z
-fixed_sequence_multiplicity,2,http://onbiostatistics.blogspot.com/2012/07/multiplicity-adjustments-gatekeeping.html,"On Biostatistics: Gatekeeping, Fixed-Sequence, Fallback",2,2026-11-24T00:33:32.191927Z
-fixed_sequence_multiplicity,3,https://www.clinicalbiostats.com/tutorials/biostatistics/gatekeeping-procedures-for-multiple-endpoints,Gatekeeping Procedures for Multiple Endpoints,2,2026-11-24T00:33:32.191928Z
-fixed_sequence_multiplicity,4,https://web.njit.edu/~wguo/Math654_2012/DTB_Chapter5.pdf,Chapter 5 - Gatekeeping Procedures in Clinical Trials,1,2026-11-24T00:33:32.191930Z
-responder_analysis_missing,1,https://www.clinicalbiostats.com/tutorials/biostatistics/fda-guidance-on-missing-data-in-clinical-trials,FDA Guidance on Missing Data in Clinical Trials,1,2026-11-24T00:33:32.191932Z
-responder_analysis_missing,2,https://www.medrxiv.org/content/10.1101/2025.03.26.25324679.full,Handling Missing Data in Participants with a Baseline but No Post-baseline Data,2,2026-11-24T00:33:32.191934Z
-responder_analysis_missing,3,https://www.quanticate.com/blog/tipping-point-analysis-in-multiple-imputation-for-missing-data,Tipping Point Analysis in Clinical Trials,2,2026-11-24T00:33:32.191936Z
-clustered_cr2_covariance,1,http://jepusto.github.io/clubSandwich/reference/vcovCR.html,Cluster-robust variance-covariance matrix — vcovCR • clubSandwich,2,2026-11-24T00:33:32.191938Z
-clustered_cr2_covariance,2,https://cran.r-project.org/package=sandwich/vignettes/sandwich-CL.pdf,An Object-Oriented Implementation of Clustered Covariances in R,2,2026-11-24T00:33:32.191939Z
-clustered_cr2_covariance,3,https://cscu.cornell.edu/wp-content/uploads/clust.pdf,Analysis of Clustered Data - Cornell,2,2026-11-24T00:33:32.191941Z
-site_random_effects,1,https://pmc.ncbi.nlm.nih.gov/articles/PMC7006144,Mixed model for cluster randomized trials: simulation study,1,2026-11-24T00:33:32.191943Z
-site_random_effects,2,https://www.stat.cmu.edu/~hseltman/309/Book/chapter15.pdf,Chapter 15 Mixed Models - CMU,2,2026-11-24T00:33:32.191944Z
-site_random_effects,3,https://m-clark.github.io/mixed-models-with-R/random_intercepts.html,Mixed Models with R - Random Intercepts,2,2026-11-24T00:33:32.191946Z
+mmrm_unstructured_kenward_roger,1,https://openpharma.github.io/mmrm/v0.2.2,Mixed Models for Repeated Measures • mmrm,2,2026-11-24T09:30:34.622553Z
+mmrm_unstructured_kenward_roger,2,https://pharmasug.org/proceedings/2015/SP/PharmaSUG-2015-SP02.pdf,MMRM: Macro for Selecting Best Covariance Structure,2,2026-11-24T09:30:34.622569Z
+mmrm_unstructured_kenward_roger,3,https://www.beshstat.eu/beshstatng/help/latest/methods/mixed-models-for-repeated-measures-mmrm,BESHStat MMRM Overview,2,2026-11-24T09:30:34.622572Z
+mmrm_unstructured_kenward_roger,4,https://pubmed.ncbi.nlm.nih.gov/26265765,Comparison of bias-corrected covariance estimators for MMRM,1,2026-11-24T09:30:34.622574Z
+mmrm_satterthwaite_df,1,https://metricgate.com/blogs/satterthwaite-vs-kenward-roger-df,Satterthwaite vs Kenward-Roger Degrees of Freedom,2,2026-11-24T09:30:34.622576Z
+mmrm_satterthwaite_df,2,https://www.stata.com/features/overview/small-sample-mixed-models,Denominator degrees of freedom for mixed models | Stata,2,2026-11-24T09:30:34.622578Z
+mmrm_satterthwaite_df,3,https://people.math.aau.dk/~rw/Undervisning/Mat6F12/Handouts/kenwardroger97.pdf,Kenward-Roger 1997 original paper,1,2026-11-24T09:30:34.622579Z
+mice_pmm_multiple_imputation,1,https://statisticelle.com/impute-cluster-trials,MICE with PMM for Cluster Randomized Trials,2,2026-11-24T09:30:34.622581Z
+mice_pmm_multiple_imputation,2,https://pubmed.ncbi.nlm.nih.gov/32228491,Multiple imputation by predictive mean matching in cluster-randomized trials,1,2026-11-24T09:30:34.622582Z
+mice_pmm_multiple_imputation,3,https://www.statsmodels.org/devel/imputation.html,Multiple Imputation with Chained Equations — statsmodels,2,2026-11-24T09:30:34.622584Z
+barnard_rubin_df,1,https://rdrr.io/cran/rbmi/man/rubin_df.html,Barnard-Rubin degrees of freedom in rbmi package,2,2026-11-24T09:30:34.622586Z
+barnard_rubin_df,2,https://stefvanbuuren.name/fimd/sec-whyandwhen.html,Stef van Buuren - Why and when multiple imputation works,2,2026-11-24T09:30:34.622588Z
+barnard_rubin_df,3,https://pmc.ncbi.nlm.nih.gov/articles/PMC2862970,Inference from Multiple Imputation for Missing Data Using Mixtures of Normals,1,2026-11-24T09:30:34.622589Z
+delta_adjusted_mnar,1,https://statsally.com/case-studies/mnar-sensitivity-analysis-after-multiple-imputation,MNAR Sensitivity Analysis After Multiple Imputation,2,2026-11-24T09:30:34.622591Z
+delta_adjusted_mnar,2,https://pharmasug.org/proceedings/2019/ST/PharmaSUG-2019-ST-103.pdf,SAS V9.4 MNAR statement for multiple imputations,2,2026-11-24T09:30:34.622592Z
+delta_adjusted_mnar,3,https://www.clinicalbiostats.com/tutorials/pattern-mixture-models-mnar-sensitivity-analysis,Pattern-Mixture Models for MNAR Sensitivity — CASRAI,2,2026-11-24T09:30:34.622594Z
+jump_to_reference,1,https://pmc.ncbi.nlm.nih.gov/articles/PMC5796638,Reference-based sensitivity analysis via multiple imputation for longitudinal trials,1,2026-11-24T09:30:34.622599Z
+jump_to_reference,2,https://cran.r-project.org/web/packages/RefBasedMI/RefBasedMI.pdf,RefBasedMI: Reference-Based Imputation for Longitudinal Data,2,2026-11-24T09:30:34.622601Z
+jump_to_reference,3,https://www.clinicalbiostats.com/tutorials/biostatistics/reference-based-multiple-imputation-methods,Reference-Based Multiple Imputation Methods: A Practical Guide,2,2026-11-24T09:30:34.622602Z
+fixed_sequence_multiplicity,1,https://meddeviceguide.com/blog/multiplicity-multiple-endpoints-medical_device-clinical-trials-guide,Multiplicity and Multiple-Endpoint Testing in Medical Device Clinical Trials,2,2026-11-24T09:30:34.622604Z
+fixed_sequence_multiplicity,2,http://onbiostatistics.blogspot.com/2012/07/multiplicity-adjustments-gatekeeping.html,"On Biostatistics: Gatekeeping, Fixed-Sequence, Fallback",2,2026-11-24T09:30:34.622606Z
+fixed_sequence_multiplicity,3,https://www.clinicalbiostats.com/tutorials/biostatistics/gatekeeping-procedures-for-multiple-endpoints,Gatekeeping Procedures for Multiple Endpoints,2,2026-11-24T09:30:34.622607Z
+responder_analysis_missing,1,https://pmc.ncbi.nlm.nih.gov/articles/PMC6659229,Imputation strategies when a continuous outcome is to be dichotomized for responder analysis,1,2026-11-24T09:30:34.622609Z
+responder_analysis_missing,2,https://www.clinicalbiostats.com/tutorials/biostatistics/fda-guidance-on-missing-data-in-clinical-trials,FDA Guidance on Missing Data in Clinical Trials,1,2026-11-24T09:30:34.622611Z
+responder_analysis_missing,3,https://www.quanticate.com/blog/tipping-point-analysis-in-multiple-imputation-for-missing-data,Tipping Point Analysis in Clinical Trials,2,2026-11-24T09:30:34.622612Z
+clustered_cr2_covariance,1,http://jepusto.github.io/clubSandwich/reference/vcovCR.html,Cluster-robust variance-covariance matrix — vcovCR • clubSandwich,2,2026-11-24T09:30:34.622614Z
+clustered_cr2_covariance,2,https://link.springer.com/article/10.3758/s13428-021-01627-0,Using cluster-robust standard errors when analyzing group-randomized trials with few clusters,1,2026-11-24T09:30:34.622617Z
+clustered_cr2_covariance,3,https://cran.r-project.org/package=sandwich/vignettes/sandwich-CL.pdf,An Object-Oriented Implementation of Clustered Covariances in R,2,2026-11-24T09:30:34.622619Z
+site_random_effects,1,https://pmc.ncbi.nlm.nih.gov/articles/PMC7006144,Mixed model for cluster randomized trials: simulation study,1,2026-11-24T09:30:34.622621Z
+site_random_effects,2,https://m-clark.github.io/mixed-models-with-R/random_intercepts.html,Mixed Models with R - Random Intercepts,2,2026-11-24T09:30:34.622623Z
+site_random_effects,3,https://m-clark.github.io/mixed-models-with-R/random_intercepts.html,Mixed Models with R - Random Intercepts,2,2026-11-24T09:30:34.622624Z

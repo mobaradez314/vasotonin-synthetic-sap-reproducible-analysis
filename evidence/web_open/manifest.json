@@ -1,8 +1,8 @@
 {
   "mode": "WEB_OPEN",
-  "timestamp": "2026-11-24T00:33:32.193332Z",
+  "timestamp": "2026-11-24T09:30:34.623839Z",
   "queries_executed": 10,
-  "total_sources": 35,
+  "total_sources": 31,
   "evidence_ledger": "/home/mobaradez/vasotonin-analysis/evidence/web_open/ledger.csv",
   "search_receipts": "/home/mobaradez/vasotonin-analysis/evidence/web_open/search_receipts.json",
   "prohibited_vault_access": true,
