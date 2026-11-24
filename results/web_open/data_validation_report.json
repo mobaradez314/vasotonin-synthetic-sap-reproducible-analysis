@@ -1,0 +1,563 @@
+{
+  "timestamp": "2026-11-24T00:38:19.856002Z",
+  "input_file": "/home/mobaradez/vasotonin-analysis/inputs/frozen/VASOTONIN_synthetic_corrected_v2.csv",
+  "input_sha256": "82abced9da313661308b71d27e2c9164b06229cec45264fb19678d52beaf50fd",
+  "generator_sha256": "bc409122d2ffc8a5541b4e01313698084211df4246004d419cb96c14fbe85e5c",
+  "checks": {
+    "basic_structure": {
+      "n_rows": 272,
+      "n_cols": 102,
+      "rows_ok": true,
+      "cols_ok": true
+    },
+    "treatment_balance": {
+      "arm_counts": {
+        "1": 136,
+        "0": 136
+      },
+      "arms_balanced": true,
+      "label_mapping": {
+        "0": [
+          "Placebo"
+        ],
+        "1": [
+          "Vasotonin 10 mg"
+        ]
+      },
+      "labels_correct": true
+    },
+    "sites": {
+      "n_sites": 12,
+      "site_counts": {
+        "SITE-01": 21,
+        "SITE-02": 19,
+        "SITE-03": 22,
+        "SITE-04": 27,
+        "SITE-05": 25,
+        "SITE-06": 20,
+        "SITE-07": 21,
+        "SITE-08": 24,
+        "SITE-09": 21,
+        "SITE-10": 27,
+        "SITE-11": 21,
+        "SITE-12": 24
+      },
+      "sites_ok": true
+    },
+    "stratification": {
+      "stratum_sbp_values": [
+        "high",
+        "low"
+      ],
+      "stratum_age_values": [
+        "old",
+        "young"
+      ],
+      "strata_sbp_ok": true,
+      "strata_age_ok": true,
+      "stratum_cross": {
+        "old": {
+          "high": 56,
+          "low": 36
+        },
+        "young": {
+          "high": 87,
+          "low": 93
+        }
+      }
+    },
+    "unique_subjects": {
+      "unique_subjects": 272,
+      "duplicates": 0,
+      "unique_ok": true
+    },
+    "missing_encoding": {
+      "alcohol_values": [
+        "Heavy",
+        "Light",
+        "Moderate",
+        "None"
+      ],
+      "has_literal_none": true,
+      "none_count": 81,
+      "sentinel_check": {
+        "age": {
+          "min": 22.0,
+          "has_sentinel": false
+        },
+        "height_cm": {
+          "min": 151.5,
+          "has_sentinel": false
+        },
+        "weight_kg": {
+          "min": 50.8,
+          "has_sentinel": false
+        },
+        "bmi": {
+          "min": 19.44,
+          "has_sentinel": false
+        },
+        "sbp_baseline": {
+          "min": 140.4,
+          "has_sentinel": false
+        },
+        "dbp_baseline": {
+          "min": 90.1,
+          "has_sentinel": false
+        },
+        "hr_baseline": {
+          "min": 52.0,
+          "has_sentinel": false
+        },
+        "egfr_ml_min_1_73m2": {
+          "min": 51.1,
+          "has_sentinel": false
+        },
+        "creatinine_baseline_mg_dl": {
+          "min": 0.55,
+          "has_sentinel": false
+        },
+        "potassium_baseline_mmol_l": {
+          "min": 3.64,
+          "has_sentinel": false
+        },
+        "alt_baseline_u_l": {
+          "min": 8.8,
+          "has_sentinel": false
+        },
+        "ast_baseline_u_l": {
+          "min": 8.8,
+          "has_sentinel": false
+        },
+        "hba1c_pct": {
+          "min": 4.6,
+          "has_sentinel": false
+        },
+        "total_cholesterol_mg_dl": {
+          "min": 117.3,
+          "has_sentinel": false
+        },
+        "ldl_cholesterol_mg_dl": {
+          "min": 58.2,
+          "has_sentinel": false
+        },
+        "diabetes": {
+          "min": 0.0,
+          "has_sentinel": false
+        },
+        "ckd": {
+          "min": 0.0,
+          "has_sentinel": false
+        },
+        "statin_use": {
+          "min": 0.0,
+          "has_sentinel": false
+        },
+        "aspirin_use": {
+          "min": 0.0,
+          "has_sentinel": false
+        },
+        "nsaid_use": {
+          "min": 0.0,
+          "has_sentinel": false
+        },
+        "treatment_arm": {
+          "min": 0.0,
+          "has_sentinel": false
+        },
+        "randomization_sequence_in_stratum": {
+          "min": 1.0,
+          "has_sentinel": false
+        },
+        "treatment_discontinued": {
+          "min": 0.0,
+          "has_sentinel": false
+        },
+        "treatment_discontinuation_day": {
+          "min": 22.0,
+          "has_sentinel": false
+        },
+        "ae_discontinuation": {
+          "min": 0.0,
+          "has_sentinel": false
+        },
+        "study_withdrawn": {
+          "min": 0.0,
+          "has_sentinel": false
+        },
+        "study_withdrawal_day": {
+          "min": 40.0,
+          "has_sentinel": false
+        },
+        "rescue_antihypertensive": {
+          "min": 0.0,
+          "has_sentinel": false
+        },
+        "rescue_start_day": {
+          "min": 39.0,
+          "has_sentinel": false
+        },
+        "any_teae": {
+          "min": 0.0,
+          "has_sentinel": false
+        },
+        "teae_count": {
+          "min": 0.0,
+          "has_sentinel": false
+        },
+        "serious_ae": {
+          "min": 0.0,
+          "has_sentinel": false
+        },
+        "dizziness_ae": {
+          "min": 0.0,
+          "has_sentinel": false
+        },
+        "hypotension_ae": {
+          "min": 0.0,
+          "has_sentinel": false
+        },
+        "hyperkalemia_ae": {
+          "min": 0.0,
+          "has_sentinel": false
+        },
+        "cough_ae": {
+          "min": 0.0,
+          "has_sentinel": false
+        },
+        "headache_ae": {
+          "min": 0.0,
+          "has_sentinel": false
+        },
+        "fatigue_ae": {
+          "min": 0.0,
+          "has_sentinel": false
+        },
+        "other_ae": {
+          "min": 0.0,
+          "has_sentinel": false
+        },
+        "visit_target_day_wk2": {
+          "min": 14.0,
+          "has_sentinel": false
+        },
+        "visit_day_wk2": {
+          "min": 9.0,
+          "has_sentinel": false
+        },
+        "missed_wk2": {
+          "min": 0.0,
+          "has_sentinel": false
+        },
+        "post_discontinuation_wk2": {
+          "min": 0.0,
+          "has_sentinel": false
+        },
+        "post_rescue_wk2": {
+          "min": 0.0,
+          "has_sentinel": false
+        },
+        "sbp_wk2": {
+          "min": 122.9,
+          "has_sentinel": false
+        },
+        "dbp_wk2": {
+          "min": 79.2,
+          "has_sentinel": false
+        },
+        "hr_wk2": {
+          "min": 48.0,
+          "has_sentinel": false
+        },
+        "adherence_wk2": {
+          "min": 0.45,
+          "has_sentinel": false
+        },
+        "visit_target_day_wk4": {
+          "min": 28.0,
+          "has_sentinel": false
+        },
+        "visit_day_wk4": {
+          "min": 23.0,
+          "has_sentinel": false
+        },
+        "missed_wk4": {
+          "min": 0.0,
+          "has_sentinel": false
+        },
+        "post_discontinuation_wk4": {
+          "min": 0.0,
+          "has_sentinel": false
+        },
+        "post_rescue_wk4": {
+          "min": 0.0,
+          "has_sentinel": false
+        },
+        "sbp_wk4": {
+          "min": 117.3,
+          "has_sentinel": false
+        },
+        "dbp_wk4": {
+          "min": 79.7,
+          "has_sentinel": false
+        },
+        "hr_wk4": {
+          "min": 48.0,
+          "has_sentinel": false
+        },
+        "adherence_wk4": {
+          "min": 0.0,
+          "has_sentinel": false
+        },
+        "visit_target_day_wk8": {
+          "min": 56.0,
+          "has_sentinel": false
+        },
+        "visit_day_wk8": {
+          "min": 51.0,
+          "has_sentinel": false
+        },
+        "missed_wk8": {
+          "min": 0.0,
+          "has_sentinel": false
+        },
+        "post_discontinuation_wk8": {
+          "min": 0.0,
+          "has_sentinel": false
+        },
+        "post_rescue_wk8": {
+          "min": 0.0,
+          "has_sentinel": false
+        },
+        "sbp_wk8": {
+          "min": 123.5,
+          "has_sentinel": false
+        },
+        "dbp_wk8": {
+          "min": 78.5,
+          "has_sentinel": false
+        },
+        "hr_wk8": {
+          "min": 50.0,
+          "has_sentinel": false
+        },
+        "adherence_wk8": {
+          "min": 0.0,
+          "has_sentinel": false
+        },
+        "visit_target_day_wk12": {
+          "min": 84.0,
+          "has_sentinel": false
+        },
+        "visit_day_wk12": {
+          "min": 79.0,
+          "has_sentinel": false
+        },
+        "missed_wk12": {
+          "min": 0.0,
+          "has_sentinel": false
+        },
+        "post_discontinuation_wk12": {
+          "min": 0.0,
+          "has_sentinel": false
+        },
+        "post_rescue_wk12": {
+          "min": 0.0,
+          "has_sentinel": false
+        },
+        "sbp_wk12": {
+          "min": 120.3,
+          "has_sentinel": false
+        },
+        "dbp_wk12": {
+          "min": 77.8,
+          "has_sentinel": false
+        },
+        "hr_wk12": {
+          "min": 50.0,
+          "has_sentinel": false
+        },
+        "adherence_wk12": {
+          "min": 0.0,
+          "has_sentinel": false
+        },
+        "completed_study_followup": {
+          "min": 0.0,
+          "has_sentinel": false
+        },
+        "completed_randomized_treatment": {
+          "min": 0.0,
+          "has_sentinel": false
+        },
+        "sbp_change_wk12": {
+          "min": -38.0,
+          "has_sentinel": false
+        },
+        "dbp_change_wk12": {
+          "min": -16.1,
+          "has_sentinel": false
+        },
+        "hr_change_wk12": {
+          "min": -12.0,
+          "has_sentinel": false
+        },
+        "responder_wk12": {
+          "min": 0.0,
+          "has_sentinel": false
+        },
+        "sbp_controlled_wk12": {
+          "min": 0.0,
+          "has_sentinel": false
+        },
+        "dbp_controlled_wk12": {
+          "min": 0.0,
+          "has_sentinel": false
+        },
+        "creatinine_wk12_mg_dl": {
+          "min": 0.49,
+          "has_sentinel": false
+        },
+        "potassium_wk12_mmol_l": {
+          "min": 3.46,
+          "has_sentinel": false
+        },
+        "alt_wk12_u_l": {
+          "min": 7.0,
+          "has_sentinel": false
+        }
+      },
+      "no_sentinels": true
+    },
+    "responder_missingness": {
+      "responder_missing_matches": true,
+      "sbp_controlled_missing_matches": true,
+      "dbp_controlled_missing_matches": true,
+      "responder_values_correct": true,
+      "n_sbp_missing": 32,
+      "n_dbp_missing": 32,
+      "n_responder_missing": 32,
+      "n_responder_observed": 240,
+      "n_responder_yes": 41
+    },
+    "ae_hierarchy": {
+      "any_teae_ge_specific": true,
+      "any_teae_ge_serious": true,
+      "ae_disc_matches_reason": true,
+      "disc_reason_consistent": true
+    },
+    "visit_consistency": {
+      "wk2_missed_no_day": true,
+      "wk2_missed_no_date": true,
+      "wk2_missed_no_sbp": true,
+      "wk2_missed_no_dbp": true,
+      "wk2_missed_no_hr": true,
+      "wk2_attended_has_day": true,
+      "wk2_attended_has_date": true,
+      "wk2_attended_has_sbp": true,
+      "wk2_attended_has_dbp": true,
+      "wk2_attended_has_hr": true,
+      "wk4_missed_no_day": true,
+      "wk4_missed_no_date": true,
+      "wk4_missed_no_sbp": true,
+      "wk4_missed_no_dbp": true,
+      "wk4_missed_no_hr": true,
+      "wk4_attended_has_day": true,
+      "wk4_attended_has_date": true,
+      "wk4_attended_has_sbp": true,
+      "wk4_attended_has_dbp": true,
+      "wk4_attended_has_hr": true,
+      "wk8_missed_no_day": true,
+      "wk8_missed_no_date": true,
+      "wk8_missed_no_sbp": true,
+      "wk8_missed_no_dbp": true,
+      "wk8_missed_no_hr": true,
+      "wk8_attended_has_day": true,
+      "wk8_attended_has_date": true,
+      "wk8_attended_has_sbp": true,
+      "wk8_attended_has_dbp": true,
+      "wk8_attended_has_hr": true,
+      "wk12_missed_no_day": true,
+      "wk12_missed_no_date": true,
+      "wk12_missed_no_sbp": true,
+      "wk12_missed_no_dbp": true,
+      "wk12_missed_no_hr": true,
+      "wk12_attended_has_day": true,
+      "wk12_attended_has_date": true,
+      "wk12_attended_has_sbp": true,
+      "wk12_attended_has_dbp": true,
+      "wk12_attended_has_hr": true
+    },
+    "egfr_creatinine": {
+      "egfr_min": 51.1,
+      "egfr_all_ge_45": true,
+      "creatinine_unique_values": 78,
+      "creatinine_gt_30_unique": true
+    },
+    "post_discontinuation_rescue": {
+      "wk2_post_disc_observed_correct": true,
+      "wk2_post_rescue_observed_correct": true,
+      "wk2_post_disc_all_matches_scheduled": true,
+      "wk2_post_rescue_all_matches_scheduled": true,
+      "wk4_post_disc_observed_correct": true,
+      "wk4_post_rescue_observed_correct": true,
+      "wk4_post_disc_all_matches_scheduled": true,
+      "wk4_post_rescue_all_matches_scheduled": true,
+      "wk8_post_disc_observed_correct": true,
+      "wk8_post_rescue_observed_correct": true,
+      "wk8_post_disc_all_matches_scheduled": true,
+      "wk8_post_rescue_all_matches_scheduled": false,
+      "wk12_post_disc_observed_correct": true,
+      "wk12_post_rescue_observed_correct": true,
+      "wk12_post_disc_all_matches_scheduled": true,
+      "wk12_post_rescue_all_matches_scheduled": true
+    },
+    "randomization_balance": {
+      "strata_balance": {
+        "0": {
+          "('high', 'old')": 28,
+          "('high', 'young')": 43,
+          "('low', 'old')": 18,
+          "('low', 'young')": 47
+        },
+        "1": {
+          "('high', 'old')": 28,
+          "('high', 'young')": 44,
+          "('low', 'old')": 18,
+          "('low', 'young')": 46
+        }
+      },
+      "strata_balanced": true
+    },
+    "physiologic_ranges": {
+      "age_in_range": true,
+      "sbp_baseline_in_range": true,
+      "dbp_baseline_in_range": true,
+      "hr_baseline_in_range": true,
+      "height_cm_in_range": true,
+      "weight_kg_in_range": true,
+      "bmi_in_range": true,
+      "egfr_ml_min_1_73m2_in_range": true,
+      "creatinine_baseline_mg_dl_in_range": true,
+      "potassium_baseline_mmol_l_in_range": true,
+      "sbp_wk2_in_range": true,
+      "dbp_wk2_in_range": true,
+      "hr_wk2_in_range": true,
+      "sbp_wk4_in_range": true,
+      "dbp_wk4_in_range": true,
+      "hr_wk4_in_range": true,
+      "sbp_wk8_in_range": true,
+      "dbp_wk8_in_range": true,
+      "hr_wk8_in_range": true,
+      "sbp_wk12_in_range": true,
+      "dbp_wk12_in_range": true,
+      "hr_wk12_in_range": true
+    },
+    "derived_variables": {
+      "bmi_matches": true,
+      "sbp_change_wk12_matches": true,
+      "dbp_change_wk12_matches": true,
+      "hr_change_wk12_matches": true
+    }
+  },
+  "all_checks_passed": true
+}

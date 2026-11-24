@@ -1,0 +1,193 @@
+{
+  "dbp": {
+    "endpoint": "DBP",
+    "model": "MMRM_REML_unstructured",
+    "convergence": {
+      "success": true,
+      "message": "CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH",
+      "n_iter": 27
+    },
+    "covariance": [
+      [
+        21.744061981673777,
+        2.4977274937110483,
+        2.306257437283571,
+        3.019506654860765
+      ],
+      [
+        2.4977274937110483,
+        24.159783283783806,
+        3.1224066923704803,
+        2.196298340078065
+      ],
+      [
+        2.306257437283571,
+        3.1224066923704803,
+        20.39323876681553,
+        6.409352459876075
+      ],
+      [
+        3.019506654860765,
+        2.196298340078065,
+        6.409352459876075,
+        22.430538156614137
+      ]
+    ],
+    "week12_contrast": {
+      "estimate": -2.512751531391198,
+      "se": 0.6144469783759668,
+      "df": 247.0,
+      "t_stat": -4.08945217377845,
+      "p_value": 5.854188180497262e-05,
+      "ci_95": [
+        -3.7229753662782774,
+        -1.3025276965041184
+      ]
+    },
+    "marginal_means_week12": {
+      "placebo": {
+        "mean": 91.27549670373391,
+        "se": 0.7752380588368311
+      },
+      "vasotonin": {
+        "mean": 88.7627451723427,
+        "se": 0.7685215443783895
+      }
+    },
+    "observed_week12_by_arm": {
+      "0": 119,
+      "1": 121
+    }
+  },
+  "responder": {
+    "endpoint": "Responder (SBP<140 & DBP<90)",
+    "analysis": "complete_case_logistic_regression",
+    "note": "MI implementation pending; this is complete-case only. Missing BP values excluded.",
+    "n_complete_cases": 240,
+    "n_placebo": 119,
+    "n_vasotonin": 121,
+    "responder_rates": {
+      "placebo": 0.11764705882352941,
+      "vasotonin": 0.2231404958677686
+    },
+    "risk_difference": {
+      "estimate": 0.10549343704423919,
+      "se": 0.04800995814739191,
+      "ci_95": [
+        0.011395648176075718,
+        0.19959122591240266
+      ]
+    },
+    "odds_ratio": {
+      "estimate": 2.269302351476539,
+      "ci_95": [
+        1.0382192771377456,
+        4.960159453611946
+      ],
+      "z_stat": 2.0539737569408496,
+      "p_value": 0.03997823174833315
+    },
+    "missing_by_arm": {
+      "placebo": 17,
+      "vasotonin": 15
+    }
+  },
+  "hr": {
+    "endpoint": "HR",
+    "model": "MMRM_REML_unstructured",
+    "convergence": {
+      "success": true,
+      "message": "CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH",
+      "n_iter": 30
+    },
+    "covariance": [
+      [
+        20.98290315485194,
+        0.5869442791374027,
+        0.3614237278177314,
+        0.8331009924550389
+      ],
+      [
+        0.5869442791374027,
+        24.075166843761917,
+        -0.7069630625685527,
+        1.1321150786389211
+      ],
+      [
+        0.3614237278177314,
+        -0.7069630625685527,
+        19.220901026630425,
+        1.5885352246872635
+      ],
+      [
+        0.8331009924550389,
+        1.1321150786389211,
+        1.5885352246872635,
+        21.179330210526125
+      ]
+    ],
+    "week12_contrast": {
+      "estimate": 1.0055006575522827,
+      "se": 0.5990977464589685,
+      "df": 247.0,
+      "t_stat": 1.67835827040813,
+      "p_value": 0.09454187871975049,
+      "ci_95": [
+        -0.17449110367034693,
+        2.1854924187749125
+      ]
+    },
+    "marginal_means_week12": {
+      "placebo": {
+        "mean": 73.09179679597483,
+        "se": 0.6904139911743363
+      },
+      "vasotonin": {
+        "mean": 74.09729745352712,
+        "se": 0.6853199291829006
+      }
+    },
+    "observed_week12_by_arm": {
+      "0": 119,
+      "1": 121
+    }
+  },
+  "multiplicity": {
+    "method": "Fixed-sequence testing at two-sided alpha=0.05",
+    "stages": [
+      {
+        "stage": 1,
+        "endpoint": "Week 12 SBP (Primary)",
+        "p_value": 0.0007510741785450097,
+        "significant": true,
+        "gate_passed": true
+      },
+      {
+        "stage": 2,
+        "endpoint": "Week 12 DBP",
+        "p_value": 5.854188180497262e-05,
+        "significant": true,
+        "gate_passed": true,
+        "note": ""
+      },
+      {
+        "stage": 3,
+        "endpoint": "Week 12 Responder",
+        "p_value": 0.03997823174833315,
+        "significant": true,
+        "gate_passed": true,
+        "note": ""
+      },
+      {
+        "stage": 4,
+        "endpoint": "Week 12 HR",
+        "p_value": 0.09454187871975049,
+        "significant": false,
+        "gate_passed": false,
+        "note": ""
+      }
+    ],
+    "final_gate_status": false,
+    "interpretation": "Once a test fails, all subsequent outcomes are descriptive/exploratory only regardless of nominal p-values."
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "mode": "LOCAL_ONLY",
+  "timestamp": "2026-11-24T01:00:00Z",
+  "vaults": [
+    {"id": "hermes-second-brain", "path": "~/hermes-second-brain/", "domains": ["clinical-statistics", "clinical-trials", "biotech-cgt", "regulations-policy", "digital-twins"]},
+    {"id": "hermes-wiki", "path": "~/hermes-wiki/", "domains": ["clinical-statistics", "clinical-trials", "regulations-policy"]}
+  ],
+  "queries_executed": 10,
+  "total_sources": 17,
+  "evidence_ledger": "evidence/local_only/ledger.csv",
+  "prohibited_vault_access": false,
+  "external_sources_only": false,
+  "retrieval_strategy": "metadata/headings/lexical → semantic → wikilink/backlink 1-2 hops"
+}

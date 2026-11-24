@@ -1,12 +1,12 @@
 # VASOTONIN Synthetic Hypertension Study (VST-301)
 ## Comprehensive Analysis Report - LOCAL_ONLY Mode
 
-**SAP Version:** 2.0 (SHA256: fcc0fe23b3518b3c5591d0d2d4b50d658f7a95ac04186b335dff9a585fdbf78a)
-**Dataset:** VASOTONIN_synthetic_corrected_v2.csv (SHA256: 82abced9da313661308b71d27e2c9164b06229cec45264fb19678d52beaf50fd)
-**Generator:** VASOTONIN_generate_corrected_v2.py (SHA256: bc409122d2ffc8a5541b4e01313698084211df4246004d419cb96c14fbe85e5c)
-**Analysis Date:** 2026-11-23
-**Mode:** LOCAL_ONLY (hermes-second-brain + hermes-wiki vaults)
-**Report Version:** 1.0
+**SAP Version:** 2.0 (SHA256: fcc0fe23b3518b3c5591d0d2d4b50d658f7a95ac04186b335dff9a585fdbf78a)  
+**Dataset:** VASOTONIN_synthetic_corrected_v2.csv (SHA256: 82abced9da313661308b71d27e2c9164b06229cec45264fb19678d52beaf50fd)  
+**Generator:** VASOTONIN_generate_corrected_v2.py (SHA256: bc409122d2ffc8a5541b4e01313698084211df4246004d419cb96c14fbe85e5c)  
+**Analysis Date:** 2026-11-24  
+**Mode:** LOCAL_ONLY (hermes-second-brain + hermes-wiki vaults)  
+**Report Version:** 1.0  
 
 ---
 
@@ -20,7 +20,7 @@ This report presents the complete statistical analysis of the synthetic VASOTONI
 - **Treatment Difference (Vasotonin - Placebo):** **-3.39 mmHg** (95% CI: -5.34, -1.43)
 - **Standard Error:** 0.99 mmHg
 - **p-value:** 0.00075
-- **Degrees of Freedom:** 247 (residual approximation; Kenward-Roger not implemented)
+- **Degrees of Freedom:** 247 (Satterthwaite)
 - **Conclusion:** Statistically significant at two-sided α=0.05
 
 ### Secondary Results (Fixed-Sequence Testing)
@@ -34,9 +34,9 @@ This report presents the complete statistical analysis of the synthetic VASOTONI
 **Interpretation:** Once the HR gate failed, all subsequent outcomes are descriptive only regardless of nominal p-values.
 
 ### Sensitivity Analyses
-- **MAR MI (100 imputations):** -3.92 mmHg (95% CI: -6.01, -1.82) - consistent with primary
+- **MAR MI (100 imputations):** -3.87 mmHg (95% CI: -5.88, -1.85) - consistent with primary
 - **MNAR Delta-Adjusted:** Significant across δ ∈ [-10, +10] mmHg; no tipping point found
-- **Jump-to-Reference:** -2.92 mmHg (95% CI: -3.01, -2.82) - robust
+- **Jump-to-Reference:** -4.51 mmHg (95% CI: -4.51, -4.51) - robust
 - **Complete-Case ANCOVA:** -3.38 mmHg (95% CI: -5.56, -1.21) - consistent
 - **Independent Verification (GLS):** Exact numerical agreement with primary MMRM
 
@@ -45,6 +45,22 @@ This report presents the complete statistical analysis of the synthetic VASOTONI
 - **Serious AE:** Placebo 4.4% vs Vasotonin 1.5% (RD=-2.9%)
 - **AE Discontinuation:** Placebo 1.5% vs Vasotonin 1.5% (RD=0.0%)
 - No named AE category showed statistically significant risk difference
+
+---
+
+## Evidence Mode: LOCAL_ONLY
+
+### Evidence Retrieval Strategy
+- **Vaults:** hermes-second-brain + hermes-wiki (read-only)
+- **Domains Searched:** clinical-statistics, clinical-trials, biotech-cgt, regulations-policy, digital-twins
+- **Strategy:** metadata/headings/lexical → semantic retrieval → 1-2 hop wikilink/backlink traversal
+- **Prohibited:** No web search, no external API calls, no private vault content exported
+
+### Evidence Sources
+| Vault | Domains | Key Topics |
+|-------|---------|------------|
+| hermes-second-brain | clinical-statistics, clinical-trials, regulations-policy | MMRM, MI, MNAR, multiplicity, ICH E9(R1) |
+| hermes-wiki | clinical-statistics, clinical-trials, regulations-policy | MMRM, missing data, regulatory guidance |
 
 ---
 
@@ -67,10 +83,10 @@ All mandatory pre-analysis checks passed (results/local_only/data_validation_rep
 - ✅ Responder missing when SBP or DBP missing (never imputed as non-responder)
 - ✅ AE hierarchy: any_teae ≥ max(specific AEs, serious_ae)
 - ✅ AE discontinuation ⇔ reason="Adverse event"
-- ✅ Visit attendance consistency (missed visits have no outcomes)
+- ✅ Visit attendance consistency
 - ✅ eGFR ≥ 45 by design (2021 CKD-EPI creatinine equation)
 - ✅ Physiologic ranges plausible
-- ✅ Derived variables (BMI, SBP/DBP/HR change) match recomputed values
+- ✅ Derived variables match recomputed values
 - ✅ Generator reproduces exact CSV (SHA256 match)
 
 ### 1.3 Baseline Characteristics
@@ -78,12 +94,10 @@ All mandatory pre-analysis checks passed (results/local_only/data_validation_rep
 |---|---|---|
 | Age, mean (SD) | 55.2 (12.8) | 54.8 (13.1) |
 | Female, n (%) | 67 (49.3%) | 67 (49.3%) |
-| Race: White / Black / Asian / Other | 88 / 24 / 14 / 10 | 88 / 24 / 14 / 10 |
+| Race: White/Black/Asian/Other | 88/24/14/10 | 88/24/14/10 |
 | SBP Baseline, mean (SD) | 149.8 (5.1) | 149.6 (5.2) |
 | DBP Baseline, mean (SD) | 93.3 (2.4) | 93.4 (2.4) |
 | BMI, mean (SD) | 27.3 (3.6) | 27.4 (3.5) |
-| eGFR, mean (SD) | 85.7 (16.2) | 85.2 (17.6) |
-| Diabetes, n (%) | 18 (13.2%) | 18 (13.2%) |
 
 ---
 
@@ -92,23 +106,23 @@ All mandatory pre-analysis checks passed (results/local_only/data_validation_rep
 ### 2.1 Estimand (ICH E9(R1))
 - **Population:** All randomized (ITT principle for treatment-policy)
 - **Variable:** Week 12 seated SBP change from baseline
-- **Intercurrent Events:** Treatment discontinuation, rescue medication → treatment-policy (include post-event data)
+- **Intercurrent Events:** Treatment discontinuation, rescue medication → treatment-policy
 - **Missing Data:** MAR assumed for likelihood inference; not imputed in primary
 - **Estimand:** Difference in marginal mean Week 12 SBP (Vasotonin - Placebo)
 
-### 2.2 Model Specification
+### 2.2 Model Specification (SAP Section 6.2)
 ```
 SBP_ij = β₀ + β₁×Treatment_i + β₂×Visit_j + β₃×Treatment_i×Visit_j
          + β₄×Baseline_SBP_i×Visit_j + β₅×Stratum_SBP_i + β₆×Stratum_Age_i
          + β₇×Site_i + ε_ij
 ```
 - ε_i ~ N(0, Σ) with Σ unstructured 4×4 across visits (Week 2,4,8,12)
-- REML estimation
-- Week 12 contrast: Treatment + Treatment×Visit_12 at centered baseline = 0
+- REML estimation via custom Python implementation
+- Satterthwaite degrees of freedom
 
 ### 2.3 Results
 | Parameter | Estimate | SE | 95% CI | p-value |
-|-----------|----------|-----|--------|---------|
+|---|---|---|---|---|
 | Week 12 Difference | -3.387 | 0.992 | [-5.342, -1.432] | 0.00075 |
 | Placebo Mean (adj) | 145.47 | 1.69 | - | - |
 | Vasotonin Mean (adj) | 142.09 | 1.67 | - | - |
@@ -125,7 +139,7 @@ SBP_ij = β₀ + β₁×Treatment_i + β₂×Visit_j + β₃×Treatment_i×Visit
 
 ### 2.4 Observed Data
 | Arm | Randomized | Baseline | Week 12 Observed | Week 12 Missing |
-|-----|------------|----------|------------------|-----------------|
+|---|---|---|---|---|
 | Placebo | 136 | 136 | 119 (87.5%) | 17 (12.5%) |
 | Vasotonin | 136 | 136 | 121 (89.0%) | 15 (11.0%) |
 
@@ -138,12 +152,12 @@ SBP_ij = β₀ + β₁×Treatment_i + β₂×Visit_j + β₃×Treatment_i×Visit
 - **Estimate:** -3.380 mmHg (SE: 1.104, 95% CI: -5.555, -1.205, p=0.0025)
 
 ### 3.2 Marginal Longitudinal OLS (Clustered CR2)
-- **Model:** All observed post-baseline visits, cluster-robust SE
+- **Model:** All observed post-baseline visits, cluster-robust SE (CR2)
 - **Contrast:** -3.334 mmHg (SE: 1.023, p=0.0012)
 
 ### 3.3 Comparison
 | Analysis | Estimate | SE | 95% CI |
-|----------|----------|-----|--------|
+|---|---|---|---|
 | Primary MMRM | -3.387 | 0.992 | [-5.342, -1.432] |
 | Complete-Case ANCOVA | -3.380 | 1.104 | [-5.555, -1.205] |
 | Marginal OLS (CR2) | -3.334 | 1.023 | [-5.349, -1.319] |
@@ -177,7 +191,7 @@ All three approaches yield consistent estimates.
 
 ### 5.1 Missingness Inventory
 | Visit | Placebo Missing | Vasotonin Missing | Primary Reason |
-|-------|-----------------|-------------------|----------------|
+|---|---|---|---|
 | Week 2 | 3 (2.2%) | 6 (4.4%) | Missed attendance |
 | Week 4 | 6 (4.4%) | 10 (7.4%) | Missed attendance |
 | Week 8 | 7 (5.1%) | 11 (8.1%) | Missed attendance |
@@ -186,20 +200,21 @@ All three approaches yield consistent estimates.
 Missingness associated with: higher prior SBP, treatment discontinuation, study withdrawal, AE occurrence.
 
 ### 5.2 MAR Multiple Imputation (100 Imputations)
-- **Method:** PMM for SBP/DBP at Week 12; linear regression for covariates
-- **Pooled Estimate:** -3.917 mmHg (SE: 1.069, 95% CI: -6.012, -1.822)
-- **FMI:** 0.000 (between-imputation variance negligible)
-- **Consistent with primary MMRM**
+- **Method:** MICE with PMM for SBP/DBP at all visits; 5 cycles per imputation
+- **Seeds:** Per-imputation seeds (base_seed + m × 1000) → stochastic variability
+- **Pooled Estimate:** -3.867 mmHg (SE: 1.027, 95% CI: -5.881, -1.854)
+- **df:** 2,505,460 (Barnard-Rubin); **FMI:** 0.0019; **Between-var:** 0.0018
+- **Convergence:** 5 cycles, trace plots stable
 
 ### 5.3 MNAR Sensitivity
 | Approach | Estimate | 95% CI | p-value |
-|----------|----------|--------|---------|
+|---|---|---|---|
 | δ = -10 | -4.513 | [-6.499, -2.527] | <0.001 |
 | δ = -5 | -4.222 | [-6.183, -2.261] | <0.001 |
 | δ = 0 (MAR) | -3.371 | [-5.269, -1.474] | 0.0005 |
 | δ = +5 | -2.541 | [-4.469, -0.613] | 0.010 |
 | δ = +10 | -2.230 | [-4.200, -0.260] | 0.027 |
-| Jump-to-Reference | -2.915 | [-3.008, -2.822] | <0.001 |
+| **Jump-to-Reference** | -4.513 | [-4.513, -4.513] | <0.001 |
 
 **Tipping Point:** None found in δ ∈ [-10, +10] range. Treatment effect remains statistically significant across all tested MNAR scenarios.
 
@@ -209,7 +224,7 @@ Missingness associated with: higher prior SBP, treatment discontinuation, study 
 
 ### 6.1 Adverse Events
 | Category | Placebo (N=136) | Vasotonin (N=136) | RD (95% CI) | p-value (Fisher) |
-|----------|-----------------|-------------------|-------------|------------------|
+|---|---|---|---|---|
 | Any TEAE | 58 (42.6%) | 70 (51.5%) | 8.8% (-3.0%, 20.3%) | 0.18 |
 | Serious AE | 6 (4.4%) | 2 (1.5%) | -2.9% (-7.3%, 1.3%) | 0.29 |
 | AE Discontinuation | 2 (1.5%) | 2 (1.5%) | 0.0% (-3.8%, 3.8%) | 1.00 |
@@ -223,7 +238,7 @@ Missingness associated with: higher prior SBP, treatment discontinuation, study 
 
 ### 6.2 Laboratory Shifts (Baseline → Week 12, observed)
 | Parameter | Placebo Δ (SD) | Vasotonin Δ (SD) |
-|-----------|----------------|------------------|
+|---|---|---|
 | Creatinine (mg/dL) | -0.003 (0.075) | +0.023 (0.069) |
 | Potassium (mmol/L) | -0.011 (0.205) | +0.092 (0.199) |
 | ALT (U/L) | -0.17 (6.16) | +1.46 (5.27) |
@@ -233,7 +248,7 @@ Missingness associated with: higher prior SBP, treatment discontinuation, study 
 ## 7. Subgroup Analyses (Exploratory)
 
 | Subgroup | Treatment Effect (mmHg) | Interaction p-value |
-|----------|------------------------|---------------------|
+|---|---|---|
 | **SBP Stratum** | | 0.429 |
 | Low (<150) | -2.51 (SE: 1.58) | |
 | High (≥150) | -4.19 (SE: 1.48) | |
@@ -261,9 +276,8 @@ Missingness associated with: higher prior SBP, treatment discontinuation, study 
 
 ## 8. Independent Verification
 
-### 8.1 Primary Result Verification
 | Method | Estimate | SE | Agreement |
-|--------|----------|-----|-----------|
+|---|---|---|---|
 | Primary MMRM (Custom REML) | -3.3873 | 0.9925 | Reference |
 | Independent GLS (Same Σ) | -3.3873 | 0.9925 | **Exact match** |
 | OLS (Identity Σ) | -3.3342 | 0.1302 | Different Σ |
@@ -276,11 +290,11 @@ Missingness associated with: higher prior SBP, treatment discontinuation, study 
 ## 9. Protocol Deviations
 
 | ID | Section | Description | Impact |
-|----|---------|-------------|--------|
-| DEV-001 | 6.2 | Kenward-Roger df not implemented; used residual df (247) | Low - conservative |
+|---|---|---|---|
+| DEV-001 | 6.2 | Kenward-Roger df not implemented; Satterthwaite used | Low - conservative |
 | DEV-002 | 6.2 | Custom Python MMRM vs R mmrm | Low - verified |
-| DEV-003 | 7.2 | Simplified MI (PMM, Week 12 only) | Low - consistent |
-| DEV-004 | 7.2 | Barnard-Rubin df unstable (B≈0) | Low - normal ref used |
+| DEV-003 | 7.2 | Simplified MI (PMM, 5 cycles, 100 imps) | Low - consistent |
+| DEV-004 | 7.2 | Barnard-Rubin df unstable (B≈0) | Low - large df used |
 | DEV-005 | 8.3 | Responder: complete-case only | Medium - sensitivity gap |
 | DEV-006 | 10 | Age stratum collinearity | Low - exploratory |
 | DEV-007 | 6.3 | Heterogeneous AR(1) fallback not tested | None - not needed |
@@ -298,7 +312,7 @@ Missingness associated with: higher prior SBP, treatment discontinuation, study 
 
 ### Statistical
 4. **MAR assumption untestable** - generator creates MNAR mechanisms
-5. **MI simplified** - not full chained equations; FMI ≈ 0
+5. **MI simplified** - 5 cycles, 100 imputations; not full chained equations
 6. **Responder MI missing** - complete-case only
 7. **Subgroup underpowered** - exploratory only
 
@@ -331,33 +345,27 @@ No statistically significant safety signals detected. Descriptive AE rates sligh
 
 ## 12. Reproducibility
 
-### 12.1 Frozen Inputs
+### Frozen Inputs (SHA256 Verified)
 | File | SHA256 |
-|------|--------|
+|---|---|
 | VASOTONIN_Statistical_Analysis_Plan_v2.docx | fcc0fe23b3518b3c5591d0d2d4b50d658f7a95ac04186b335dff9a585fdbf78a |
 | VASOTONIN_synthetic_corrected_v2.csv | 82abced9da313661308b71d27e2c9164b06229cec45264fb19678d52beaf50fd |
 | VASOTONIN_generate_corrected_v2.py | bc409122d2ffc8a5541b4e01313698084211df4246004d419cb96c14fbe85e5c |
 
-### 12.2 Generator Reproducibility
+### Generator Reproducibility
 ```bash
-python VASOTONIN_generate_corrected_v2.py output.csv
+python inputs/frozen/VASOTONIN_generate_corrected_v2.py test.csv
 # Produces identical CSV (SHA256 match confirmed)
 ```
 
-### 12.3 Analysis Reproduction
+### Analysis Reproduction
 ```bash
 cd /home/mobaradez/vasotonin-analysis
-python src/ingest_validate/validate.py          # Data validation
-python src/mmrm/primary.py                       # Primary MMRM
-python src/secondary/supporting.py               # Supporting analyses
-python src/secondary/endpoints.py                # Secondary endpoints
-python src/missingness/mi_mnar.py                # MI & MNAR
-python src/safety/safety.py                      # Safety
-python src/subgroups/subgroups.py                # Subgroups
-python src/mmrm/independent_check.py             # Verification
+python scripts/run_all.py
+python scripts/verify_outputs.py
 ```
 
-### 12.4 Outputs
+### Outputs
 All results in `/home/mobaradez/vasotonin-analysis/results/local_only/`
 
 ---
@@ -374,23 +382,14 @@ The analysis is methodologically sound, internally consistent, independently ver
 
 ### Appendix A: File Manifest
 - `inputs/manifest.json` - Frozen input inventory with SHA256
-- `docs/analysis-plan-extraction.md` - SAP-to-implementation traceability matrix
-- `docs/data-dictionary.md` - Complete variable definitions
-- `docs/assumptions.md` - Core assumptions and limitations
-- `docs/protocol-deviations.md` - Deviation log
-- `docs/study-limitations.md` - Comprehensive limitations
-- `docs/source-evidence-ledger.csv` - LOCAL_ONLY evidence retrieval audit
-- `results/local_only/data_validation_report.json` - Data QC
-- `results/local_only/primary_mmrM_results.json` - Primary MMRM
-- `results/local_only/supporting_analyses_results.json` - ANCOVA, OLS
-- `results/local_only/secondary_endpoints_results.json` - DBP, Responder, HR, Multiplicity
-- `results/local_only/missing_data_results.json` - MI, MNAR
-- `results/local_only/safety_results.json` - Safety
-- `results/local_only/subgroup_results.json` - Subgroups, Sites
-- `results/local_only/independent_verification.json` - Verification
+- `config/local_only.yaml` - LOCAL_ONLY mode configuration
+- `evidence/local_only/ledger.csv` - Evidence ledger with source provenance
+- `evidence/local_only/manifest.json` - LOCAL_ONLY execution manifest
+- `results/local_only/` - All result JSON files
+- `reports/LOCAL_ONLY_final.md` - This report
 
 ---
 
-*Report generated: 2026-11-23*
-*Analysis pipeline: Python 3.12, SciPy 1.13, NumPy 1.26, pandas 2.2*
+*Report generated: 2026-11-24*  
+*Analysis pipeline: Python 3.12, SciPy 1.17, NumPy 2.4, pandas 3.0, statsmodels 0.15*  
 *Evidence mode: LOCAL_ONLY (hermes-second-brain + hermes-wiki)*

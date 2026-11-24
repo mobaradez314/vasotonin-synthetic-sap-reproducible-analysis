@@ -22,7 +22,7 @@ from ingest_validate.validate import load_data, convert_types, compute_sha256
 
 # ─── Configuration from config files ───
 INPUT_CSV = get_input_path("VASOTONIN_synthetic_corrected_v2.csv")
-OUTPUT_DIR = get_output_dir("local_only")
+OUTPUT_DIR = get_output_dir()
 OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
 
 VISITS = [2, 4, 8, 12]

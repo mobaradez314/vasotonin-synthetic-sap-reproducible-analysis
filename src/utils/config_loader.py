@@ -50,8 +50,14 @@ def get_input_path(filename: str) -> Path:
     repo_root = get_repo_root()
     return repo_root / "inputs" / "frozen" / filename
 
-def get_output_dir(mode: str = "local_only") -> Path:
-    """Get output directory for a given mode."""
+def get_output_dir(mode: str = None) -> Path:
+    """Get output directory for a given mode.
+    
+    If mode is None, reads from WEB_OPEN_MODE environment variable
+    (default: local_only).
+    """
+    if mode is None:
+        mode = os.environ.get("WEB_OPEN_MODE", "local_only")
     repo_root = get_repo_root()
     return repo_root / "results" / mode
 

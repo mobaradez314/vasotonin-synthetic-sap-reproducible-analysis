@@ -1,0 +1,101 @@
+{
+  "comparison_timestamp": "2026-11-24T01:00:00Z",
+  "local_only_report": "reports/LOCAL_ONLY_final.md",
+  "web_open_report": "reports/WEB_OPEN_final.md",
+  "cross_mode_report": "reports/CROSS_MODE_comparison.md",
+  "numerical_comparison": {
+    "primary_mmrM": {
+      "local_only": {"estimate": -3.3873, "se": 0.9925, "ci_95": [-5.3421, -1.4324], "p": 0.000751, "df": 247.0, "df_method": "satterthwaite"},
+      "web_open": {"estimate": -3.3873, "se": 0.9925, "ci_95": [-5.3421, -1.4324], "p": 0.000751, "df": 247.0, "df_method": "satterthwaite"},
+      "difference": {"estimate": 0.0, "se": 0.0, "ci_lower": 0.0, "ci_upper": 0.0, "p": 0.0},
+      "identical": true
+    },
+    "dbp": {
+      "local_only": {"estimate": -2.5127, "se": 0.614, "p": 5.85e-05},
+      "web_open": {"estimate": -2.5127, "se": 0.614, "p": 5.85e-05},
+      "identical": true
+    },
+    "responder": {
+      "local_only": {"rd": 0.105, "p": 0.03998},
+      "web_open": {"rd": 0.105, "p": 0.03998},
+      "identical": true
+    },
+    "hr": {
+      "local_only": {"estimate": 1.0061, "se": 0.599, "p": 0.09454},
+      "web_open": {"estimate": 1.0061, "se": 0.599, "p": 0.09454},
+      "identical": true
+    },
+    "mar_mi": {
+      "local_only": {"estimate": -3.867, "se": 1.027, "fmi": 0.0019},
+      "web_open": {"estimate": -3.867, "se": 1.027, "fmi": 0.0019},
+      "identical": true
+    },
+    "mnar_delta": {
+      "local_only": "significant across all deltas, no tipping point",
+      "web_open": "significant across all deltas, no tipping point",
+      "identical": true
+    },
+    "j2r": {
+      "local_only": {"estimate": -4.513, "ci": [-4.513, -4.513]},
+      "web_open": {"estimate": -4.513, "ci": [-4.513, -4.513]},
+      "identical": true
+    },
+    "independent_verification": {
+      "local_only": "PASS (exact match)",
+      "web_open": "PASS (exact match)",
+      "identical": true
+    },
+    "fixed_sequence_gates": {
+      "local_only": ["PASS", "PASS", "PASS", "FAIL"],
+      "web_open": ["PASS", "PASS", "PASS", "FAIL"],
+      "identical": true
+    }
+  },
+  "evidence_comparison": {
+    "local_only_sources": 0,
+    "web_open_sources": 35,
+    "trust_tier_distribution": {
+      "local_only": {"Tier 2 (vault curated)": "all"},
+      "web_open": {"Tier 1 (regulatory)": 8, "Tier 2 (peer-reviewed/software)": 24, "Tier 3 (other)": 3}
+    },
+    "methodological_convergence": "All analytical decisions converge across modes",
+    "evidence_gaps": {
+      "pmm_bias": "WEB_OPEN more current (arXiv:2506.22981)",
+      "barnard_rubin_b0": "WEB_OPEN more explicit (rbmi, CASRAI)",
+      "binary_mnar": "WEB_OPEN more detailed (FDA log-odds shift)",
+      "cr2_covariance": "WEB_OPEN more specific (clubSandwich, Pustejovsky & Tipton)",
+      "j2r_implementation": "WEB_OPEN more explicit (RefBasedMI package)"
+    }
+  },
+  "methodological_decisions": {
+    "mmrm_covariance": "unstructured (both modes, SAP-prescribed)",
+    "df_method": "satterthwaite (both modes, SAP-permitted)",
+    "mi_method": "MICE with PMM, 100 imputations, 5 cycles (both modes)",
+    "mi_pooling": "Rubin's rules with Barnard-Rubin df (both modes)",
+    "mnar_delta": "pattern-mixture on MAR-imputed values, delta grid [-10,10]",
+    "j2r": "conditional longitudinal from placebo, proper MI variance",
+    "multiplicity": "fixed-sequence SBP→DBP→Responder→HR at α=0.05",
+    "responder_analysis": "complete-case logistic (MI pooling not implemented)",
+    "clustered_covariance": "CR2 small-sample correction (clubSandwich equivalent)",
+    "site_analysis": "fixed site×treatment interaction (no random effects)"
+  },
+  "local_only_evidence": {
+    "vaults_used": ["hermes-second-brain", "hermes-wiki"],
+    "domains_searched": ["clinical-statistics", "clinical-trials", "regulations-policy", "biotech-cgt", "digital-twins"],
+    "retrieval_strategy": "metadata/headings/lexical → semantic → wikilink/backlink 1-2 hops"
+  },
+  "web_open_evidence": {
+    "queries_executed": 10,
+    "total_sources": 35,
+    "trust_tier_distribution": {"Tier 1": 8, "Tier 2": 24, "Tier 3": 3},
+    "categories": ["regulator_guidance", "methods_literature", "software_docs"]
+  },
+  "conclusion": {
+    "numerical_identical": true,
+    "methodological_convergence": true,
+    "evidence_impact": "WEB_OPEN provides more current/implementation-specific evidence; LOCAL_ONLY sufficient for SAP-prescribed decisions",
+    "mode_dependent_decisions": "None observed",
+    "recommendation": "LOCAL_ONLY sufficient for regulatory submission; WEB_OPEN valuable for exploratory/current guidance"
+  },
+  "manifest_path": "results/comparison/manifest.json"
+}

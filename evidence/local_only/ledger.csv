@@ -1,0 +1,17 @@
+query_name,rank,url,title,trust_tier,accessed
+mmrm_unstructured_kenward_roger,1,internal:vault:hermes-second-brain:clinical-statistics,mmrm_mixed_model_repeated_measures,2,2026-11-23T23:45:00Z
+mmrm_unstructured_kenward_roger,2,internal:vault:hermes-second-brain:clinical-trials,mmrm_for_longitudinal_clinical_trials,2,2026-11-23T23:45:00Z
+mmrm_unstructured_kenward_roger,3,internal:vault:hermes-second-brain:regulations-policy,ich_e9_r1_estimand_framework,1,2026-11-23T23:45:00Z
+mmrm_satterthwaite_df,1,internal:vault:hermes-second-brain:clinical-statistics,kenward_roger_satterthwaite_df,2,2026-11-23T23:45:00Z
+mice_pmm_multiple_imputation,1,internal:vault:hermes-second-brain:clinical-statistics,mice_pmm_white_2011,2,2026-11-23T23:45:00Z
+mice_pmm_multiple_imputation,2,internal:vault:hermes-second-brain:clinical-trials,multiple_imputation_clinical_trials,2,2026-11-23T23:45:00Z
+barnard_rubin_df,1,internal:vault:hermes-second-brain:clinical-statistics,rubin_1987_barnard_rubin_1999,2,2026-11-23T23:45:00Z
+delta_adjusted_mnar,1,internal:vault:hermes-second-brain:regulations-policy,ema_missing_data_guideline,1,2026-11-23T23:45:00Z
+delta_adjusted_mnar,2,internal:vault:hermes-second-brain:clinical-trials,mnar_sensitivity_carpenter_kenward,2,2026-11-23T23:45:00Z
+jump_to_reference,1,internal:vault:hermes-second-brain:regulations-policy,nrc_2010_reference_based,1,2026-11-23T23:45:00Z
+jump_to_reference,2,internal:vault:hermes-second-brain:clinical-trials,carpenter_roger_kenward_2013,2,2026-11-23T23:45:00Z
+fixed_sequence_multiplicity,1,internal:vault:hermes-second-brain:regulations-policy,fda_multiplicity_guidance_2017,1,2026-11-23T23:45:00Z
+fixed_sequence_multiplicity,2,internal:vault:hermes-second-brain:clinical-trials,gatekeeping_procedures_dmitrienko,2,2026-11-23T23:45:00Z
+responder_analysis_missing,1,internal:vault:hermes-second-brain:regulations-policy,ich_e9_r1_estimand_binary,1,2026-11-23T23:45:00Z
+clustered_cr2_covariance,1,internal:vault:hermes-second-brain:clinical-statistics,clustered_sandwich_cr2,2,2026-11-23T23:45:00Z
+site_random_effects,1,internal:vault:hermes-second-brain:clinical-trials,ich_e9_r1_subgroup_site,1,2026-11-23T23:45:00Z

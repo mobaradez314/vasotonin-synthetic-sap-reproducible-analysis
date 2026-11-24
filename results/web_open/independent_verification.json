@@ -1,0 +1,39 @@
+{
+  "primary_mmrM": {
+    "estimate": -3.38725717771761,
+    "se": 0.9924978706258722,
+    "ci_95": [
+      -5.342095628190304,
+      -1.4324187272449165
+    ]
+  },
+  "independent_gls": {
+    "estimate": -3.387257176980832,
+    "se": 0.9924978598280366,
+    "ci_95": [
+      -5.342095606185949,
+      -1.432418747775715
+    ],
+    "df": 247.0
+  },
+  "comparison": {
+    "diff_estimate": 7.367777499212025e-10,
+    "diff_se": -1.079783562563108e-08,
+    "rel_diff_estimate_pct": 2.1751455861336624e-08,
+    "rel_diff_se_pct": 1.0879454702327907e-06,
+    "passed_tolerance": true,
+    "tol_estimate": 0.0001,
+    "tol_se": 0.001
+  },
+  "alternative_covariance": {
+    "ols": {
+      "estimate": -3.3342108662019982,
+      "se": 0.13015430986382226
+    },
+    "compound_symmetry": {
+      "estimate": -3.408701287378271,
+      "se": 0.990175254854998
+    }
+  },
+  "note": "Independent verification uses same covariance matrix but independently coded GLS estimator. Differences should be < numerical tolerance."
+}

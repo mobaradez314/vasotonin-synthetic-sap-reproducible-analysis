@@ -61,7 +61,11 @@ def make_json_serializable(obj):
 # ─── Configuration ───
 INPUT_CSV = Path("/home/mobaradez/vasotonin-analysis/inputs/frozen/VASOTONIN_synthetic_corrected_v2.csv")
 GENERATOR_PY = Path("/home/mobaradez/vasotonin-analysis/inputs/frozen/VASOTONIN_generate_corrected_v2.py")
-OUTPUT_DIR = Path("/home/mobaradez/vasotonin-analysis/results/local_only")
+
+sys.path.insert(0, str(Path(__file__).parent.parent))
+from utils.config_loader import get_output_dir
+
+OUTPUT_DIR = get_output_dir()
 OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
 
 # ─── Expected Values from SAP/Generator ───
