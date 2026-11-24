@@ -1,0 +1,72 @@
+{
+  "round": "R01",
+  "name": "Baseline Forensic Comparison",
+  "timestamp_start": "2026-11-23T23:45:00Z",
+  "timestamp_end": "2026-11-23T23:55:00Z",
+  "parent_commit": "8307c3dd4c18ae906199891da993b8123b32dcf5",
+  "final_commit": "8307c3dd4c18ae906199891da993b8123b32dcf5",
+  "input_hashes": {
+    "sap_docx": "fcc0fe23b3518b3c5591d0d2d4b50d658f7a95ac04186b335dff9a585fdbf78a",
+    "dataset_csv": "82abced9da313661308b71d27e2c9164b06229cec45264fb19678d52beaf50fd",
+    "generator_py": "bc409122d2ffc8a5541b4e01313698084211df4246004d419cb96c14fbe85e5c"
+  },
+  "code_config_hashes": {},
+  "validation_status": {
+    "data_validation": "PASSED",
+    "primary_mmrM": "COMPLETED",
+    "supporting_analyses": "COMPLETED",
+    "secondary_endpoints": "COMPLETED",
+    "missing_data": "COMPLETED",
+    "safety": "COMPLETED",
+    "subgroups": "COMPLETED",
+    "independent_verification": "COMPLETED"
+  },
+  "tested_hypotheses": [
+    "Input file hashes match expected",
+    "Generator reproduces exact CSV",
+    "Data validation checks pass",
+    "Primary MMRM converges",
+    "Secondary endpoints computed",
+    "MI/MNAR analyses run"
+  ],
+  "failing_mutations": [],
+  "passing_mutations": [],
+  "exact_statistical_outputs": {
+    "primary_week12_sbp_diff": -3.387,
+    "primary_se": 0.992,
+    "primary_ci_95": [-5.342, -1.432],
+    "primary_p": 0.000751,
+    "dbp_diff": -2.513,
+    "dbp_p": 5.85e-05,
+    "responder_rd": 0.105,
+    "responder_p": 0.03998,
+    "hr_diff": 1.006,
+    "hr_p": 0.0945
+  },
+  "file_hashes": {},
+  "open_issues": [
+    "F01", "F02", "F03", "F04", "F05", "F06", "F07", "F08", "F09", "F10",
+    "F11", "F12", "F13", "F14", "F15", "F16", "F17", "F18", "F19", "F20",
+    "F21", "F22", "F23", "F24"
+  ],
+  "independent_verifier": "forensic_audit_agent",
+  "github_checks": "NOT_RUN",
+  "comparison_deltas": {},
+  "warnings": [
+    "MMRM uses approximate residual df (247) instead of Kenward-Roger/Satterthwaite",
+    "MAR MI uses fixed seed producing deterministic imputations (B≈0)",
+    "Delta MNAR uses fixed observed-arm means",
+    "J2R uses simplistic placebo sampling",
+    "Responder analysis is complete-case only",
+    "Kenward-Roger df not implemented",
+    "No independent R mmrm reference comparison",
+    "No WEB_OPEN mode",
+    "No CI/reproducibility workflows"
+  ],
+  "resource_budget": {
+    "cpu_seconds": 120,
+    "peak_memory_mb": 512,
+    "disk_mb": 200
+  },
+  "disposition": "BASELINE_ESTABLISHED_DEFECTS_CATALOGUED"
+}

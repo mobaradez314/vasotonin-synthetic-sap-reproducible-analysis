@@ -43,7 +43,7 @@ results/local_only/*.csv
 # Audit files
 audit/issue-register.csv
 audit/traceability.csv
-audit/rounds/
+# audit/rounds/  # Allow audit round manifests to be tracked
 
 # Coverage reports
 htmlcov/
