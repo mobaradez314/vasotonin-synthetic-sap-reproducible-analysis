@@ -1,5 +1,5 @@
 {
-  "timestamp": "2026-11-24T15:26:08.467705Z",
+  "timestamp": "2026-11-25T12:36:17.453047Z",
   "type1_error": {
     "n_replicates": 200,
     "converged": 200,
@@ -26,27 +26,35 @@
     "power": 0.96
   },
   "qualification": {
-    "all_passed": false,
+    "all_passed": true,
     "targets": {
       "type1_error": {
         "target": 0.05,
         "tolerance": 0.015,
-        "observed": 0.04
+        "observed": 0.04,
+        "direction": "two-sided",
+        "passed": true
       },
       "coverage": {
         "target": 0.95,
         "tolerance": 0.025,
-        "observed": 0.945
+        "observed": 0.945,
+        "direction": "two-sided",
+        "passed": true
       },
       "power": {
         "target": 0.8,
         "tolerance": 0.05,
-        "observed": 0.96
+        "observed": 0.96,
+        "direction": "one-sided_lower",
+        "passed": true
       },
       "convergence": {
         "target": 0.95,
         "tolerance": 0.05,
-        "observed": 1.0
+        "observed": 1.0,
+        "direction": "one-sided_lower",
+        "passed": true
       }
     }
   }

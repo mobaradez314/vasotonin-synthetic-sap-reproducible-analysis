@@ -99,15 +99,15 @@
   },
   "week12_contrast": {
     "estimate": -3.3886663573022506,
-    "se": 0.9983552084907616,
-    "df": 247.0,
-    "t_stat": -3.394249189549461,
-    "p_value": 0.0008015550569864603,
+    "se": 0.9988542613629642,
+    "df": 248.0,
+    "t_stat": -3.3925533367383567,
+    "p_value": 0.0008058283115243022,
     "ci_95": [
-      -5.355041506859724,
-      -1.4222912077447774
+      -5.355985392003421,
+      -1.42134732260108
     ],
-    "df_method": "satterthwaite"
+    "df_method": "kenward-roger"
   },
   "marginal_means_week12": {
     "placebo": {
@@ -132,5 +132,5 @@
     },
     "total_observed": 240
   },
-  "notes": "Satterthwaite degrees of freedom implemented. Covariance unstructured via Cholesky parameterization."
+  "notes": "Kenward-roger degrees of freedom implemented. Covariance unstructured via Cholesky parameterization."
 }

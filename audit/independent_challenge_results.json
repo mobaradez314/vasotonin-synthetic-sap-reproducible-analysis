@@ -1,13 +1,6 @@
 {
-  "timestamp": "2026-11-24T12:18:42.651445Z",
+  "timestamp": "2026-11-25T12:48:19.922150Z",
   "challenges": [
-    {
-      "id": "CHALLENGE-01",
-      "description": "SAP Section 6.2 specifies Kenward-Roger as preferred; Satterthwaite used instead",
-      "severity": "DEVIATION",
-      "status": "DOCUMENTED_AS_DEVIATION_DEV-001",
-      "evidence": "df_method=satterthwaite"
-    },
     {
       "id": "CHALLENGE-02",
       "description": "SAP Section 6.3 requires fallback to heterogeneous AR(1) if unstructured fails to converge",
@@ -25,7 +18,7 @@
   ],
   "summary": {
     "critical": 0,
-    "high": 2,
+    "high": 1,
     "medium": 0,
     "low": 1
   }

@@ -225,23 +225,43 @@ def main():
 
         # Test 6: Cross-mode comparison
         print("  [6/7] Cross-mode comparison...")
-        # Check if WEB_OPEN results exist and match LOCAL_ONLY
-        local_primary = repo_root / "results/local_only/primary_mmrM_results.json"
-        web_primary = repo_root / "results/web_open/primary_mmrM_results.json"
-        if local_primary.exists() and web_primary.exists():
-            with open(local_primary) as f1, open(web_primary) as f2:
-                d1 = json.load(f1)
-                d2 = json.load(f2)
-            # Remove timestamps
-            for d in [d1, d2]:
-                if "timestamp" in d:
-                    del d["timestamp"]
-            if d1 == d2:
-                result = TestResult("cross_mode_primary", TestState.PASS, "Cross-mode primary MMRM identical", {}, 0, "local", datetime.now(timezone.utc).isoformat())
+        # Check if WEB_OPEN results exist and match LOCAL_ONLY for ALL outputs
+        cross_mode_outputs = [
+            "data_validation_report.json",
+            "primary_mmrM_results.json",
+            "supporting_analyses_results.json",
+            "secondary_endpoints_results.json",
+            "missing_data_results.json",
+            "safety_results.json",
+            "subgroup_results.json",
+            "independent_verification.json",
+        ]
+        cross_mode_passed = True
+        cross_mode_details = {}
+        for fname in cross_mode_outputs:
+            local_file = repo_root / f"results/local_only/{fname}"
+            web_file = repo_root / f"results/web_open/{fname}"
+            if local_file.exists() and web_file.exists():
+                with open(local_file) as f1, open(web_file) as f2:
+                    d1 = json.load(f1)
+                    d2 = json.load(f2)
+                # Remove timestamps
+                for d in [d1, d2]:
+                    if "timestamp" in d:
+                        del d["timestamp"]
+                if d1 == d2:
+                    cross_mode_details[fname] = "identical"
+                else:
+                    cross_mode_details[fname] = "differs"
+                    cross_mode_passed = False
             else:
-                result = TestResult("cross_mode_primary", TestState.FAIL, "Cross-mode primary MMRM differs", {}, 0, "local", datetime.now(timezone.utc).isoformat())
+                cross_mode_details[fname] = "missing"
+                cross_mode_passed = False
+        
+        if cross_mode_passed:
+            result = TestResult("cross_mode_all", TestState.PASS, "All cross-mode results identical", cross_mode_details, 0, "local", datetime.now(timezone.utc).isoformat())
         else:
-            result = TestResult("cross_mode_primary", TestState.NOT_RUN, "WEB_OPEN results not available", {}, 0, "local", datetime.now(timezone.utc).isoformat())
+            result = TestResult("cross_mode_all", TestState.FAIL, f"Cross-mode mismatch: {cross_mode_details}", cross_mode_details, 0, "local", datetime.now(timezone.utc).isoformat())
         tests.append(result)
         print(f"    {'✓' if result.state == TestState.PASS else '✗' if result.state == TestState.FAIL else '?'} {result.message}")
 
@@ -283,7 +303,7 @@ def main():
         gates.append({"gate_id": "GATE-MISSING", "state": "OPEN" if all(r.state == TestState.PASS for r in miss_tests) else "CLOSED"})
 
         # Gate 6: Cross-mode
-        cross_tests = [r for r in test_results if "cross_mode" in r.test_id]
+        cross_tests = [r for r in test_results if r.test_id == "cross_mode_all"]
         gates.append({"gate_id": "GATE-CROSS", "state": "OPEN" if all(r.state == TestState.PASS for r in cross_tests) else "CLOSED"})
 
         # Gate 7: Evidence

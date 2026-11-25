@@ -320,16 +320,16 @@
     "tipping_point_delta": null,
     "jump_to_reference": {
       "mean_treatment_effect": -4.512596297302959,
-      "se": 9.182946725213435e-16,
+      "se": 0.9709774410612745,
       "ci_95": [
-        -4.512596297302961,
-        -4.512596297302958
+        -6.415712081783058,
+        -2.6094805128228615
       ],
       "n_imputations": 30,
       "between_var": 8.160630054010467e-31,
-      "within_var": 0.0,
-      "total_var": 8.432651055810817e-31
+      "within_var": 0.9427971910499007,
+      "total_var": 0.9427971910499007
     },
-    "interpretation": "Delta-adjusted: positive delta favors placebo (worse outcome for treatment). J2R uses conditional longitudinal reference-based imputation from placebo patients; proper MI variance estimation with between-imputation variance."
+    "interpretation": "Delta-adjusted: positive delta favors placebo (worse outcome for treatment). J2R uses conditional longitudinal reference-based imputation from placebo patients; proper MI variance estimation with both within- and between-imputation variance per Rubin's rules."
   }
 }

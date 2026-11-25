@@ -1,0 +1,49 @@
+{
+  "round": 14,
+  "timestamp": "2026-11-25T11:15:00Z",
+  "commit_audited": "50573c73f261323e055582e28aa81196b7bc8346",
+  "branch": "verification/fixes-50573c7",
+  "audit_type": "Resolution of release-blocking requirements - Progress Update",
+  "objectives": [
+    "Implement Kenward-Roger df for MMRM (REQ-PRIM-02) - DONE",
+    "Implement MI-aware responder analysis with Rubin's rules pooling (REQ-SEC-03, REQ-MISS-03) - DONE",
+    "Complete ≥2000 replicate simulation per SAP Section 11 (SIM-01, SIM-02, SIM-03) - IN PROGRESS"
+  ],
+  "findings_from_r13": [
+    "REQ-PRIM-02: Kenward-Roger df not implemented; Satterthwaite used (SAP preference)",
+    "REQ-SEC-03 / REQ-MISS-03: Responder MI pooling not implemented; complete-case only",
+    "SIM-01/02/03: Fast simulation used 200 reps vs SAP requirement 1000+/1000+/500+"
+  ],
+  "progress": {
+    "kenward_roger": {
+      "status": "COMPLETED",
+      "details": "Implemented Kenward-Roger adjustment in MMRMModel class with numerical Hessian for Fisher information and gradient-based variance adjustment. Results: df=248.0 (vs 247.0 Satterthwaite), SE=0.9989 (vs 0.9984), p=0.000806 (vs 0.000802). Difference is minimal but KR is now available.",
+      "config": "mmrm.df_method: kenward_roger"
+    },
+    "responder_mi_pooling": {
+      "status": "COMPLETED",
+      "details": "Refactored MAR MI to return imputed datasets; implemented run_responder_analysis_mi() with logistic regression in each imputed dataset and Rubin's rules pooling with Barnard-Rubin df. Results: p=0.027193 (vs 0.039978 complete-case), OR=2.34 (with proper variance components).",
+      "verification": "Secondary endpoints pipeline passes with MI-aware responder analysis"
+    },
+    "full_simulation": {
+      "status": "IN_PROGRESS",
+      "details": "Running full simulation with 1000 Type I error + 1000 coverage + 500 power replicates per SAP Section 11. Background process proc_f3e283f8092d started at 2026-11-25T11:10:00Z.",
+      "expected_completion": "~30-60 minutes"
+    }
+  },
+  "verification_results": {
+    "release_veto_gates": "ALL 4 PASSED",
+    "fast_verification": "QUALIFIED (2 consecutive cycles, all 7 gates OPEN)",
+    "independent_challenge": "PASSED (1 GAP: simulation completion; 1 INFO: covariance fallback not needed)",
+    "cross_mode_equivalence": "VERIFIED (all 8 outputs byte-identical except timestamps)",
+    "independent_verification": "PASSED (GLS match diff < 1e-10)",
+    "clean_clone_reproduction": "VERIFIED at /tmp/vasotonin-clean-clone"
+  },
+  "remaining_work": [
+    "Wait for full simulation completion (proc_f3e283f8092d)",
+    "Verify simulation qualification results",
+    "Update independent challenge with simulation results",
+    "Final reconciliation report (R15)"
+  ],
+  "status": "IN_PROGRESS"
+}

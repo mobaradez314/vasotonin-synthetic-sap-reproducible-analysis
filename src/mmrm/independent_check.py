@@ -170,12 +170,12 @@ def run_independent_verification():
     # Compare
     diff_estimate = ind_estimate - primary_estimate
     diff_se = ind_se - primary_se
-    rel_diff_estimate = abs(diff_estimate) / abs(primary_estimate) * 100
-    rel_diff_se = abs(diff_se) / abs(primary_se) * 100
+    rel_diff_estimate = abs(diff_estimate) / abs(primary_estimate)
+    rel_diff_se = abs(diff_se) / abs(primary_se)
     
     print(f"\nComparison:")
-    print(f"  Difference in estimate: {diff_estimate:.6f} ({rel_diff_estimate:.4f}%)")
-    print(f"  Difference in SE: {diff_se:.6f} ({rel_diff_se:.4f}%)")
+    print(f"  Difference in estimate: {diff_estimate:.6f} ({rel_diff_estimate*100:.4f}%)")
+    print(f"  Difference in SE: {diff_se:.6f} ({rel_diff_se*100:.4f}%)")
     
     # Tolerance checks
     tol_estimate = 1e-4  # 0.01% relative tolerance
@@ -238,8 +238,8 @@ def run_independent_verification():
         'comparison': {
             'diff_estimate': float(diff_estimate),
             'diff_se': float(diff_se),
-            'rel_diff_estimate_pct': float(rel_diff_estimate),
-            'rel_diff_se_pct': float(rel_diff_se),
+            'rel_diff_estimate_pct': float(rel_diff_estimate * 100),
+            'rel_diff_se_pct': float(rel_diff_se * 100),
             'passed_tolerance': bool(passed),
             'tol_estimate': tol_estimate,
             'tol_se': tol_se,

@@ -123,22 +123,39 @@ def main():
 
     # RELEASE VETO GATE 3: Cross-mode comparison (if WEB_OPEN results exist)
     print("\n[RELEASE VETO GATE 3] Cross-Mode Comparison")
-    local_primary = cwd / "results/local_only/primary_mmrM_results.json"
-    web_primary = cwd / "results/web_open/primary_mmrM_results.json"
-    if local_primary.exists() and web_primary.exists():
-        with open(local_primary) as f1, open(web_primary) as f2:
-            d1 = json.load(f1)
-            d2 = json.load(f2)
-        for d in [d1, d2]:
-            if "timestamp" in d:
-                del d["timestamp"]
-        if d1 == d2:
-            print("  ✓ Cross-mode primary MMRM identical")
+    cross_mode_outputs = [
+        "data_validation_report.json",
+        "primary_mmrM_results.json",
+        "supporting_analyses_results.json",
+        "secondary_endpoints_results.json",
+        "missing_data_results.json",
+        "safety_results.json",
+        "subgroup_results.json",
+        "independent_verification.json",
+    ]
+    cross_mode_passed = True
+    for fname in cross_mode_outputs:
+        local_file = cwd / f"results/local_only/{fname}"
+        web_file = cwd / f"results/web_open/{fname}"
+        if local_file.exists() and web_file.exists():
+            with open(local_file) as f1, open(web_file) as f2:
+                d1 = json.load(f1)
+                d2 = json.load(f2)
+            for d in [d1, d2]:
+                if "timestamp" in d:
+                    del d["timestamp"]
+            if d1 == d2:
+                print(f"  ✓ Cross-mode {fname} identical")
+            else:
+                print(f"  ✗ RELEASE VETO: Cross-mode {fname} differs")
+                cross_mode_passed = False
+                all_passed = False
         else:
-            print("  ✗ RELEASE VETO: Cross-mode primary MMRM differs")
+            print(f"  ? WEB_OPEN {fname} not available, skipping")
+            cross_mode_passed = False
             all_passed = False
-    else:
-        print("  ? WEB_OPEN results not available, skipping cross-mode check")
+    if cross_mode_passed:
+        print("  ✓ All cross-mode results identical")
 
     # RELEASE VETO GATE 4: Evidence provenance
     print("\n[RELEASE VETO GATE 4] Evidence Provenance")

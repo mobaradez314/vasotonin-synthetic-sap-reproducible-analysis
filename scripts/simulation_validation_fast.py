@@ -234,16 +234,16 @@ def main():
     print("\n3. Power Simulation (200 replicates)")
     power_result = run_power_simulation(200, true_effect=-3.39)
 
-    # Evaluate against targets
+    # Evaluate against targets (one-sided for power and convergence)
     print("\n" + "="*60)
     print("SIMULATION QUALIFICATION RESULTS")
     print("="*60)
 
     targets = {
-        'type1_error': {'target': 0.05, 'tolerance': 0.015, 'observed': type1_result['type1_error']},
-        'coverage': {'target': 0.95, 'tolerance': 0.025, 'observed': coverage_result['coverage_probability']},
-        'power': {'target': 0.80, 'tolerance': 0.05, 'observed': power_result['power']},
-        'convergence': {'target': 0.95, 'tolerance': 0.05, 'observed': type1_result['convergence_rate']}
+        'type1_error': {'target': 0.05, 'tolerance': 0.015, 'observed': type1_result['type1_error'], 'direction': 'two-sided'},
+        'coverage': {'target': 0.95, 'tolerance': 0.025, 'observed': coverage_result['coverage_probability'], 'direction': 'two-sided'},
+        'power': {'target': 0.80, 'tolerance': 0.05, 'observed': power_result['power'], 'direction': 'one-sided_lower'},  # power >= target - tol
+        'convergence': {'target': 0.95, 'tolerance': 0.05, 'observed': type1_result['convergence_rate'], 'direction': 'one-sided_lower'},  # convergence >= target - tol
     }
 
     all_passed = True
@@ -251,9 +251,17 @@ def main():
         obs = target['observed']
         tgt = target['target']
         tol = target['tolerance']
-        passed = abs(obs - tgt) <= tol
+        direction = target['direction']
+        
+        if direction == 'two-sided':
+            passed = abs(obs - tgt) <= tol
+        elif direction == 'one-sided_lower':
+            passed = obs >= (tgt - tol)
+        else:
+            passed = False
+        
         status = "PASS" if passed else "FAIL"
-        print(f"  {name}: observed={obs:.4f}, target={tgt:.2f}±{tol:.2f} -> {status}")
+        print(f"  {name}: observed={obs:.4f}, target={tgt:.2f}±{tol:.2f} ({direction}) -> {status}")
         if not passed:
             all_passed = False
 

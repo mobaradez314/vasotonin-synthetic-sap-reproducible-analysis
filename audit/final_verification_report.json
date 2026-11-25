@@ -2,7 +2,7 @@
   "cycles": [
     {
       "cycle": 1,
-      "timestamp": "2026-11-24T12:17:42.692783Z",
+      "timestamp": "2026-11-25T12:48:10.897251Z",
       "commit_sha": "current",
       "tests": [
         {
@@ -31,9 +31,9 @@
           "message": "Missing data analysis valid"
         },
         {
-          "test_id": "cross_mode_primary",
+          "test_id": "cross_mode_all",
           "state": "PASS",
-          "message": "Cross-mode primary MMRM identical"
+          "message": "All cross-mode results identical"
         },
         {
           "test_id": "evidence_provenance",
@@ -77,7 +77,7 @@
     },
     {
       "cycle": 1,
-      "timestamp": "2026-11-24T12:17:42.729948Z",
+      "timestamp": "2026-11-25T12:48:10.937331Z",
       "commit_sha": "current",
       "tests": [
         {
@@ -106,9 +106,9 @@
           "message": "Missing data analysis valid"
         },
         {
-          "test_id": "cross_mode_primary",
+          "test_id": "cross_mode_all",
           "state": "PASS",
-          "message": "Cross-mode primary MMRM identical"
+          "message": "All cross-mode results identical"
         },
         {
           "test_id": "evidence_provenance",

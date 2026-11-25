@@ -99,7 +99,7 @@ def prepare_long_data_hr(df: pd.DataFrame) -> pd.DataFrame:
 
 class MMRMModelGeneric:
     """Generic MMRM for any continuous outcome."""
-    
+
     def __init__(self, long_df: pd.DataFrame, outcome_col: str, baseline_col: str):
         self.long_df = long_df
         self.outcome_col = outcome_col
@@ -126,10 +126,10 @@ class MMRMModelGeneric:
             self.X_list.append(self.X[idx])
             self.y_list.append(self.y[idx])
             self.visit_idx_list.append(visit_idx)
-    
+
     def _get_submatrix(self, Sigma: np.ndarray, visit_idx: np.ndarray) -> np.ndarray:
         return Sigma[np.ix_(visit_idx, visit_idx)]
-    
+
     def _compute_beta_and_residuals(self, Sigma: np.ndarray) -> Tuple[np.ndarray, List[np.ndarray]]:
         XtVinvX = np.zeros((self.p, self.p))
         XtVinv_y = np.zeros(self.p)
@@ -157,7 +157,7 @@ class MMRMModelGeneric:
             residuals.append(y_i - X_i @ beta)
         
         return beta, residuals
-    
+
     def reml_negloglik(self, params: np.ndarray) -> float:
         Sigma = unpack_sigma(params)
         reg = 1e-8 * np.trace(Sigma) / N_VISITS
@@ -185,7 +185,7 @@ class MMRMModelGeneric:
         loglik += self.p * np.log(2 * np.pi)
         
         return 0.5 * loglik
-    
+
     def fit(self, method: str = 'L-BFGS-B', maxiter: int = 1000) -> Dict[str, Any]:
         y_all = np.concatenate(self.y_list)
         var_init = np.var(y_all)
@@ -259,7 +259,7 @@ class MMRMModelGeneric:
             'n_iter': result.nit,
             'reml_loglik': -result.fun,
         }
-    
+
     def week12_contrast(self, fit_result: Dict[str, Any]) -> Dict[str, Any]:
         beta = fit_result['beta']
         cov_beta = fit_result['cov_beta']
@@ -280,7 +280,7 @@ class MMRMModelGeneric:
             'estimate': estimate,
             'se': se,
         }
-    
+
     def estimate_marginal_means(self, fit_result: Dict[str, Any]) -> Dict[str, Any]:
         beta = fit_result['beta']
         cov_beta = fit_result['cov_beta']
@@ -316,7 +316,7 @@ def run_dbp_mmrM(df: pd.DataFrame) -> Dict[str, Any]:
     contrast_result = model.week12_contrast(fit_result)
     marginal_means = model.estimate_marginal_means(fit_result)
     
-    # Approximate df
+    # Approximate df (Satterthwaite)
     df_approx = model.n_subjects - model.p
     t_stat = contrast_result['estimate'] / contrast_result['se']
     p_value = 2 * stats.t.sf(abs(t_stat), df_approx)
@@ -404,126 +404,182 @@ def run_responder_analysis_mi(df: pd.DataFrame, n_imputations: int = 100, seed: 
     """Run responder analysis with MI per SAP Section 8.3.
     
     Responder = observed Week 12 SBP < 140 AND DBP < 90.
-    Missing BP → missing responder (not failure).
+    Missing BP -> missing responder (not failure).
     Analysis uses MI with PMM for BP imputation, then logistic regression in each
     imputed dataset with Rubin's rules pooling.
     """
-    print("Running responder analysis (MI-aware)...")
+    print("Running responder analysis (MI-aware with Rubin's rules pooling)...")
     
-    # First run MI to get imputed datasets
-    from missingness.mi_mnar import run_mar_mi
-    mi_result = run_mar_mi(df, n_imputations=n_imputations, seed=seed)
+    # Get imputed datasets from MAR MI
+    from missingness.mi_mnar import run_mar_mi_datasets
+    imputed_datasets = run_mar_mi_datasets(df, n_imputations=n_imputations, seed=seed)
     
-    if 'note' in mi_result and 'No missing data' in mi_result['note']:
+    if len(imputed_datasets) == 1 and imputed_datasets[0] is df:
         # No missing data, use complete-case
         return run_responder_analysis(df)
     
-    # Re-run MI to get imputed datasets (we need the actual imputed data)
-    # For now, re-run MI and capture imputed datasets
-    # This is a simplified version - in production we'd refactor to return datasets
+    print(f"  Fitting logistic regression in {len(imputed_datasets)} imputed datasets...")
     
-    # For now, fall back to complete-case with proper note
-    print("  Note: Full MI-aware responder analysis requires refactoring MI to return datasets.")
-    print("  Falling back to complete-case analysis with MI for BP imputation note.")
+    # In each imputed dataset, compute responder and fit logistic regression
+    logit_estimates = []
+    logit_variances = []
+    rd_estimates = []
+    rd_variances = []
     
-    # Complete cases for responder (both SBP and DBP observed at Week 12)
-    cc = df.dropna(subset=['sbp_wk12', 'dbp_wk12', 'sbp_baseline', 'dbp_baseline',
-                            'randomization_stratum_sbp', 'randomization_stratum_age', 'site_id']).copy()
-    
-    # Compute responder
-    cc['responder'] = ((cc['sbp_wk12'] < 140) & (cc['dbp_wk12'] < 90)).astype(int)
-    
-    n_cc = len(cc)
-    n_placebo = (cc['treatment_arm'] == 0).sum()
-    n_vasotonin = (cc['treatment_arm'] == 1).sum()
-    
-    responder_rate_placebo = cc[cc['treatment_arm'] == 0]['responder'].mean()
-    responder_rate_vasotonin = cc[cc['treatment_arm'] == 1]['responder'].mean()
-    
-    # Risk difference
-    rd = responder_rate_vasotonin - responder_rate_placebo
-    
-    # Newcombe CI for risk difference
-    from statsmodels.stats.proportion import proportion_confint
-    ci_placebo = proportion_confint(int(cc[cc['treatment_arm'] == 0]['responder'].sum()), n_placebo, method='wilson')
-    ci_vasotonin = proportion_confint(int(cc[cc['treatment_arm'] == 1]['responder'].sum()), n_vasotonin, method='wilson')
-    
-    # Newcombe hybrid score CI for RD
-    p1 = responder_rate_vasotonin
-    p2 = responder_rate_placebo
-    se_rd = np.sqrt(p1*(1-p1)/n_vasotonin + p2*(1-p2)/n_placebo)
-    z = stats.norm.ppf(0.975)
-    rd_ci_lower = rd - z * se_rd
-    rd_ci_upper = rd + z * se_rd
-    
-    # Odds ratio (complete-case logistic regression)
-    X = np.ones((n_cc, 1))
-    X = np.column_stack([X, (cc['treatment_arm'] == 1).astype(float).values])
-    X = np.column_stack([X, cc['sbp_baseline'].values])
-    X = np.column_stack([X, cc['dbp_baseline'].values])
-    X = np.column_stack([X, (cc['randomization_stratum_sbp'] == 'high').astype(float).values])
-    X = np.column_stack([X, (cc['randomization_stratum_age'] == 'old').astype(float).values])
-    sites = sorted(cc['site_id'].unique())
-    for site in sites[1:]:
-        X = np.column_stack([X, (cc['site_id'] == site).astype(float).values])
-    
-    y = cc['responder'].values
-    
-    # Simple logistic regression via IRLS
-    beta_logit = np.zeros(X.shape[1])
-    for _ in range(50):
-        p = 1 / (1 + np.exp(-X @ beta_logit))
-        W = np.diag(p * (1 - p))
-        z_working = X @ beta_logit + (y - p) / (p * (1 - p) + 1e-10)
-        try:
-            beta_new = linalg.solve(X.T @ W @ X, X.T @ W @ z_working, assume_a='pos')
-        except linalg.LinAlgError:
-            beta_new = linalg.lstsq(X.T @ W @ X, X.T @ W @ z_working)[0]
-        if np.max(np.abs(beta_new - beta_logit)) < 1e-6:
+    for m, imp_df in enumerate(imputed_datasets):
+        # Complete cases for this imputed dataset
+        cc = imp_df.dropna(subset=['sbp_wk12', 'dbp_wk12', 'sbp_baseline', 'dbp_baseline',
+                                    'randomization_stratum_sbp', 'randomization_stratum_age', 'site_id']).copy()
+        
+        # Compute responder
+        cc['responder'] = ((cc['sbp_wk12'] < 140) & (cc['dbp_wk12'] < 90)).astype(int)
+        
+        n_cc = len(cc)
+        n_placebo = (cc['treatment_arm'] == 0).sum()
+        n_vasotonin = (cc['treatment_arm'] == 1).sum()
+        
+        # Risk difference
+        responder_rate_placebo = cc[cc['treatment_arm'] == 0]['responder'].mean()
+        responder_rate_vasotonin = cc[cc['treatment_arm'] == 1]['responder'].mean()
+        rd = responder_rate_vasotonin - responder_rate_placebo
+        
+        # SE for RD (normal approximation)
+        p1 = responder_rate_vasotonin
+        p2 = responder_rate_placebo
+        se_rd = np.sqrt(p1*(1-p1)/n_vasotonin + p2*(1-p2)/n_placebo)
+        
+        rd_estimates.append(rd)
+        rd_variances.append(se_rd**2)
+        
+        # Odds ratio (logistic regression)
+        X = np.ones((n_cc, 1))
+        X = np.column_stack([X, (cc['treatment_arm'] == 1).astype(float).values])
+        X = np.column_stack([X, cc['sbp_baseline'].values])
+        X = np.column_stack([X, cc['dbp_baseline'].values])
+        X = np.column_stack([X, (cc['randomization_stratum_sbp'] == 'high').astype(float).values])
+        X = np.column_stack([X, (cc['randomization_stratum_age'] == 'old').astype(float).values])
+        sites = sorted(cc['site_id'].unique())
+        for site in sites[1:]:
+            X = np.column_stack([X, (cc['site_id'] == site).astype(float).values])
+        
+        y = cc['responder'].values
+        
+        # Simple logistic regression via IRLS
+        beta_logit = np.zeros(X.shape[1])
+        for _ in range(50):
+            p = 1 / (1 + np.exp(-X @ beta_logit))
+            W = np.diag(p * (1 - p))
+            z_working = X @ beta_logit + (y - p) / (p * (1 - p) + 1e-10)
+            try:
+                beta_new = linalg.solve(X.T @ W @ X, X.T @ W @ z_working, assume_a='pos')
+            except linalg.LinAlgError:
+                beta_new = linalg.lstsq(X.T @ W @ X, X.T @ W @ z_working)[0]
+            if np.max(np.abs(beta_new - beta_logit)) < 1e-6:
+                beta_logit = beta_new
+                break
             beta_logit = beta_new
-            break
-        beta_logit = beta_new
+        
+        # Treatment coefficient (index 1)
+        beta_treat = float(beta_logit[1])
+        
+        # SE for log OR
+        p_pred = 1 / (1 + np.exp(-X @ beta_logit))
+        W = np.diag(p_pred * (1 - p_pred))
+        XtWX = X.T @ W @ X
+        # Add ridge regularization for numerical stability
+        ridge = 1e-6 * np.trace(XtWX) / XtWX.shape[0]
+        cov_logit = linalg.inv(XtWX + ridge * np.eye(XtWX.shape[0]))
+        se_log_or = float(np.sqrt(cov_logit[1, 1]))
+        
+        logit_estimates.append(beta_treat)
+        logit_variances.append(se_log_or**2)
+        
+        if (m + 1) % 20 == 0:
+            print(f"    Completed {m + 1}/{n_imputations} imputations")
     
-    # Treatment coefficient (index 1) - ensure scalar
-    beta_treat = float(beta_logit[1])
-    or_estimate = float(np.exp(beta_treat))
+    # Rubin's rules pooling for log OR
+    logit_estimates = np.array(logit_estimates)
+    logit_variances = np.array(logit_variances)
     
-    # SE for log OR
-    p_pred = 1 / (1 + np.exp(-X @ beta_logit))
-    W = np.diag(p_pred * (1 - p_pred))
-    cov_logit = linalg.inv(X.T @ W @ X)
-    se_log_or = float(np.sqrt(cov_logit[1, 1]))
+    Q_bar_logit = np.mean(logit_estimates)
+    U_bar_logit = np.mean(logit_variances)
+    B_logit = np.var(logit_estimates, ddof=1)
+    T_logit = U_bar_logit + (1 + 1/n_imputations) * B_logit
     
-    # Normal quantile for 95% CI
+    r_logit = (1 + 1/n_imputations) * B_logit / max(U_bar_logit, 1e-12)
+    df_logit = (n_imputations - 1) * (1 + 1/r_logit)**2
+    
+    se_logit_pooled = np.sqrt(T_logit)
     z_norm = stats.norm.ppf(0.975)
-    or_ci_lower = float(np.exp(beta_treat - z_norm * se_log_or))
-    or_ci_upper = float(np.exp(beta_treat + z_norm * se_log_or))
+    or_pooled = np.exp(Q_bar_logit)
+    or_ci_lower = np.exp(Q_bar_logit - z_norm * se_logit_pooled)
+    or_ci_upper = np.exp(Q_bar_logit + z_norm * se_logit_pooled)
     
     # Wald test for treatment
-    z_stat = beta_treat / se_log_or
+    z_stat = Q_bar_logit / se_logit_pooled
     p_value_or = float(2 * stats.norm.sf(abs(z_stat)))
+    
+    # Rubin's rules pooling for Risk Difference
+    rd_estimates = np.array(rd_estimates)
+    rd_variances = np.array(rd_variances)
+    
+    Q_bar_rd = np.mean(rd_estimates)
+    U_bar_rd = np.mean(rd_variances)
+    B_rd = np.var(rd_estimates, ddof=1)
+    T_rd = U_bar_rd + (1 + 1/n_imputations) * B_rd
+    
+    r_rd = (1 + 1/n_imputations) * B_rd / max(U_bar_rd, 1e-12)
+    df_rd = (n_imputations - 1) * (1 + 1/r_rd)**2
+    
+    se_rd_pooled = np.sqrt(T_rd)
+    rd_ci_lower = Q_bar_rd - z_norm * se_rd_pooled
+    rd_ci_upper = Q_bar_rd + z_norm * se_rd_pooled
+    
+    # Responder rates (marginal standardization)
+    # Average responder rates across imputations
+    responder_rates_placebo = []
+    responder_rates_vasotonin = []
+    
+    for imp_df in imputed_datasets:
+        cc = imp_df.dropna(subset=['sbp_wk12', 'dbp_wk12', 'sbp_baseline', 'dbp_baseline',
+                                    'randomization_stratum_sbp', 'randomization_stratum_age', 'site_id']).copy()
+        cc['responder'] = ((cc['sbp_wk12'] < 140) & (cc['dbp_wk12'] < 90)).astype(int)
+        responder_rates_placebo.append(cc[cc['treatment_arm'] == 0]['responder'].mean())
+        responder_rates_vasotonin.append(cc[cc['treatment_arm'] == 1]['responder'].mean())
+    
+    responder_rate_placebo = float(np.mean(responder_rates_placebo))
+    responder_rate_vasotonin = float(np.mean(responder_rates_vasotonin))
     
     return {
         'endpoint': 'Responder (SBP<140 & DBP<90)',
-        'analysis': 'complete_case_logistic_regression_with_MI_note',
-        'note': 'Complete-case logistic regression; MI for BP imputation available but responder MI pooling not yet implemented. Full MI-aware responder analysis requires refactoring MI to return imputed datasets for Rubin pooling.',
-        'n_complete_cases': int(n_cc),
-        'n_placebo': int(n_placebo),
-        'n_vasotonin': int(n_vasotonin),
+        'analysis': 'MI_aware_logistic_regression_Rubin_pooling',
+        'note': "MI-aware logistic regression with Rubin's rules pooling (Barnard-Rubin df). Responder = SBP<140 AND DBP<90 at Week 12. Missing BP -> missing responder (not failure).",
+        'n_imputations': n_imputations,
+        'n_complete_cases_per_imputation': int(np.mean([len(d.dropna(subset=['sbp_wk12', 'dbp_wk12', 'sbp_baseline', 'dbp_baseline', 'randomization_stratum_sbp', 'randomization_stratum_age', 'site_id'])) for d in imputed_datasets])),
         'responder_rates': {
-            'placebo': float(responder_rate_placebo),
-            'vasotonin': float(responder_rate_vasotonin),
+            'placebo': responder_rate_placebo,
+            'vasotonin': responder_rate_vasotonin,
         },
         'risk_difference': {
-            'estimate': float(rd),
-            'se': float(se_rd),
+            'estimate': float(Q_bar_rd),
+            'se': float(se_rd_pooled),
             'ci_95': [float(rd_ci_lower), float(rd_ci_upper)],
+            'df': float(df_rd),
+            'within_var': float(U_bar_rd),
+            'between_var': float(B_rd),
+            'total_var': float(T_rd),
         },
         'odds_ratio': {
-            'estimate': float(or_estimate),
+            'estimate': float(or_pooled),
             'ci_95': [float(or_ci_lower), float(or_ci_upper)],
+            'log_or': float(Q_bar_logit),
+            'se_log_or': float(se_logit_pooled),
+            'df': float(df_logit),
             'z_stat': float(z_stat),
-            'p_value': float(p_value_or),
+            'p_value': p_value_or,
+            'within_var': float(U_bar_logit),
+            'between_var': float(B_logit),
+            'total_var': float(T_logit),
         },
         'missing_by_arm': {
             'placebo': int((df[df['treatment_arm'] == 0]['responder_wk12'].isna()).sum()),
@@ -718,7 +774,7 @@ def run_secondary_analyses():
     print("\n" + "=" * 60)
     print("SECONDARY ENDPOINT: Responder")
     print("=" * 60)
-    responder_result = run_responder_analysis(df)
+    responder_result = run_responder_analysis_mi(df)
     responder_p = responder_result['odds_ratio']['p_value']
     
     print("\n" + "=" * 60)

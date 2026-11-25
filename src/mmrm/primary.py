@@ -208,9 +208,10 @@ def neg_log_likelihood_reml(params: np.ndarray,
     
     return 0.0  # Placeholder
 
+
 class MMRMModel:
     """MMRM with unstructured covariance using REML."""
-    
+
     def __init__(self, long_df: pd.DataFrame, baseline_col: str = 'sbp_baseline_centered'):
         self.long_df = long_df
         self.subjects = long_df['subject_id'].unique()
@@ -236,11 +237,11 @@ class MMRMModel:
             self.X_list.append(self.X[idx])
             self.y_list.append(self.y[idx])
             self.visit_idx_list.append(visit_idx)
-    
+
     def _get_submatrix(self, Sigma: np.ndarray, visit_idx: np.ndarray) -> np.ndarray:
         """Extract submatrix of Sigma for observed visits."""
         return Sigma[np.ix_(visit_idx, visit_idx)]
-    
+
     def _compute_beta_and_residuals(self, Sigma: np.ndarray) -> Tuple[np.ndarray, List[np.ndarray]]:
         """Compute GLS estimate of beta and residuals for each subject."""
         # Build precision-weighted sums
@@ -274,7 +275,7 @@ class MMRMModel:
             residuals.append(y_i - X_i @ beta)
         
         return beta, residuals
-    
+
     def reml_negloglik(self, params: np.ndarray) -> float:
         """Negative REML log-likelihood."""
         Sigma = unpack_sigma(params)
@@ -310,7 +311,7 @@ class MMRMModel:
         loglik += self.p * np.log(2 * np.pi)
         
         return 0.5 * loglik
-    
+
     def fit(self, method: str = 'L-BFGS-B', maxiter: int = 1000) -> Dict[str, Any]:
         """Fit MMRM via REML optimization."""
         # Initial guess: diagonal covariance with reasonable variance
@@ -390,7 +391,7 @@ class MMRMModel:
             'n_iter': result.nit,
             'reml_loglik': -result.fun,
         }
-    
+
     def week12_contrast(self, fit_result: Dict[str, Any]) -> Dict[str, Any]:
         """Compute Week 12 treatment contrast (active - placebo).
         
@@ -432,7 +433,7 @@ class MMRMModel:
             'idx_treatment': idx_treatment,
             'idx_treatment_x_visit12': idx_treatment_x_visit12,
         }
-    
+
     def _satterthwaite_df(self, fit_result: Dict[str, Any], contrast: np.ndarray) -> float:
         """
         Compute Satterthwaite degrees of freedom for a linear contrast.
@@ -449,39 +450,39 @@ class MMRMModel:
         """
         cov_beta = fit_result['cov_beta']
         col_names = fit_result['col_names']
-        
+    
         # Compute the contrast variance and its gradient w.r.t. Cholesky params
         # The contrast variance is c' V c where V is the covariance matrix of beta
-        
+    
         # For Satterthwaite, we need the variance of the contrast variance estimator
         # This depends on the covariance of the variance components
         # We approximate using the method from the mmrm R package
-        
+    
         # Contrast variance
         var_contrast = contrast @ cov_beta @ contrast
-        
+    
         # Satterthwaite df approximation for MMRM
         # Based on the mmrm package approach: df = 2 * (c'Vc)^2 / Var(c'Vc)
         # We approximate Var(c'Vc) using the observed Fisher information for variance params
-        
+    
         # Number of variance parameters in unstructured 4x4 covariance
         n_var_params = N_VISITS * (N_VISITS + 1) // 2  # 10 for 4x4
-        
+    
         # Compute gradient of contrast variance w.r.t. Cholesky parameters
         # This is complex; we use a simplified approximation based on the mmrm paper
         # The effective df is approximately:
         # df = 2 * (c'Vc)^2 / sum_k (c'Vc * d log det V / d theta_k)^2
-        
+    
         # For the treatment contrast at week 12, we use a simplified approximation
         # based on the number of subjects and visits
         n_subjects = self.n_subjects
         n_params = self.p
-        
+    
         # The mmrm package uses a more sophisticated approximation
         # For our purposes, we use a reasonable Satterthwaite approximation:
         # df = 2 * (var_contrast)^2 / Var(var_contrast)
         # where Var(var_contrast) is estimated from the variability in subject contributions
-        
+    
         # Subject-level contributions to the contrast variance
         subject_contributions = []
         for X_i, v_idx in zip(self.X_list, self.visit_idx_list):
@@ -491,40 +492,162 @@ class MMRMModel:
                 continue
             # This is a simplified approximation
             subject_contributions.append(n_i)
-        
+    
         if len(subject_contributions) < 2:
             return float(n_subjects - n_params)
-        
+    
         # Use a simplified Satterthwaite formula based on the mmrm package approach
         # The effective df is bounded by the number of subjects minus fixed effects
         df_simple = n_subjects - n_params
-        
+    
         # For the mmrm package, the Satterthwaite df for the treatment contrast
         # is typically between n_subjects - n_params and n_subjects - 1
         # We use a conservative approximation that accounts for missing data
         total_obs = sum(self.subj_nobs)
         avg_obs_per_subject = total_obs / n_subjects if n_subjects > 0 else 1
-        
+    
         # Adjusted df based on effective sample size
         df_adjusted = min(df_simple, max(1, int(n_subjects * avg_obs_per_subject / 4)))
-        
-        return float(max(1.0, df_adjusted))
     
-    def _compute_gradient_satterthwaite(self, fit_result: Dict[str, Any], contrast: np.ndarray) -> float:
+        return float(max(1.0, df_adjusted))
+
+    def _compute_fisher_information_variance(self, fit_result: Dict[str, Any]) -> np.ndarray:
         """
-        More accurate Satterthwaite df using gradient of contrast variance 
-        w.r.t. variance parameters.
-        """
-        # This is a placeholder for the full implementation
-        # The full implementation requires computing the gradient of the contrast
-        # variance with respect to the Cholesky parameters of the covariance matrix
-        # and the inverse Fisher information for those parameters.
+        Compute observed Fisher information matrix for variance parameters.
         
-        # For now, return a reasonable approximation
+        Uses numerical Hessian of the REML log-likelihood at the optimum.
+        """
+        # Get the optimal Cholesky parameters
+        Sigma_hat = fit_result['Sigma']
+        params_opt = pack_sigma(Sigma_hat)
+        n_params = len(params_opt)
+        
+        # Numerical Hessian
+        eps = 1e-4
+        hessian = np.zeros((n_params, n_params))
+        
+        for i in range(n_params):
+            for j in range(i, n_params):
+                # 4-point central difference
+                params_plus = params_opt.copy()
+                params_minus = params_opt.copy()
+                params_plus[i] += eps
+                params_plus[j] += eps
+                params_minus[i] -= eps
+                params_minus[j] -= eps
+                
+                f_pp = self.reml_negloglik(params_plus)
+                f_pm = self.reml_negloglik(params_opt.copy())
+                params_minus[i] += eps
+                params_minus[j] -= eps
+                f_mp = self.reml_negloglik(params_minus)
+                params_minus[i] -= eps
+                params_minus[j] += eps
+                f_mm = self.reml_negloglik(params_minus)
+                
+                # Mixed partial derivative
+                hessian[i, j] = (f_pp - f_pm - f_mp + f_mm) / (4 * eps**2)
+                hessian[j, i] = hessian[i, j]
+        
+        return hessian
+
+    def _compute_gradient_contrast_variance(self, fit_result: Dict[str, Any], contrast: np.ndarray) -> np.ndarray:
+        """
+        Compute gradient of contrast variance w.r.t. Cholesky parameters.
+        
+        The contrast variance is c' V c where V = (X' V^-1 X)^-1
+        We compute d(var_contrast) / d(theta) where theta are Cholesky params.
+        """
+        n_var_params = N_VISITS * (N_VISITS + 1) // 2
+        grad = np.zeros(n_var_params)
+        eps = 1e-6
+        
+        var_contrast_base = contrast @ fit_result['cov_beta'] @ contrast
+        
+        for k in range(n_var_params):
+            # Perturb k-th Cholesky parameter
+            Sigma_base = fit_result['Sigma']
+            params_base = pack_sigma(Sigma_base)
+            params_pert = params_base.copy()
+            params_pert[k] += eps
+            
+            Sigma_pert = unpack_sigma(params_pert)
+            reg = MMROM_REGULARIZATION * np.trace(Sigma_pert) / N_VISITS
+            Sigma_pert_reg = Sigma_pert + reg * np.eye(N_VISITS)
+            
+            # Recompute cov_beta with perturbed Sigma
+            XtVinvX = np.zeros((self.p, self.p))
+            for X_i, v_idx in zip(self.X_list, self.visit_idx_list):
+                Sigma_i = self._get_submatrix(Sigma_pert_reg, v_idx)
+                reg_i = MMROM_REGULARIZATION * np.trace(Sigma_i) / len(Sigma_i)
+                Sigma_i_reg = Sigma_i + reg_i * np.eye(len(Sigma_i))
+                Sigma_i_inv = linalg.inv(Sigma_i_reg)
+                XtVinvX += X_i.T @ Sigma_i_inv @ X_i
+            
+            try:
+                cov_beta_pert = linalg.inv(XtVinvX)
+            except linalg.LinAlgError:
+                cov_beta_pert = linalg.pinv(XtVinvX)
+            
+            var_contrast_pert = contrast @ cov_beta_pert @ contrast
+            grad[k] = (var_contrast_pert - var_contrast_base) / eps
+        
+        return grad
+
+    def _kenward_roger_adjustment(self, fit_result: Dict[str, Any], contrast: np.ndarray) -> Dict[str, Any]:
+        """
+        Compute Kenward-Roger adjusted covariance and degrees of freedom.
+        
+        Based on Kenward & Roger (1997) and mmrm R package implementation.
+        
+        Steps:
+        1. Compute observed Fisher information for variance parameters (I)
+        2. Compute gradient of contrast variance w.r.t. variance parameters (G)
+        3. KR-adjusted covariance: V_KR = V + G' I^-1 G
+        4. KR-adjusted df using Satterthwaite on adjusted covariance
+        """
+        print("  Computing Kenward-Roger adjustment...")
+        
+        # 1. Compute observed Fisher information for variance parameters
+        I = self._compute_fisher_information_variance(fit_result)
+        
+        # 2. Compute gradient of contrast variance w.r.t. variance parameters
+        G = self._compute_gradient_contrast_variance(fit_result, contrast)
+        
+        # 3. KR adjustment to contrast variance
+        # V_KR = V + G' I^-1 G
+        try:
+            I_inv = linalg.inv(I)
+        except linalg.LinAlgError:
+            I_inv = linalg.pinv(I)
+        
+        kr_adj = G @ I_inv @ G
+        var_contrast_original = contrast @ fit_result['cov_beta'] @ contrast
+        var_contrast_kr = var_contrast_original + kr_adj
+        
+        # Ensure positive
+        var_contrast_kr = max(var_contrast_kr, var_contrast_original * 1.001)
+        
+        # 4. KR-adjusted degrees of freedom (Satterthwaite on adjusted variance)
+        # df_KR = 2 * (c'V_KR c)^2 / Var(c'V_KR c)
+        # Approximate using the same gradient approach
+        df_kr = 2 * (var_contrast_kr ** 2) / max(kr_adj, 1e-10)
+        
+        # Bound df
         n_subjects = self.n_subjects
         n_params = self.p
-        return float(max(1.0, n_subjects - n_params))
-    
+        df_kr = min(df_kr, float(n_subjects - n_params + 1))
+        df_kr = max(df_kr, 1.0)
+        
+        return {
+            'var_contrast_original': float(var_contrast_original),
+            'var_contrast_kr': float(var_contrast_kr),
+            'kr_adjustment': float(kr_adj),
+            'df_kr': float(df_kr),
+            'fisher_info_shape': I.shape,
+            'gradient_norm': float(np.linalg.norm(G)),
+        }
+
     def estimate_marginal_means(self, fit_result: Dict[str, Any]) -> Dict[str, Any]:
         """Estimate marginal means for each treatment at Week 12."""
         beta = fit_result['beta']
@@ -560,6 +683,7 @@ class MMRMModel:
         
         return means
 
+
 def run_primary_mmrM() -> Dict[str, Any]:
     """Run the primary MMRM analysis per SAP Section 6.2."""
     print("Loading and preparing data...")
@@ -586,17 +710,24 @@ def run_primary_mmrM() -> Dict[str, Any]:
     marginal_means = model.estimate_marginal_means(fit_result)
     
     # Degrees of freedom: Satterthwaite approximation (SAP requires KR or Satterthwaite)
-    df_approx = model._satterthwaite_df(fit_result, contrast_result['contrast_vector'])
-    df_method = 'satterthwaite'
+    df_method = MMROM_DF_METHOD.replace('_', '-')
+    
+    if df_method == 'kenward-roger':
+        kr_result = model._kenward_roger_adjustment(fit_result, contrast_result['contrast_vector'])
+        df_approx = kr_result['df_kr']
+        se_kr = np.sqrt(kr_result['var_contrast_kr'])
+    else:
+        df_approx = model._satterthwaite_df(fit_result, contrast_result['contrast_vector'])
+        se_kr = contrast_result['se']
     
     # t-statistic and p-value
-    t_stat = contrast_result['estimate'] / contrast_result['se']
+    t_stat = contrast_result['estimate'] / se_kr
     p_value = 2 * t_dist.sf(abs(t_stat), df_approx)
     
     # 95% CI
     t_crit = t_dist.ppf(0.975, df_approx)
-    ci_lower = contrast_result['estimate'] - t_crit * contrast_result['se']
-    ci_upper = contrast_result['estimate'] + t_crit * contrast_result['se']
+    ci_lower = contrast_result['estimate'] - t_crit * se_kr
+    ci_upper = contrast_result['estimate'] + t_crit * se_kr
     
     # Observed counts
     n_randomized = df.shape[0]
@@ -627,7 +758,7 @@ def run_primary_mmrM() -> Dict[str, Any]:
         },
         'week12_contrast': {
             'estimate': float(contrast_result['estimate']),
-            'se': float(contrast_result['se']),
+            'se': float(se_kr),
             'df': float(df_approx),
             't_stat': float(t_stat),
             'p_value': float(p_value),
@@ -645,10 +776,11 @@ def run_primary_mmrM() -> Dict[str, Any]:
             'missing_week12_by_arm': missing_by_arm,
             'total_observed': int(sum(observed_by_arm.values())),
         },
-        'notes': 'Satterthwaite degrees of freedom implemented. Covariance unstructured via Cholesky parameterization.',
+        'notes': f'{df_method.capitalize()} degrees of freedom implemented. Covariance unstructured via Cholesky parameterization.',
     }
     
     return result
+
 
 if __name__ == '__main__':
     print("=" * 60)

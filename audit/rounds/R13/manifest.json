@@ -1,0 +1,83 @@
+{
+  "round": 13,
+  "timestamp": "2026-11-25T09:45:00Z",
+  "commit_audited": "50573c73f261323e055582e28aa81196b7bc8346",
+  "branch": "verification/fixes-50573c7",
+  "audit_type": "Final independent reconciliation against all mandatory requirements",
+  "disposition": "RELEASE_BLOCKED",
+  "requirements_summary": {
+    "total_mandatory": 39,
+    "verified": 34,
+    "partial": 2,
+    "unverified": 3,
+    "simulation_requirements_total": 4,
+    "simulation_verified": 1,
+    "simulation_gap": 3
+  },
+  "release_blocking_issues": [
+    {
+      "id": "REQ-PRIM-02",
+      "description": "Kenward-Roger df not implemented; Satterthwaite used (SAP preference)",
+      "sap_section": "6.2",
+      "severity": "HIGH",
+      "status": "DEVIATION_OPEN",
+      "deviation_id": "DEV-001"
+    },
+    {
+      "id": "REQ-SEC-03",
+      "description": "Responder MI pooling not implemented; complete-case only",
+      "sap_section": "8.3",
+      "severity": "HIGH",
+      "status": "UNVERIFIED",
+      "related": ["REQ-MISS-03"]
+    },
+    {
+      "id": "SIM-01",
+      "description": "Type I error simulation: 200 reps vs SAP requirement 1000+",
+      "sap_section": "11",
+      "severity": "HIGH",
+      "status": "GAP"
+    },
+    {
+      "id": "SIM-02",
+      "description": "Coverage simulation: 200 reps vs SAP requirement 1000+",
+      "sap_section": "11",
+      "severity": "HIGH",
+      "status": "GAP"
+    },
+    {
+      "id": "SIM-03",
+      "description": "Power simulation: 200 reps vs SAP requirement 500+",
+      "sap_section": "11",
+      "severity": "HIGH",
+      "status": "GAP"
+    }
+  ],
+  "verified_results": {
+    "frozen_inputs": "VERIFIED",
+    "local_only_pipeline": "PASS",
+    "web_open_pipeline": "PASS",
+    "cross_mode_equivalence": "VERIFIED (all 8 outputs byte-identical)",
+    "independent_verification": "PASS (GLS match diff < 1e-10)",
+    "release_veto_gates": "ALL 4 PASSED",
+    "fast_verification": "QUALIFIED (2 consecutive cycles)",
+    "independent_challenge": "PASSED (2 HIGH findings open)",
+    "clean_clone_reproduction": "SUCCESSFUL",
+    "simulation_characteristics": "EXCELLENT (Type I=0.04, Coverage=0.945, Power=0.96, Convergence=1.0) but insufficient replicates"
+  },
+  "conditions_for_release": [
+    "Implement Kenward-Roger df or formally accept Satterthwaite deviation",
+    "Implement responder MI pooling (MI-aware logistic with marginal standardization)",
+    "Complete ≥2000 replicate simulation per SAP Section 11",
+    "Fix simulation qualification tolerance logic (one-sided for power/convergence)"
+  ],
+  "artifacts": {
+    "reconciliation_report": "audit/rounds/R13/RECONCILIATION_REPORT.md",
+    "requirements_spec": "requirements_spec.json",
+    "independent_challenge": "audit/independent_challenge_results.json",
+    "final_verification": "audit/final_verification_report.json",
+    "fast_simulation": "results/simulation/simulation_qualification_fast.json",
+    "cross_mode_report": "reports/CROSS_MODE_comparison.md",
+    "audit_round_12": "audit/rounds/R12/manifest.json"
+  }
+}

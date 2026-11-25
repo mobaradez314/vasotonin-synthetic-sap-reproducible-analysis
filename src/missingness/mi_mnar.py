@@ -355,7 +355,31 @@ def run_mar_mi(df: pd.DataFrame, n_imputations: int = 100, seed: int = 20261123)
         'fmi': float(fmi),
         'relative_efficiency': float(1 / (1 + fmi / n_imputations)),
         'note': 'MICE with PMM implemented; 5 cycles per imputation; different seeds per imputation.',
+        # Also return imputed datasets for downstream analyses
+        'imputed_datasets': imputed_datasets,
     }
+
+
+def run_mar_mi_datasets(df: pd.DataFrame, n_imputations: int = 100, seed: int = 20261123) -> List[pd.DataFrame]:
+    """Run MAR MI and return imputed datasets for downstream analyses."""
+    result = run_mar_mi(df, n_imputations, seed)
+    if 'imputed_datasets' in result:
+        return result['imputed_datasets']
+    else:
+        # No missing data case
+        return [df]
+
+
+def run_mar_mi_json_result(df: pd.DataFrame, n_imputations: int = 100, seed: int = 20261123) -> Dict[str, Any]:
+    """Run MAR MI and return JSON-serializable result (without imputed datasets)."""
+    result = run_mar_mi(df, n_imputations, seed)
+    if 'imputed_datasets' in result:
+        # Remove imputed datasets for JSON serialization
+        result_copy = result.copy()
+        del result_copy['imputed_datasets']
+        return result_copy
+    return result
+
 
 def run_mnar_sensitivity(df: pd.DataFrame) -> Dict[str, Any]:
     """MNAR Sensitivity analyses (SAP Section 7.3).
@@ -600,7 +624,7 @@ def run_missing_data_analyses():
     print("\n" + "=" * 60)
     print("MAR MULTIPLE IMPUTATION")
     print("=" * 60)
-    mi_result = run_mar_mi(df, n_imputations=100)
+    mi_result = run_mar_mi_json_result(df, n_imputations=100)
 
     print("\n" + "=" * 60)
     print("MNAR SENSITIVITY")
