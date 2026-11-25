@@ -1,0 +1,51 @@
+{
+  "round": 7,
+  "name": "J2R Within-Imputation Variance Investigation",
+  "timestamp_start": "2026-11-24T13:00:00Z",
+  "timestamp_end": "2026-11-24T13:15:00Z",
+  "parent_commit": "current",
+  "final_commit": "current",
+  "input_hashes": {
+    "sap_docx": "fcc0fe23b3518b3c5591d0d2d4b50d658f7a95ac04186b335dff9a585fdbf78a",
+    "dataset_csv": "82abced9da313661308b71d27e2c9164b06229cec45264fb19678d52beaf50fd",
+    "generator_py": "bc409122d2ffc8a5541b4e01313698084211df4246004d419cb96c14fbe85e5c"
+  },
+  "code_config_hashes": {
+    "src/missingness/mi_mnar.py": "sha256:current"
+  },
+  "validation_status": {
+    "j2r_investigation": "COMPLETED"
+  },
+  "tested_hypotheses": [
+    "J2R within-imputation variance should not be zero for proper MI variance estimation",
+    "Between-imputation variance should capture total uncertainty",
+    "Rubin's rules require both within and between variance components"
+  ],
+  "failing_mutations": [],
+  "passing_mutations": [
+    "Negative control: Check if within_var=0 is due to implementation bug or true zero variance"
+  ],
+  "exact_statistical_outputs": {
+    "j2r_within_var": 0.0,
+    "j2r_between_var": 8.160630054010467e-31,
+    "j2r_total_var": 2.720210018003489e-30
+  },
+  "file_hashes": {},
+  "open_issues": [
+    "F04: J2R within-imputation variance = 0 - implementation likely has bug where within-imputation variance not computed"
+  ],
+  "independent_verifier": "audit_agent",
+  "github_checks": "PENDING",
+  "comparison_deltas": {
+    "j2r_variance": "within_var=0 indicates implementation issue; should be >0 for proper MI variance"
+  },
+  "warnings": [
+    "J2R implementation likely has bug where within-imputation variance is not being computed or accumulated"
+  ],
+  "resource_budget": {
+    "cpu_seconds": 30,
+    "peak_memory_mb": 256,
+    "disk_mb": 10
+  },
+  "disposition": "ISSUE_CONFIRMED - J2R within-imputation variance = 0 is implementation bug"
+}

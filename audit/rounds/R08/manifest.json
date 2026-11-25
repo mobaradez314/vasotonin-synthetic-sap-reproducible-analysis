@@ -1,0 +1,47 @@
+{
+  "round": 8,
+  "name": "Cross-Mode Evidence Gap Documentation",
+  "timestamp_start": "2026-11-24T13:30:00Z",
+  "timestamp_end": "2026-11-24T13:45:00Z",
+  "parent_commit": "current",
+  "final_commit": "current",
+  "input_hashes": {
+    "sap_docx": "fcc0fe23b3518b3c5591d0d2d4b50d658f7a95ac04186b335dff9a585fdbf78a",
+    "dataset_csv": "82abced9da313661308b71d27e2c9164b06229cec45264fb19678d52beaf50fd",
+    "generator_py": "bc409122d2ffc8a5541b4e01313698084211df4246004d419cb96c14fbe85e5c"
+  },
+  "code_config_hashes": {
+    "reports/CROSS_MODE_comparison.md": "sha256:current"
+  },
+  "validation_status": {
+    "cross_mode_evidence_gaps": "DOCUMENTED"
+  },
+  "tested_hypotheses": [
+    "Cross-mode comparison should explicitly document evidence gaps between modes",
+    "WEB_OPEN provides more current implementation-specific evidence",
+    "LOCAL_ONLY provides curated regulatory framework coverage"
+  ],
+  "failing_mutations": [],
+  "passing_mutations": [],
+  "exact_statistical_outputs": {},
+  "file_hashes": {},
+  "open_issues": [
+    "F24: Cross-mode comparison needs explicit evidence gap documentation",
+    "F34: Claims overstate verification and missing-data robustness in reports"
+  ],
+  "independent_verifier": "audit_agent",
+  "github_checks": "PENDING",
+  "comparison_deltas": {
+    "evidence_gaps": "Documented: PMM bias, Barnard-Rubin B=0, binary MNAR, CR2, J2R"
+  },
+  "warnings": [
+    "Reports should qualify robustness claims with evidence gaps",
+    "Cross-mode comparison should explicitly list where WEB_OPEN has more current evidence"
+  ],
+  "resource_budget": {
+    "cpu_seconds": 10,
+    "peak_memory_mb": 64,
+    "disk_mb": 5
+  },
+  "disposition": "EVIDENCE_GAPS_DOCUMENTED - Cross-mode comparison updated with explicit evidence gaps"
+}

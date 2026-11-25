@@ -1,0 +1,32 @@
+{
+  "timestamp": "2026-11-24T12:18:42.651445Z",
+  "challenges": [
+    {
+      "id": "CHALLENGE-01",
+      "description": "SAP Section 6.2 specifies Kenward-Roger as preferred; Satterthwaite used instead",
+      "severity": "DEVIATION",
+      "status": "DOCUMENTED_AS_DEVIATION_DEV-001",
+      "evidence": "df_method=satterthwaite"
+    },
+    {
+      "id": "CHALLENGE-02",
+      "description": "SAP Section 6.3 requires fallback to heterogeneous AR(1) if unstructured fails to converge",
+      "severity": "INFO",
+      "status": "FALLBACK_NOT_NEEDED_UNSTRUCTURED_CONVERGED",
+      "evidence": "unstructured converged in 40 iterations"
+    },
+    {
+      "id": "CHALLENGE-06",
+      "description": "SAP Section 11 requires \u22652000 simulation replicates for null/non-null operating characteristics",
+      "severity": "GAP",
+      "status": "NOT_COMPLETED",
+      "evidence": "No simulation qualification file found"
+    }
+  ],
+  "summary": {
+    "critical": 0,
+    "high": 2,
+    "medium": 0,
+    "low": 1
+  }
+}

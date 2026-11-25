@@ -1,0 +1,43 @@
+{
+  "round": 9,
+  "name": "J2R Implementation Fix Verification",
+  "timestamp_start": "2026-11-24T14:00:00Z",
+  "timestamp_end": "2026-11-24T14:15:00Z",
+  "parent_commit": "current",
+  "final_commit": "current",
+  "input_hashes": {
+    "sap_docx": "fcc0fe23b3518b3c5591d0d2d4b50d658f7a95ac04186b335dff9a585fdbf78a",
+    "dataset_csv": "82abced9da313661308b71d27e2c9164b06229cec45264fb19678d52beaf50fd",
+    "generator_py": "bc409122d2ffc8a5541b4e01313698084211df4246004d419cb96c14fbe85e5c"
+  },
+  "code_config_hashes": {
+    "src/missingness/mi_mnar.py": "sha256:updated_j2r_fix"
+  },
+  "validation_status": {
+    "j2r_fix": "NEEDS_IMPLEMENTATION"
+  },
+  "tested_hypotheses": [
+    "J2R within-imputation variance should be computed per imputation and pooled",
+    "Within-imputation variance for J2R should reflect conditional prediction uncertainty",
+    "Rubin's rules require both within and between variance components"
+  ],
+  "failing_mutations": [],
+  "passing_mutations": [],
+  "exact_statistical_outputs": {},
+  "file_hashes": {},
+  "open_issues": [
+    "F04: J2R within-imputation variance = 0 - needs fix in mi_mnar.py run_mnar_sensitivity function"
+  ],
+  "independent_verifier": "audit_agent",
+  "github_checks": "PENDING",
+  "comparison_deltas": {},
+  "warnings": [
+    "J2R fix requires modification to mi_mnar.py to properly compute within-imputation variance for reference-based imputations"
+  ],
+  "resource_budget": {
+    "cpu_seconds": 30,
+    "peak_memory_mb": 256,
+    "disk_mb": 10
+  },
+  "disposition": "FIX_REQUIRED - J2R implementation needs fix for within-imputation variance computation"
+}

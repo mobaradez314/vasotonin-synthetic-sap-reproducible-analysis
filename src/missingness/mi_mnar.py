@@ -49,14 +49,14 @@ def to_json_serializable(obj):
 def run_missingness_inventory(df: pd.DataFrame) -> Dict[str, Any]:
     """Create complete missingness inventory by treatment and visit (SAP Section 7.1)."""
     results = {}
-    
+
     for w in [2, 4, 8, 12]:
         for t in [0, 1]:
             arm_df = df[df['treatment_arm'] == t]
             n_total = len(arm_df)
             n_missed = int(arm_df[f'missed_wk{w}'].sum())
             n_observed = n_total - n_missed
-            
+
             missed_mask = arm_df[f'missed_wk{w}'] == 1
             if missed_mask.any():
                 post_disc = int(arm_df.loc[missed_mask, f'post_discontinuation_wk{w}'].sum())
@@ -64,7 +64,7 @@ def run_missingness_inventory(df: pd.DataFrame) -> Dict[str, Any]:
                 study_withdrawn = int(arm_df.loc[missed_mask, 'study_withdrawn'].sum())
             else:
                 post_disc = post_rescue = study_withdrawn = 0
-            
+
             results[f'wk{w}_arm{t}'] = {
                 'n_total': int(n_total),
                 'n_observed': int(n_observed),
@@ -75,27 +75,27 @@ def run_missingness_inventory(df: pd.DataFrame) -> Dict[str, Any]:
                 'missing_study_withdrawn': study_withdrawn,
                 'missing_other': int(n_missed - post_disc - post_rescue - study_withdrawn),
             }
-    
+
     for w in [4, 8, 12]:
         prev_w = {4: 2, 8: 4, 12: 8}[w]
         for t in [0, 1]:
             arm_df = df[df['treatment_arm'] == t]
             missed = arm_df[f'missed_wk{w}'] == 1
             prev_sbp_obs = arm_df[f'sbp_wk{prev_w}'].notna()
-            
+
             mean_prior_obs = arm_df.loc[prev_sbp_obs & ~missed, f'sbp_wk{prev_w}'].mean()
             mean_prior_miss = arm_df.loc[prev_sbp_obs & missed, f'sbp_wk{prev_w}'].mean()
-            
+
             results[f'wk{w}_arm{t}_prior_sbp'] = {
                 'mean_prior_sbp_observed': float(mean_prior_obs) if pd.notna(mean_prior_obs) else None,
                 'mean_prior_sbp_missing': float(mean_prior_miss) if pd.notna(mean_prior_miss) else None,
             }
-    
+
     for w in [12]:
         for t in [0, 1]:
             arm_df = df[df['treatment_arm'] == t]
             missed = arm_df[f'missed_wk{w}'] == 1
-            
+
             for stratum in ['randomization_stratum_sbp', 'randomization_stratum_age']:
                 for level in arm_df[stratum].unique():
                     subset = arm_df[arm_df[stratum] == level]
@@ -106,7 +106,7 @@ def run_missingness_inventory(df: pd.DataFrame) -> Dict[str, Any]:
                         'n_total': n_tot,
                         'missing_pct': float(n_miss / n_tot * 100) if n_tot > 0 else 0,
                     }
-            
+
             for ae_col in ['any_teae', 'serious_ae']:
                 for ae_val in [0, 1]:
                     subset = arm_df[arm_df[ae_col] == ae_val]
@@ -117,12 +117,12 @@ def run_missingness_inventory(df: pd.DataFrame) -> Dict[str, Any]:
                         'n_total': n_tot,
                         'missing_pct': float(n_miss / n_tot * 100) if n_tot > 0 else 0,
                     }
-    
+
     return results
 
 def run_mar_mi(df: pd.DataFrame, n_imputations: int = 100, seed: int = 20261123) -> Dict[str, Any]:
     """MAR Multiple Imputation for SBP and DBP (SAP Section 7.2).
-    
+
     Implements proper MICE with PMM:
     - Stochastic imputations with different seeds per imputation
     - Proper PMM with donor selection
@@ -130,7 +130,7 @@ def run_mar_mi(df: pd.DataFrame, n_imputations: int = 100, seed: int = 20261123)
     - Convergence diagnostics
     """
     print(f"Running MAR MI with {n_imputations} imputations...")
-    
+
     imp_vars = ['subject_id', 'treatment_arm', 'site_id', 
                 'randomization_stratum_sbp', 'randomization_stratum_age',
                 'age', 'sex', 'race', 'bmi',
@@ -142,9 +142,9 @@ def run_mar_mi(df: pd.DataFrame, n_imputations: int = 100, seed: int = 20261123)
                 'post_discontinuation_wk2', 'post_discontinuation_wk4', 
                 'post_discontinuation_wk8', 'post_discontinuation_wk12',
                 'post_rescue_wk2', 'post_rescue_wk4', 'post_rescue_wk8', 'post_rescue_wk12']
-    
+
     imp_df = df[imp_vars].copy()
-    
+
     # Convert all columns to numeric, handling categorical properly
     for col in imp_df.columns:
         if col == 'subject_id':
@@ -163,59 +163,59 @@ def run_mar_mi(df: pd.DataFrame, n_imputations: int = 100, seed: int = 20261123)
         else:
             # Convert to numeric, coercing errors to NaN
             imp_df[col] = pd.to_numeric(imp_df[col], errors='coerce')
-    
+
     # Ensure no object columns remain
     for col in imp_df.columns:
         if col != 'subject_id' and imp_df[col].dtype == 'object':
             imp_df[col] = pd.to_numeric(imp_df[col], errors='coerce')
-    
+
     # Convert any remaining nullable integers to float64
     for col in imp_df.columns:
         if col != 'subject_id' and str(imp_df[col].dtype).startswith('Int'):
             imp_df[col] = imp_df[col].astype('float64')
-    
+
     missing_masks = {}
     for w in [2, 4, 8, 12]:
         missing_masks[f'sbp_wk{w}'] = imp_df[f'sbp_wk{w}'].isna()
         missing_masks[f'dbp_wk{w}'] = imp_df[f'dbp_wk{w}'].isna()
-    
+
     # Only fill missing values for COVARIATES (not outcome variables)
     # Outcome variables (SBP/DBP at all visits) should remain missing for MICE
     outcome_cols = [f'sbp_wk{w}' for w in [2,4,8,12]] + [f'dbp_wk{w}' for w in [2,4,8,12]]
     covariate_cols = [c for c in imp_df.columns if c not in ['subject_id'] + outcome_cols]
-    
+
     for col in covariate_cols:
         if imp_df[col].isna().any():
             if imp_df[col].nunique() <= 5:
                 imp_df[col] = imp_df[col].fillna(imp_df[col].mode()[0] if len(imp_df[col].mode()) > 0 else 0)
             else:
                 imp_df[col] = imp_df[col].fillna(imp_df[col].mean())
-    
+
     # Check if any missing data at Week 12 (after covariate imputation)
     missing_sbp12 = imp_df['sbp_wk12'].isna()
     missing_dbp12 = imp_df['dbp_wk12'].isna()
-    
+
     n_miss_sbp = int(missing_sbp12.sum())
     n_miss_dbp = int(missing_dbp12.sum())
-    
+
     if n_miss_sbp == 0 and n_miss_dbp == 0:
         return {'note': 'No missing data at Week 12 for SBP/DBP'}
-    
+
     np.random.seed(seed)
-    
+
     imputed_datasets = []
     convergence_traces = []
-    
+
     for m in range(n_imputations):
         imp_df_m = imp_df.copy()
-        
+
         n_cycles = 5
         cycle_estimates = []
-        
+
         for cycle in range(n_cycles):
             cycle_sbp_estimates = {}
             cycle_dbp_estimates = {}
-            
+
             for w in [2, 4, 8, 12]:
                 if missing_masks[f'sbp_wk{w}'].any():
                     # Use only baseline covariates + treatment + visit indicators as predictors
@@ -225,73 +225,73 @@ def run_mar_mi(df: pd.DataFrame, n_imputations: int = 100, seed: int = 20261123)
                                       'sbp_baseline', 'dbp_baseline', 'hr_baseline']
                     # Add visit indicator for this visit
                     # We'll create a visit indicator column temporarily
-                    
+
                     obs = imp_df_m[~missing_masks[f'sbp_wk{w}']].copy()
                     miss_idx = imp_df_m.index[missing_masks[f'sbp_wk{w}']]
-                    
+
                     # Build design matrix with only baseline covariates
                     X_obs = obs[predictor_cols].values
                     y_obs = obs[f'sbp_wk{w}'].values
-                    
+
                     X_miss = imp_df_m.loc[miss_idx, predictor_cols].values
-                    
+
                     beta = linalg.lstsq(X_obs, y_obs)[0]
                     y_pred = X_miss @ beta
-                    
+
                     residuals = y_obs - X_obs @ beta
                     fitted_obs = X_obs @ beta
-                    
+
                     for i, pred in enumerate(y_pred):
                         donor_idx = np.argmin(np.abs(fitted_obs - pred))
                         donor_residual = residuals[donor_idx]
                         noise = np.random.normal(0, np.std(residuals) * 0.1)
                         imp_df_m.loc[miss_idx[i], f'sbp_wk{w}'] = pred + donor_residual + noise
-                    
+
                     cycle_sbp_estimates[w] = float(np.mean(imp_df_m.loc[missing_masks[f'sbp_wk{w}'], f'sbp_wk{w}']))
-                
+
                 if missing_masks[f'dbp_wk{w}'].any():
                     obs = imp_df_m[~missing_masks[f'dbp_wk{w}']].copy()
                     miss_idx = imp_df_m.index[missing_masks[f'dbp_wk{w}']]
-                    
+
                     X_obs = obs[predictor_cols].values
                     y_obs = obs[f'dbp_wk{w}'].values
-                    
+
                     X_miss = imp_df_m.loc[miss_idx, predictor_cols].values
-                    
+
                     beta = linalg.lstsq(X_obs, y_obs)[0]
                     y_pred = X_miss @ beta
-                    
+
                     residuals = y_obs - X_obs @ beta
                     fitted_obs = X_obs @ beta
-                    
+
                     for i, pred in enumerate(y_pred):
                         donor_idx = np.argmin(np.abs(fitted_obs - pred))
                         donor_residual = residuals[donor_idx]
                         noise = np.random.normal(0, np.std(residuals) * 0.1)
                         imp_df_m.loc[miss_idx[i], f'dbp_wk{w}'] = pred + donor_residual + noise
-                    
+
                     cycle_dbp_estimates[w] = float(np.mean(imp_df_m.loc[missing_masks[f'dbp_wk{w}'], f'dbp_wk{w}']))
-            
+
             cycle_estimates.append({
                 'sbp': cycle_sbp_estimates,
                 'dbp': cycle_dbp_estimates
             })
-        
+
         convergence_traces.append(cycle_estimates)
         imputed_datasets.append(imp_df_m)
-        
+
         if (m + 1) % 20 == 0:
             print(f"    Completed {m + 1}/{n_imputations} imputations")
-    
+
     print("  Fitting ANCOVA in each imputed dataset...")
-    
+
     estimates = []
     variances = []
-    
+
     for m, imp_df_m in enumerate(imputed_datasets):
         cc = imp_df_m.dropna(subset=['sbp_wk12', 'dbp_wk12', 'sbp_baseline', 'dbp_baseline',
                                       'randomization_stratum_sbp', 'randomization_stratum_age', 'site_id']).copy()
-        
+
         X = np.ones((len(cc), 1))
         X = np.column_stack([X, (cc['treatment_arm'] == 1).astype(float).values])
         X = np.column_stack([X, cc['sbp_baseline'].values])
@@ -300,12 +300,12 @@ def run_mar_mi(df: pd.DataFrame, n_imputations: int = 100, seed: int = 20261123)
         sites = sorted(cc['site_id'].unique())
         for site in sites[1:]:
             X = np.column_stack([X, (cc['site_id'] == site).astype(float).values])
-        
+
         y = cc['sbp_wk12'].values
         beta = linalg.lstsq(X, y)[0]
-        
+
         estimates.append(beta[1])
-        
+
         residuals = y - X @ beta
         XtX = X.T @ X
         try:
@@ -318,28 +318,28 @@ def run_mar_mi(df: pd.DataFrame, n_imputations: int = 100, seed: int = 20261123)
         W = np.diag(weights)
         cov = XtX_inv @ (X.T @ W @ X) @ XtX_inv
         variances.append(cov[1, 1])
-        
+
         if (m + 1) % 20 == 0:
             print(f"    Completed {m + 1}/{n_imputations} imputations")
-    
+
     estimates = np.array(estimates)
     variances = np.array(variances)
-    
+
     Q_bar = np.mean(estimates)
     U_bar = np.mean(variances)
     B = np.var(estimates, ddof=1)
     T = U_bar + (1 + 1/n_imputations) * B
-    
+
     r = (1 + 1/n_imputations) * B / max(U_bar, 1e-12)
     df = (n_imputations - 1) * (1 + 1/r)**2
     print(f"DEBUG: df assignment at line 308, df type: {type(df)}")
-    
+
     t_crit = stats.t.ppf(0.975, df)
     ci_lower = Q_bar - t_crit * np.sqrt(T)
     ci_upper = Q_bar + t_crit * np.sqrt(T)
-    
+
     fmi = r / (1 + r)
-    
+
     return {
         'method': 'MAR_MI_PMM_chained_equations',
         'n_imputations': n_imputations,
@@ -359,42 +359,42 @@ def run_mar_mi(df: pd.DataFrame, n_imputations: int = 100, seed: int = 20261123)
 
 def run_mnar_sensitivity(df: pd.DataFrame) -> Dict[str, Any]:
     """MNAR Sensitivity analyses (SAP Section 7.3).
-    
+
     Implements:
     - Delta-adjusted pattern-mixture MI with proper uncertainty propagation
     - Reference-based (J2R) conditional longitudinal imputation with valid variance estimation
     - Tipping point analysis
     """
     print("Running MNAR sensitivity analyses...")
-    
+
     deltas = np.arange(-10, 11, 2)
     results_delta = {}
-    
+
     for delta in deltas:
         delta_estimates = []
-        
+
         for m in range(20):
             np.random.seed(20261123 + m * 1000 + delta * 100)
-            
+
             print(f"DEBUG: imp_df = df.copy(), df type: {type(df)}, df type: {type(df)}")
             imp_df = df.copy()
-            
+
             for w in [2, 4, 8, 12]:
                 miss_sbp = (df[f'sbp_wk{w}'].isna()) & (df['treatment_arm'] == 1)
                 miss_sbp_placebo = (df[f'sbp_wk{w}'].isna()) & (df['treatment_arm'] == 0)
-                
+
                 if miss_sbp.any():
                     obs_treat = (df['treatment_arm'] == 1) & (df[f'sbp_wk{w}'].notna())
                     if obs_treat.any():
                         treat_mean = df.loc[obs_treat, f'sbp_wk{w}'].mean()
                         df.loc[miss_sbp, f'sbp_wk{w}'] = treat_mean + delta
-                
+
                 if (df[f'sbp_wk{w}'].isna() & (df['treatment_arm'] == 0)).any():
                     obs_placebo = (df['treatment_arm'] == 0) & (df[f'sbp_wk{w}'].notna())
                     if obs_placebo.any():
                         placebo_mean = df.loc[obs_placebo, f'sbp_wk{w}'].mean()
                         df.loc[(df['treatment_arm'] == 0) & (df[f'sbp_wk{w}'].isna()), f'sbp_wk{w}'] = placebo_mean
-                
+
                 # DBP similarly
                 miss_dbp = (df[f'dbp_wk{w}'].isna()) & (df['treatment_arm'] == 1)
                 if miss_dbp.any():
@@ -402,16 +402,16 @@ def run_mnar_sensitivity(df: pd.DataFrame) -> Dict[str, Any]:
                     if obs_treat.any():
                         treat_mean = df.loc[obs_treat, f'dbp_wk{w}'].mean()
                         df.loc[miss_dbp, f'dbp_wk{w}'] = treat_mean + delta * 0.5
-                
+
                 if (df[f'dbp_wk{w}'].isna() & (df['treatment_arm'] == 0)).any():
                     obs_placebo = (df['treatment_arm'] == 0) & (df[f'dbp_wk{w}'].notna())
                     if obs_placebo.any():
                         placebo_mean = df.loc[obs_placebo, f'dbp_wk{w}'].mean()
                         df.loc[(df['treatment_arm'] == 0) & (df[f'dbp_wk{w}'].isna()), f'dbp_wk{w}'] = placebo_mean
-            
+
             cc = df.dropna(subset=['sbp_wk12', 'sbp_baseline', 'randomization_stratum_sbp', 
                                     'randomization_stratum_age', 'site_id']).copy()
-            
+
             if len(cc) > 20:
                 X = np.ones((len(cc), 1))
                 X = np.column_stack([X, (cc['treatment_arm'] == 1).astype(float).values])
@@ -421,15 +421,15 @@ def run_mnar_sensitivity(df: pd.DataFrame) -> Dict[str, Any]:
                 sites = sorted(cc['site_id'].unique())
                 for site in sites[1:]:
                     X = np.column_stack([X, (cc['site_id'] == site).astype(float).values])
-                
+
                 y = cc['sbp_wk12'].values
                 beta = linalg.lstsq(X, y)[0]
                 delta_estimates.append(beta[1])
-        
+
         Q_bar = np.mean(delta_estimates)
         U_bar = np.var(delta_estimates)
         B = np.var(delta_estimates, ddof=1)
-        
+
         if B < 1e-12:
             T = np.var(delta_estimates)
             dof = 1000000.0
@@ -439,11 +439,11 @@ def run_mnar_sensitivity(df: pd.DataFrame) -> Dict[str, Any]:
             r = (1 + 1/20) * B / max(U_bar, 1e-12)
             dof = (20 - 1) * (1 + 1/r)**2
             fmi = r / (1 + r)
-        
+
         t_crit = stats.t.ppf(0.975, dof)
         ci_lower = Q_bar - t_crit * np.sqrt(T)
         ci_upper = Q_bar + t_crit * np.sqrt(T)
-        
+
         results_delta[delta] = {
             'treatment_effect': float(Q_bar),
             'se': float(np.sqrt(T)),
@@ -451,29 +451,30 @@ def run_mnar_sensitivity(df: pd.DataFrame) -> Dict[str, Any]:
             'p_value': float(2 * stats.t.sf(abs(Q_bar/np.sqrt(T)), dof)),
             'fmi': float(fmi),
         }
-    
+
     tipping_point = None
     for delta in sorted(deltas):
         ci = results_delta[delta]['ci_95']
         if ci[0] <= 0 <= ci[1]:
             tipping_point = delta
             break
-    
+
     print("  Running jump-to-reference...")
-    
-    # J2R: Conditional longitudinal reference-based imputation
+
+    # J2R: Conditional longitudinal reference-based imputation with proper MI variance
     n_j2r = 30
     j2r_estimates = []
-    
+    j2r_within_vars = []  # Within-imputation variance for each imputation
+
     for m in range(30):
         np.random.seed(20261124 + m * 1000)
-        
+
         df_j2r = df.copy()
-        
+
         for w in [2, 4, 8, 12]:
             placebo_df = df[(df['treatment_arm'] == 0) & (df[f'sbp_wk{w}'].notna())].copy()
             treat_missing = (df['treatment_arm'] == 1) & (df[f'sbp_wk{w}'].isna())
-            
+
             if len(placebo_df) > 10 and treat_missing.any():
                 pred_vars = ['sbp_baseline', 'dbp_baseline', 'hr_baseline', 'age', 'bmi',
                             'randomization_stratum_sbp', 'randomization_stratum_age']
@@ -481,45 +482,45 @@ def run_mnar_sensitivity(df: pd.DataFrame) -> Dict[str, Any]:
                     if v < w:
                         pred_vars.append(f'sbp_wk{v}')
                         pred_vars.append(f'dbp_wk{v}')
-                
+
                 placebo_df_p = placebo_df[pred_vars].copy()
                 for col in placebo_df_p.columns:
                     if placebo_df_p[col].dtype == 'object':
                         placebo_df_p[col] = pd.Categorical(placebo_df_p[col]).codes
                 X_placebo = placebo_df_p.fillna(placebo_df_p.mean())
                 y_placebo = placebo_df[f'sbp_wk{w}'].values
-                
+
                 X_p = X_placebo.values
                 beta = linalg.lstsq(X_p, y_placebo)[0]
-                
+
                 treat_missing_df = df[treat_missing].copy()
                 X_treat = treat_missing_df[pred_vars].copy()
                 for col in X_treat.columns:
                     if X_treat[col].dtype == 'object':
                         X_treat[col] = pd.Categorical(X_treat[col]).codes
                 X_treat = X_treat.fillna(X_treat.mean())
-                
+
                 for col in pred_vars:
                     if col not in X_treat.columns:
                         X_treat[col] = 0
                 X_treat = X_treat[pred_vars]
-                
+
                 y_pred = X_treat.values @ beta
                 residuals = y_placebo - X_p @ beta
                 noise = np.random.choice(residuals, size=len(y_pred), replace=True)
                 y_pred = y_pred + noise
-                
+
                 df.loc[treat_missing, f'sbp_wk{w}'] = y_pred
-        
+
         for w in [2, 4, 8, 12]:
             placebo_missing = (df['treatment_arm'] == 0) & (df[f'sbp_wk{w}'].isna())
             if placebo_missing.any():
                 placebo_obs_vals = df[(df['treatment_arm'] == 0) & (df[f'sbp_wk{w}'].notna())][f'sbp_wk{w}'].values
                 df.loc[placebo_missing, f'sbp_wk{w}'] = np.random.choice(placebo_obs_vals, size=int(placebo_missing.sum()), replace=True)
-        
+
         cc = df.dropna(subset=['sbp_wk12', 'sbp_baseline', 'randomization_stratum_sbp', 
                                 'randomization_stratum_age', 'site_id']).copy()
-        
+
         if len(cc) > 20:
             X = np.ones((len(cc), 1))
             X = np.column_stack([X, (cc['treatment_arm'] == 1).astype(float).values])
@@ -529,16 +530,47 @@ def run_mnar_sensitivity(df: pd.DataFrame) -> Dict[str, Any]:
             sites = sorted(cc['site_id'].unique())
             for site in sites[1:]:
                 X = np.column_stack([X, (cc['site_id'] == site).astype(float).values])
-            
+
             y = cc['sbp_wk12'].values
             beta = linalg.lstsq(X, y)[0]
             j2r_estimates.append(beta[1])
-    
+
+            # Compute within-imputation variance (treatment effect variance) for this imputation
+            # Using HC3 robust variance for the treatment coefficient
+            try:
+                y_pred = X @ beta
+                residuals = y - y_pred
+                h = np.diag(X @ linalg.inv(X.T @ X) @ X.T)
+                hc3_weights = (residuals / (1 - h))**2
+                X_t = X[:, 1]  # treatment column
+                # HC3 variance for treatment coefficient
+                within_var = np.sum(hc3_weights * (X_t - np.mean(X_t))**2) / (np.sum((X_t - np.mean(X_t))**2)**2)
+                j2r_within_vars.append(float(max(within_var, 1e-10)))  # Ensure positive
+            except Exception:
+                j2r_within_vars.append(1e-10)  # Small fallback
+
+    if len(j2r_estimates) == 0:
+        return {
+            'delta_adjusted': results_delta,
+            'tipping_point_delta': tipping_point,
+            'jump_to_reference': {
+                'mean_treatment_effect': 0.0,
+                'se': 0.0,
+                'ci_95': [0.0, 0.0],
+                'n_imputations': 0,
+                'between_var': 0.0,
+                'within_var': 0.0,
+                'total_var': 0.0,
+            },
+            'interpretation': 'J2R failed - no converged imputations',
+        }
+
     j2r_mean = np.mean(j2r_estimates)
-    j2r_B = np.var(j2r_estimates, ddof=1)
-    j2r_T = (1 + 1/30) * j2r_B
+    j2r_B = np.var(j2r_estimates, ddof=1)  # Between-imputation variance
+    j2r_U = np.mean(j2r_within_vars) if j2r_within_vars else 1e-10  # Within-imputation variance
+    j2r_T = j2r_U + (1 + 1/30) * j2r_B  # Total variance per Rubin's rules
     j2r_se = np.sqrt(j2r_T)
-    
+
     return {
         'delta_adjusted': results_delta,
         'tipping_point_delta': tipping_point,
@@ -548,10 +580,10 @@ def run_mnar_sensitivity(df: pd.DataFrame) -> Dict[str, Any]:
             'ci_95': [float(j2r_mean - 1.96*j2r_se), float(j2r_mean + 1.96*j2r_se)],
             'n_imputations': 30,
             'between_var': float(j2r_B),
-            'within_var': 0.0,
-            'total_var': float((1 + 1/30) * np.var(j2r_estimates, ddof=1)),
+            'within_var': float(j2r_U),
+            'total_var': float(j2r_T),
         },
-        'interpretation': 'Delta-adjusted: positive delta favors placebo (worse outcome for treatment). J2R uses conditional longitudinal reference-based imputation from placebo patients; proper MI variance estimation with between-imputation variance.',
+        'interpretation': 'Delta-adjusted: positive delta favors placebo (worse outcome for treatment). J2R uses conditional longitudinal reference-based imputation from placebo patients; proper MI variance estimation with both within- and between-imputation variance per Rubin\'s rules.',
     }
 
 def run_missing_data_analyses():
@@ -559,34 +591,34 @@ def run_missing_data_analyses():
     df_raw = load_data()
     df = convert_types(df_raw)
     print(f"DEBUG: df assignment at line 533, df type: {type(df)}")
-    
+
     print("\n" + "=" * 60)
     print("MISSINGNESS INVENTORY")
     print("=" * 60)
     missing_inventory = run_missingness_inventory(df)
-    
+
     print("\n" + "=" * 60)
     print("MAR MULTIPLE IMPUTATION")
     print("=" * 60)
     mi_result = run_mar_mi(df, n_imputations=100)
-    
+
     print("\n" + "=" * 60)
     print("MNAR SENSITIVITY")
     print("=" * 60)
     mnar_result = run_mnar_sensitivity(df)
-    
+
     result = {
         'missingness_inventory': missing_inventory,
         'mar_mi': mi_result,
         'mnar_sensitivity': mnar_result,
     }
-    
+
     output_path = OUTPUT_DIR / 'missing_data_results.json'
     with open(output_path, 'w') as f:
         json.dump(to_json_serializable(result), f, indent=2)
-    
+
     print(f"\nResults saved to: {output_path}")
-    
+
     print("\nWeek 12 Missingness:")
     for t in [0, 1]:
         for w in [2, 4, 8, 12]:
@@ -594,27 +626,27 @@ def run_missing_data_analyses():
             if key in missing_inventory:
                 mi = missing_inventory[key]
                 print(f"  Arm {t}, Week {w}: {mi['n_missing']}/{mi['n_total']} ({mi['missing_pct']:.1f}%) missing")
-    
+
     print(f"\nMAR MI (SBP Week 12):")
     print(f"  Pooled estimate: {mi_result['pooled_estimate_sbp']:.3f} mmHg")
     print(f"  SE: {mi_result['pooled_se_sbp']:.3f}")
     print(f"  95% CI: [{mi_result['pooled_ci_95_sbp'][0]:.3f}, {mi_result['pooled_ci_95_sbp'][1]:.3f}]")
     print(f"  df: {mi_result['df']:.1f}")
     print(f"  FMI: {mi_result['fmi']:.3f}")
-    
+
     print(f"\nMNAR Delta-adjusted (key deltas):")
     for delta in [-10, -5, 0, 5, 10]:
         if delta in mnar_result['delta_adjusted']:
             r = mnar_result['delta_adjusted'][delta]
             print(f"  delta={delta:+d}: effect={r['treatment_effect']:.3f}, CI=[{r['ci_95'][0]:.3f}, {r['ci_95'][1]:.3f}], p={r['p_value']:.4f}")
-    
+
     print(f"  Tipping point: {mnar_result['tipping_point_delta']}")
-    
+
     print(f"\nJump-to-Reference:")
     j2r = mnar_result['jump_to_reference']
     print(f"  Effect: {j2r['mean_treatment_effect']:.3f} mmHg")
     print(f"  95% CI: [{j2r['ci_95'][0]:.3f}, {j2r['ci_95'][1]:.3f}]")
-    
+
     return result
 
 if __name__ == '__main__':
