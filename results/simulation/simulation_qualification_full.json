@@ -1,0 +1,53 @@
+{
+  "timestamp": "2026-11-26T00:18:32.056209Z",
+  "type1_error": {
+    "n_replicates": 1000,
+    "converged": 1000,
+    "convergence_rate": 1.0,
+    "rejections": 49,
+    "type1_error": 0.049,
+    "mean_estimate": 0.00682374998476313,
+    "mean_se": 0.9770235553158171,
+    "empirical_se": 0.9935225184351624
+  },
+  "coverage": {
+    "n_replicates": 1000,
+    "converged": 1000,
+    "convergence_rate": 1.0,
+    "covered": 949,
+    "coverage_probability": 0.949
+  },
+  "power": {
+    "n_replicates": 500,
+    "true_effect": -3.39,
+    "converged": 500,
+    "convergence_rate": 1.0,
+    "rejections": 480,
+    "power": 0.96
+  },
+  "qualification": {
+    "all_passed": true,
+    "targets": {
+      "type1_error": {
+        "target": 0.05,
+        "tolerance": 0.015,
+        "observed": 0.049
+      },
+      "coverage": {
+        "target": 0.95,
+        "tolerance": 0.025,
+        "observed": 0.949
+      },
+      "power": {
+        "target": 0.8,
+        "tolerance": 0.05,
+        "observed": 0.96
+      },
+      "convergence": {
+        "target": 0.95,
+        "tolerance": 0.05,
+        "observed": 1.0
+      }
+    }
+  }
+}

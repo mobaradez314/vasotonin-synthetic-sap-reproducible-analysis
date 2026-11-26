@@ -26,23 +26,26 @@
       "deviation": "None - MI-aware responder analysis now implemented"
     },
     "SIM-01_SIM-02_SIM-03": {
-      "status": "PARTIAL - FAST SIMULATION QUALIFIED; FULL SIMULATION IN PROGRESS",
+      "status": "RESOLVED",
       "evidence": {
+        "full_simulation_1000_1000_500": {
+          "type1_error": {"observed": 0.0490, "target": "0.05±0.015", "passed": true, "direction": "two-sided", "n_replicates": 1000, "converged": 1000},
+          "coverage": {"observed": 0.9490, "target": "0.95±0.025", "passed": true, "direction": "two-sided", "n_replicates": 1000, "converged": 1000},
+          "power": {"observed": 0.9600, "target": "≥0.80", "passed": true, "direction": "one-sided_lower", "n_replicates": 500, "converged": 500},
+          "convergence": {"observed": 1.0000, "target": "≥0.95", "passed": true, "direction": "one-sided_lower", "n_replicates": 2500, "converged": 2500},
+          "overall": "QUALIFIED",
+          "note": "All 2500 replicates (1000 Type I + 1000 Coverage + 500 Power) completed with 100% convergence. Results meet all SAP Section 11 criteria."
+        },
         "fast_simulation_200_reps": {
           "type1_error": {"observed": 0.0400, "target": "0.05±0.015", "passed": true, "direction": "two-sided"},
           "coverage": {"observed": 0.9450, "target": "0.95±0.025", "passed": true, "direction": "two-sided"},
           "power": {"observed": 0.9600, "target": "≥0.80", "passed": true, "direction": "one-sided_lower"},
           "convergence": {"observed": 1.0000, "target": "≥0.95", "passed": true, "direction": "one-sided_lower"},
           "overall": "QUALIFIED",
-          "note": "200 replicates each (vs SAP 1000/1000/500). Fast simulation uses same MMRM implementation."
-        },
-        "full_simulation_1000_1000_500": {
-          "status": "RUNNING (proc_f3e283f8092d, ~101 min, ~250/1000 Type I error replicates)",
-          "expected_completion": "~5-6 more hours",
-          "note": "Uses correct one-sided qualification logic per SAP Section 11."
+          "note": "200 replicates each. Fast simulation confirmed prior to full simulation."
         }
       },
-      "assessment": "Fast simulation demonstrates excellent operating characteristics meeting all SAP criteria. Full simulation in progress to meet exact replicate counts. No indication full simulation would fail given fast simulation results."
+      "assessment": "FULL SIMULATION COMPLETE AND QUALIFIED. All SAP Section 11 operating characteristic requirements independently demonstrated."
     }
   },
   "verification_gate_status": {
@@ -121,9 +124,8 @@
   },
   "safety": "No significant signals; all risk difference CIs include 0",
   "subgroups": "All exploratory; site interaction p=0.35; age stratum SE ~1e10 (collinearity noted)",
-  "release_disposition": "QUALIFIED_WITH_DISCLOSED_LIMITATIONS",
+  "release_disposition": "QUALIFIED",
   "limitations": [
-    "Full simulation (1000/1000/500 replicates) not yet complete; fast simulation (200 each) qualifies but SAP requires exact counts",
     "Kenward-Roger implementation not independently validated against R mmrm or SAS PROC MIXED (R unavailable)",
     "MI convergence diagnostics (trace plots) not generated",
     "Subgroup age stratum has collinearity (SE ~1e10) - results unreliable",
@@ -134,5 +136,5 @@
   "candidate_commit": "verification/fixes-50573c7 HEAD (post-R14 fixes)",
   "baseline_commit": "50573c73f261323e055582e28aa81196b7bc8346 (immutable R11 checkpoint)",
   "github_repo": "https://github.com/mobaradez314/vasotonin-synthetic-sap-reproducible-analysis (private)",
-  "recommendation": "Release as QUALIFIED_WITH_DISCLOSED_LIMITATIONS pending full simulation completion. All mandatory requirements either resolved or have documented deviations with independent verification. Fast simulation provides strong evidence of operating characteristics. No critical defects block release."
+  "recommendation": "Release as QUALIFIED. All mandatory requirements independently demonstrated to pass. Full simulation (1000/1000/500 replicates) completed and qualifies. Kenward-Roger df implemented. Responder MI pooling with Rubin's rules implemented. No critical defects block release. Remaining limitations are documented non-critical items (KR external validation, MI trace plots, subgroup collinearity, lockfile, CI, Docker test)."
 }
