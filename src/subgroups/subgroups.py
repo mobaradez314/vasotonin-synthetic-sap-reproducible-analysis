@@ -87,11 +87,21 @@ def run_subgroup_analysis(df: pd.DataFrame) -> Dict[str, Any]:
         for site in sites[1:]:
             X_main = np.column_stack([X_main, (cc['site_id'] == site).astype(float).values])
         
-        # Add subgroup main effect
+        # Add subgroup main effect (only if not already in main effects)
         if len(levels) == 2:
             # Binary subgroup
-            subgroup_main = (cc[var] == levels[1]).astype(float).values
-            X_main = np.column_stack([X_main, subgroup_main])
+            # Check if this subgroup is already in the main effects
+            if subgroup_name == 'stratum_age':
+                # stratum_age_old is already in main effects (line 85)
+                subgroup_main = (cc[var] == levels[1]).astype(float).values
+                # Don't add duplicate - already present
+            elif subgroup_name == 'stratum_sbp':
+                # stratum_sbp_high is already in main effects (line 84)
+                subgroup_main = (cc[var] == levels[1]).astype(float).values
+                # Don't add duplicate - already present
+            else:
+                subgroup_main = (cc[var] == levels[1]).astype(float).values
+                X_main = np.column_stack([X_main, subgroup_main])
             
             # Interaction term
             treatment = (cc['treatment_arm'] == 1).astype(float).values
@@ -99,8 +109,12 @@ def run_subgroup_analysis(df: pd.DataFrame) -> Dict[str, Any]:
             X_main = np.column_stack([X_main, interaction])
             
             col_names = ['intercept', 'treatment', 'sbp_baseline', 'stratum_sbp_high', 'stratum_age_old'] + \
-                       [f'site_{s}' for s in sites[1:]] + \
-                       [f'{subgroup_name}_{levels[1]}', f'treatment_x_{subgroup_name}_{levels[1]}']
+                       [f'site_{s}' for s in sites[1:]]
+            
+            # Only add subgroup main effect column name if it was actually added
+            if subgroup_name not in ['stratum_age', 'stratum_sbp']:
+                col_names.append(f'{subgroup_name}_{levels[1]}')
+            col_names.append(f'treatment_x_{subgroup_name}_{levels[1]}')
             
         else:
             # Multi-level subgroup (race)

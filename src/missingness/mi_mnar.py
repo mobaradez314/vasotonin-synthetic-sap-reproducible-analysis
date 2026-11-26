@@ -400,41 +400,41 @@ def run_mnar_sensitivity(df: pd.DataFrame) -> Dict[str, Any]:
         for m in range(20):
             np.random.seed(20261123 + m * 1000 + delta * 100)
 
-            print(f"DEBUG: imp_df = df.copy(), df type: {type(df)}, df type: {type(df)}")
+            # Work on a copy of the original dataframe
             imp_df = df.copy()
 
             for w in [2, 4, 8, 12]:
-                miss_sbp = (df[f'sbp_wk{w}'].isna()) & (df['treatment_arm'] == 1)
-                miss_sbp_placebo = (df[f'sbp_wk{w}'].isna()) & (df['treatment_arm'] == 0)
+                miss_sbp = (imp_df[f'sbp_wk{w}'].isna()) & (imp_df['treatment_arm'] == 1)
+                miss_sbp_placebo = (imp_df[f'sbp_wk{w}'].isna()) & (imp_df['treatment_arm'] == 0)
 
                 if miss_sbp.any():
-                    obs_treat = (df['treatment_arm'] == 1) & (df[f'sbp_wk{w}'].notna())
+                    obs_treat = (imp_df['treatment_arm'] == 1) & (imp_df[f'sbp_wk{w}'].notna())
                     if obs_treat.any():
-                        treat_mean = df.loc[obs_treat, f'sbp_wk{w}'].mean()
-                        df.loc[miss_sbp, f'sbp_wk{w}'] = treat_mean + delta
+                        treat_mean = imp_df.loc[obs_treat, f'sbp_wk{w}'].mean()
+                        imp_df.loc[miss_sbp, f'sbp_wk{w}'] = treat_mean + delta
 
-                if (df[f'sbp_wk{w}'].isna() & (df['treatment_arm'] == 0)).any():
-                    obs_placebo = (df['treatment_arm'] == 0) & (df[f'sbp_wk{w}'].notna())
+                if (imp_df[f'sbp_wk{w}'].isna() & (imp_df['treatment_arm'] == 0)).any():
+                    obs_placebo = (imp_df['treatment_arm'] == 0) & (imp_df[f'sbp_wk{w}'].notna())
                     if obs_placebo.any():
-                        placebo_mean = df.loc[obs_placebo, f'sbp_wk{w}'].mean()
-                        df.loc[(df['treatment_arm'] == 0) & (df[f'sbp_wk{w}'].isna()), f'sbp_wk{w}'] = placebo_mean
+                        placebo_mean = imp_df.loc[obs_placebo, f'sbp_wk{w}'].mean()
+                        imp_df.loc[(imp_df['treatment_arm'] == 0) & (imp_df[f'sbp_wk{w}'].isna()), f'sbp_wk{w}'] = placebo_mean
 
                 # DBP similarly
-                miss_dbp = (df[f'dbp_wk{w}'].isna()) & (df['treatment_arm'] == 1)
+                miss_dbp = (imp_df[f'dbp_wk{w}'].isna()) & (imp_df['treatment_arm'] == 1)
                 if miss_dbp.any():
-                    obs_treat = (df['treatment_arm'] == 1) & (df[f'dbp_wk{w}'].notna())
+                    obs_treat = (imp_df['treatment_arm'] == 1) & (imp_df[f'dbp_wk{w}'].notna())
                     if obs_treat.any():
-                        treat_mean = df.loc[obs_treat, f'dbp_wk{w}'].mean()
-                        df.loc[miss_dbp, f'dbp_wk{w}'] = treat_mean + delta * 0.5
+                        treat_mean = imp_df.loc[obs_treat, f'dbp_wk{w}'].mean()
+                        imp_df.loc[miss_dbp, f'dbp_wk{w}'] = treat_mean + delta * 0.5
 
-                if (df[f'dbp_wk{w}'].isna() & (df['treatment_arm'] == 0)).any():
-                    obs_placebo = (df['treatment_arm'] == 0) & (df[f'dbp_wk{w}'].notna())
+                if (imp_df[f'dbp_wk{w}'].isna() & (imp_df['treatment_arm'] == 0)).any():
+                    obs_placebo = (imp_df['treatment_arm'] == 0) & (imp_df[f'dbp_wk{w}'].notna())
                     if obs_placebo.any():
-                        placebo_mean = df.loc[obs_placebo, f'dbp_wk{w}'].mean()
-                        df.loc[(df['treatment_arm'] == 0) & (df[f'dbp_wk{w}'].isna()), f'dbp_wk{w}'] = placebo_mean
+                        placebo_mean = imp_df.loc[obs_placebo, f'dbp_wk{w}'].mean()
+                        imp_df.loc[(imp_df['treatment_arm'] == 0) & (imp_df[f'dbp_wk{w}'].isna()), f'dbp_wk{w}'] = placebo_mean
 
-            cc = df.dropna(subset=['sbp_wk12', 'sbp_baseline', 'randomization_stratum_sbp', 
-                                    'randomization_stratum_age', 'site_id']).copy()
+            cc = imp_df.dropna(subset=['sbp_wk12', 'sbp_baseline', 'randomization_stratum_sbp',
+                                        'randomization_stratum_age', 'site_id']).copy()
 
             if len(cc) > 20:
                 X = np.ones((len(cc), 1))
@@ -496,8 +496,8 @@ def run_mnar_sensitivity(df: pd.DataFrame) -> Dict[str, Any]:
         df_j2r = df.copy()
 
         for w in [2, 4, 8, 12]:
-            placebo_df = df[(df['treatment_arm'] == 0) & (df[f'sbp_wk{w}'].notna())].copy()
-            treat_missing = (df['treatment_arm'] == 1) & (df[f'sbp_wk{w}'].isna())
+            placebo_df = df_j2r[(df_j2r['treatment_arm'] == 0) & (df_j2r[f'sbp_wk{w}'].notna())].copy()
+            treat_missing = (df_j2r['treatment_arm'] == 1) & (df_j2r[f'sbp_wk{w}'].isna())
 
             if len(placebo_df) > 10 and treat_missing.any():
                 pred_vars = ['sbp_baseline', 'dbp_baseline', 'hr_baseline', 'age', 'bmi',
@@ -508,42 +508,54 @@ def run_mnar_sensitivity(df: pd.DataFrame) -> Dict[str, Any]:
                         pred_vars.append(f'dbp_wk{v}')
 
                 placebo_df_p = placebo_df[pred_vars].copy()
+                # Convert all categorical/string columns to numeric codes
                 for col in placebo_df_p.columns:
-                    if placebo_df_p[col].dtype == 'object':
+                    if placebo_df_p[col].dtype == 'object' or str(placebo_df_p[col].dtype).startswith('category') or str(placebo_df_p[col].dtype).startswith('string'):
                         placebo_df_p[col] = pd.Categorical(placebo_df_p[col]).codes
-                X_placebo = placebo_df_p.fillna(placebo_df_p.mean())
+                # Ensure all columns are numeric - convert each column to float explicitly
+                numeric_cols = []
+                for col in placebo_df_p.columns:
+                    col_numeric = pd.to_numeric(placebo_df_p[col], errors='coerce')
+                    col_mean = col_numeric.mean()
+                    if pd.isna(col_mean):
+                        col_mean = 0.0
+                    numeric_cols.append(col_numeric.fillna(col_mean).values)
+                X_placebo = np.column_stack(numeric_cols) if numeric_cols else np.zeros((len(placebo_df_p), 0))
                 y_placebo = placebo_df[f'sbp_wk{w}'].values
 
-                X_p = X_placebo.values
+                X_p = X_placebo
                 beta = linalg.lstsq(X_p, y_placebo)[0]
 
-                treat_missing_df = df[treat_missing].copy()
+                treat_missing_df = df_j2r[treat_missing].copy()
                 X_treat = treat_missing_df[pred_vars].copy()
                 for col in X_treat.columns:
-                    if X_treat[col].dtype == 'object':
+                    if X_treat[col].dtype == 'object' or str(X_treat[col].dtype).startswith('category') or str(X_treat[col].dtype).startswith('string'):
                         X_treat[col] = pd.Categorical(X_treat[col]).codes
-                X_treat = X_treat.fillna(X_treat.mean())
+                # Ensure all columns are numeric - convert each column to float explicitly
+                numeric_cols_treat = []
+                for col in X_treat.columns:
+                    col_numeric = pd.to_numeric(X_treat[col], errors='coerce')
+                    col_mean = col_numeric.mean()
+                    if pd.isna(col_mean):
+                        col_mean = 0.0
+                    numeric_cols_treat.append(col_numeric.fillna(col_mean).values)
+                X_treat = np.column_stack(numeric_cols_treat) if numeric_cols_treat else np.zeros((len(X_treat), 0))
 
-                for col in pred_vars:
-                    if col not in X_treat.columns:
-                        X_treat[col] = 0
-                X_treat = X_treat[pred_vars]
-
-                y_pred = X_treat.values @ beta
+                y_pred = X_treat @ beta
                 residuals = y_placebo - X_p @ beta
                 noise = np.random.choice(residuals, size=len(y_pred), replace=True)
                 y_pred = y_pred + noise
 
-                df.loc[treat_missing, f'sbp_wk{w}'] = y_pred
+                df_j2r.loc[treat_missing, f'sbp_wk{w}'] = y_pred
 
         for w in [2, 4, 8, 12]:
-            placebo_missing = (df['treatment_arm'] == 0) & (df[f'sbp_wk{w}'].isna())
+            placebo_missing = (df_j2r['treatment_arm'] == 0) & (df_j2r[f'sbp_wk{w}'].isna())
             if placebo_missing.any():
-                placebo_obs_vals = df[(df['treatment_arm'] == 0) & (df[f'sbp_wk{w}'].notna())][f'sbp_wk{w}'].values
-                df.loc[placebo_missing, f'sbp_wk{w}'] = np.random.choice(placebo_obs_vals, size=int(placebo_missing.sum()), replace=True)
+                placebo_obs_vals = df_j2r[(df_j2r['treatment_arm'] == 0) & (df_j2r[f'sbp_wk{w}'].notna())][f'sbp_wk{w}'].values
+                df_j2r.loc[placebo_missing, f'sbp_wk{w}'] = np.random.choice(placebo_obs_vals, size=int(placebo_missing.sum()), replace=True)
 
-        cc = df.dropna(subset=['sbp_wk12', 'sbp_baseline', 'randomization_stratum_sbp', 
-                                'randomization_stratum_age', 'site_id']).copy()
+        cc = df_j2r.dropna(subset=['sbp_wk12', 'sbp_baseline', 'randomization_stratum_sbp',
+                                    'randomization_stratum_age', 'site_id']).copy()
 
         if len(cc) > 20:
             X = np.ones((len(cc), 1))
