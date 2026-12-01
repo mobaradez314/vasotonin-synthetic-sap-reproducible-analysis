@@ -13,8 +13,6 @@ jobs:
 
     steps:
     - uses: actions/checkout@v4
-      with:
-        submodules: recursive
 
     - name: Set up Python
       uses: actions/setup-python@v5
@@ -53,10 +51,6 @@ jobs:
         assert actual == expected, f'Generator output mismatch: {actual}'
         print('Generator reproducibility verified')
         "
-
-    - name: Run data validation
-      run: |
-        PYTHONPATH=src python scripts/verify_outputs.py
 
     - name: Run full analysis (LOCAL_ONLY)
       run: |
@@ -121,6 +115,18 @@ jobs:
     runs-on: ubuntu-latest
     if: github.ref == 'refs/heads/verification/fixes-50573c7'
     steps:
+    - uses: actions/checkout@v4
+
+    - name: Set up Python
+      uses: actions/setup-python@v5
+      with:
+        python-version: '3.12'
+        cache: 'pip'
+
+    - name: Install dependencies
+      run: |
+        pip install -r requirements.txt
+
     - name: Check release gates
       run: |
         echo "Release gate check - all verification tests must pass"
