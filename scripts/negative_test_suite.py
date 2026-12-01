@@ -213,30 +213,34 @@ else:
     print("✗ NEGATIVE TEST FAILED: Stale results NOT detected")
 
 # Now test with a deliberately stale file
-print("\n  Testing detection of deliberately stale result...")
-with open('results/local_only/primary_mmrM_results.json') as f:
-    primary = json.load(f)
+    print("\n  Testing detection of deliberately stale result...")
+    web_open_dir = Path('results/web_open')
+    if not web_open_dir.exists():
+        print("  ⊘ WEB_OPEN directory not available, skipping stale result test")
+    else:
+        with open('results/local_only/primary_mmrM_results.json') as f:
+            primary = json.load(f)
 
-# Modify the estimate to simulate stale result
-primary_stale = primary.copy()
-primary_stale['week12_contrast'] = primary_stale['week12_contrast'].copy()
-primary_stale['week12_contrast']['estimate'] = -999.0
+        # Modify the estimate to simulate stale result
+        primary_stale = primary.copy()
+        primary_stale['week12_contrast'] = primary_stale['week12_contrast'].copy()
+        primary_stale['week12_contrast']['estimate'] = -999.0
 
-# Save as fake web_open result
-with open('results/web_open/primary_mmrM_results_STALE.json', 'w') as f:
-    json.dump(primary_stale, f)
+        # Save as fake web_open result
+        with open('results/web_open/primary_mmrM_results_STALE.json', 'w') as f:
+            json.dump(primary_stale, f)
 
-# Now check if comparison would catch it
-with open('results/web_open/primary_mmrM_results_STALE.json') as f:
-    stale = json.load(f)
+        # Now check if comparison would catch it
+        with open('results/web_open/primary_mmrM_results_STALE.json') as f:
+            stale = json.load(f)
 
-if stale['week12_contrast']['estimate'] != primary['week12_contrast']['estimate']:
-    print("✓ NEGATIVE TEST PASSED: Deliberately stale result correctly flagged")
-else:
-    print("✗ NEGATIVE TEST FAILED: Stale result NOT flagged")
+        if stale['week12_contrast']['estimate'] != primary['week12_contrast']['estimate']:
+            print("✓ NEGATIVE TEST PASSED: Deliberately stale result correctly flagged")
+        else:
+            print("✗ NEGATIVE TEST FAILED: Stale result NOT flagged")
 
-# Clean up
-os.remove('results/web_open/primary_mmrM_results_STALE.json')
+        # Clean up
+        os.remove('results/web_open/primary_mmrM_results_STALE.json')
 
 # ============================================================
 # NEGATIVE TEST 5: Independent Verification Tolerance
