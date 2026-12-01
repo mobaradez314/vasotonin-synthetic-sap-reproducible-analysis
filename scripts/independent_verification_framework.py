@@ -556,9 +556,11 @@ def main():
     passed = rel_diff_est < tol_est and rel_diff_se < tol_se
     print(f"   Tolerance check: {'PASS' if passed else 'FAIL'} (tol_est={tol_est}, tol_se={tol_se})")
     
+    frozen_dir = get_input_path("")
+    
     # Save results
     output = {
-        'frozen_input_hashes_verified': all(compute_sha256(Path("/home/mobaradez/vasotonin-qual/inputs/frozen") / k) == v for k, v in expected_hashes.items()),
+        'frozen_input_hashes_verified': all(compute_sha256(frozen_dir / k) == v for k, v in expected_hashes.items()),
         'independent_sbp': sbp_result,
         'independent_dbp': dbp_result,
         'independent_hr': hr_result,
@@ -575,7 +577,8 @@ def main():
         }
     }
     
-    with open('/home/mobaradez/vasotonin-qual/results/local_only/independent_verification_full.json', 'w') as f:
+    results_dir = get_output_dir()
+    with open(results_dir / 'independent_verification_full.json', 'w') as f:
         json.dump(output, f, indent=2, default=str)
     
     print(f"\nResults saved to independent_verification_full.json")
