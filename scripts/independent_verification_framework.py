@@ -15,10 +15,14 @@ import warnings
 from scipy import stats, linalg, optimize
 import hashlib
 
+# Add src to path for config_loader
+sys.path.insert(0, str(Path(__file__).parent.parent))
+from utils.config_loader import get_input_path, get_repo_root
+
 # ─── Load frozen data ───
-INPUT_CSV = Path("/home/mobaradez/vasotonin-qual/inputs/frozen/VASOTONIN_synthetic_corrected_v2.csv")
-GENERATOR_PY = Path("/home/mobaradez/vasotonin-qual/inputs/frozen/VASOTONIN_generate_corrected_v2.py")
-SAP_DOCX = Path("/home/mobaradez/vasotonin-qual/inputs/frozen/VASOTONIN_Statistical_Analysis_Plan_v2.docx")
+INPUT_CSV = get_input_path("VASOTONIN_synthetic_corrected_v2.csv")
+GENERATOR_PY = get_input_path("VASOTONIN_generate_corrected_v2.py")
+SAP_DOCX = get_input_path("VASOTONIN_Statistical_Analysis_Plan_v2.docx")
 
 def compute_sha256(path: Path) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest()
