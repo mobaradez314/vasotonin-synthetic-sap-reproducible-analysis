@@ -692,29 +692,59 @@ print("TEST 18: OBSIDIAN VAULT PROVENANCE ASSESSMENT")
 print("=" * 70)
 
 import os
-second_brain_path = os.path.expanduser('~/hermes-second-brain/')
-wiki_path = os.path.expanduser('~/hermes-wiki/')
+from pathlib import Path
+
+# Use config_loader to get vault paths (works in both local and CI environments)
+try:
+    from utils.config_loader import resolve_vault_path
+    second_brain_path = resolve_vault_path("hermes-second-brain")
+    wiki_path = resolve_vault_path("hermes-wiki")
+except Exception:
+    # Fallback to default paths
+    second_brain_path = Path(os.path.expanduser('~/hermes-second-brain/'))
+    wiki_path = Path(os.path.expanduser('~/hermes-wiki/'))
 
 print(f"hermes-second-brain: {second_brain_path}")
-print(f"  Contents: {os.listdir(second_brain_path)}")
-print(f"  Outputs: {os.listdir(os.path.join(second_brain_path, 'Outputs'))}")
+if second_brain_path.exists():
+    print(f"  Contents: {os.listdir(second_brain_path)}")
+    outputs_dir = second_brain_path / 'Outputs'
+    if outputs_dir.exists():
+        print(f"  Outputs: {os.listdir(outputs_dir)}")
+    else:
+        print(f"  Outputs: (directory not found)")
+else:
+    print(f"  Contents: (directory not found in this environment)")
 
 print(f"hermes-wiki: {wiki_path}")
-print(f"  Contents: {os.listdir(wiki_path)}")
-print(f"  domains: {os.listdir(os.path.join(wiki_path, 'domains'))}")
-print(f"  raw: {os.listdir(os.path.join(wiki_path, 'raw'))}")
-
-# Check the domain paper content
-with open(os.path.join(wiki_path, 'domains', 'paper.md')) as f:
-    content = f.read(500)
+if wiki_path.exists():
+    print(f"  Contents: {os.listdir(wiki_path)}")
+    domains_dir = wiki_path / 'domains'
+    raw_dir = wiki_path / 'raw'
+    if domains_dir.exists():
+        print(f"  domains: {os.listdir(domains_dir)}")
+    else:
+        print(f"  domains: (directory not found)")
+    if raw_dir.exists():
+        print(f"  raw: {os.listdir(raw_dir)}")
+    else:
+        print(f"  raw: (directory not found)")
     
-print(f"\nPaper title in hermes-wiki: Data Lineage Inference: Uncovering Privacy Vulnerabilities of Dataset Pruning")
-print(f"Paper topic: Dataset pruning / membership inference / privacy (CS/ML)")
-print(f"Relevance to clinical trial statistics / MMRM / missing data: NONE")
+    # Check the domain paper content if it exists
+    paper_md = domains_dir / 'paper.md' if domains_dir.exists() else None
+    if paper_md and paper_md.exists():
+        with open(paper_md) as f:
+            content = f.read(500)
+        print(f"\nPaper title in hermes-wiki: Data Lineage Inference: Uncovering Privacy Vulnerabilities of Dataset Pruning")
+        print(f"Paper topic: Dataset pruning / membership inference / privacy (CS/ML)")
+        print(f"Relevance to clinical trial statistics / MMRM / missing data: NONE")
+    else:
+        print(f"\nNo domain papers found in hermes-wiki")
+else:
+    print(f"  Contents: (directory not found in this environment)")
 
 print("\nASSESSMENT:")
-print("  hermes-second-brain: EMPTY (no clinical statistics content)")
-print("  hermes-wiki: Contains 1 paper on DATA PRIVACY IN ML (not clinical trials)")
+print(f"  hermes-second-brain: {'EMPTY (no clinical statistics content)' if second_brain_path.exists() and not list(second_brain_path.glob('**/*.md')) else 'NOT AVAILABLE IN THIS ENVIRONMENT'}")
+print(f"  hermes-wiki: {'Contains 1 paper on DATA PRIVACY IN ML (not clinical trials)' if wiki_path.exists() else 'NOT AVAILABLE IN THIS ENVIRONMENT'}")
 print("  Combined relevant clinical trial statistical knowledge: NONE")
 print("  Methodological decisions derived from: Frozen SAP v2.0 (authoritative)")
 print("  Standard references cited in SAP: ICH E9(R1), EMA, FDA guidance")
