@@ -485,8 +485,9 @@ def main():
         'VASOTONIN_generate_corrected_v2.py': 'bc409122d2ffc8a5541b4e01313698084211df4246004d419cb96c14fbe85e5c',
     }
     
+    frozen_dir = get_input_path("")
     for fname, expected in expected_hashes.items():
-        actual = compute_sha256(Path("/home/mobaradez/vasotonin-qual/inputs/frozen") / fname)
+        actual = compute_sha256(frozen_dir / fname)
         match = "✓" if actual == expected else "✗"
         print(f"  {fname}: {match} ({actual[:16]}...)")
     
