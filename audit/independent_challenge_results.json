@@ -1,5 +1,5 @@
 {
-  "timestamp": "2026-11-26T08:58:48.762692Z",
+  "timestamp": "2026-12-01T03:29:55.302333Z",
   "challenges": [
     {
       "id": "CHALLENGE-02",
@@ -7,18 +7,11 @@
       "severity": "INFO",
       "status": "FALLBACK_NOT_NEEDED_UNSTRUCTURED_CONVERGED",
       "evidence": "unstructured converged in 40 iterations"
-    },
-    {
-      "id": "CHALLENGE-06",
-      "description": "SAP Section 11 requires \u22652000 simulation replicates for null/non-null operating characteristics",
-      "severity": "GAP",
-      "status": "NOT_COMPLETED",
-      "evidence": "No simulation qualification file found"
     }
   ],
   "summary": {
     "critical": 0,
-    "high": 1,
+    "high": 0,
     "medium": 0,
     "low": 1
   }

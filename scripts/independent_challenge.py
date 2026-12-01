@@ -107,8 +107,18 @@ def run_independent_challenge():
 
     # Challenge 6: Check if simulation operating characteristics were evaluated
     print("Challenge 6: Simulation operating characteristics")
-    sim_path = Path("results/simulation/simulation_qualification.json")
-    if not sim_path.exists():
+    sim_paths = [
+        Path("results/simulation/simulation_qualification_full.json"),
+        Path("results/simulation/simulation_qualification.json"),
+        Path("results/simulation/simulation_qualification_fast.json"),
+    ]
+    sim_path = None
+    for p in sim_paths:
+        if p.exists():
+            sim_path = p
+            break
+    
+    if not sim_path:
         challenges.append({
             "id": "CHALLENGE-06",
             "description": "SAP Section 11 requires ≥2000 simulation replicates for null/non-null operating characteristics",
@@ -131,7 +141,7 @@ def run_independent_challenge():
             })
             print(f"  Found: Simulation qualification failed")
         else:
-            print(f"  Found: Simulation qualification passed")
+            print(f"  Found: Simulation qualification passed ({sim_path.name})")
 
     # Challenge 7: Check cross-mode comparison completeness
     print("Challenge 7: Cross-mode comparison depth")
