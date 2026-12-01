@@ -17,7 +17,7 @@ import hashlib
 
 # Add src to path for config_loader
 sys.path.insert(0, str(Path(__file__).parent.parent))
-from utils.config_loader import get_input_path, get_repo_root
+from utils.config_loader import get_input_path, get_output_dir, get_repo_root
 
 # ─── Load frozen data ───
 INPUT_CSV = get_input_path("VASOTONIN_synthetic_corrected_v2.csv")
@@ -532,7 +532,8 @@ def main():
     
     # Compare with pipeline results
     print("\n6. Comparing with pipeline results...")
-    with open('/home/mobaradez/vasotonin-qual/results/local_only/primary_mmrM_results.json', 'r') as f:
+    results_dir = get_output_dir()
+    with open(results_dir / 'primary_mmrM_results.json', 'r') as f:
         pipeline_primary = json.load(f)
     
     pipe_est = pipeline_primary['week12_contrast']['estimate']
