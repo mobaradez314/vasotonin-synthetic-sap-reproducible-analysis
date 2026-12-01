@@ -107,7 +107,7 @@
       -5.355985392003421,
       -1.42134732260108
     ],
-    "df_method": "kenward-roger"
+    "df_method": "kenward-roger (approximate)"
   },
   "marginal_means_week12": {
     "placebo": {
@@ -132,5 +132,5 @@
     },
     "total_observed": 240
   },
-  "notes": "Kenward-roger degrees of freedom implemented. Covariance unstructured via Cholesky parameterization."
+  "notes": "Kenward-roger (approximate) degrees of freedom implemented. Covariance unstructured via Cholesky parameterization. KR df uses simplified Satterthwaite approximation on adjusted variance (not full KR 1997)."
 }

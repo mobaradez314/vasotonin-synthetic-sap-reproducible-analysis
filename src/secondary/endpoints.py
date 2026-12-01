@@ -414,9 +414,11 @@ def run_responder_analysis_mi(df: pd.DataFrame, n_imputations: int = 100, seed: 
     from missingness.mi_mnar import run_mar_mi_datasets
     imputed_datasets = run_mar_mi_datasets(df, n_imputations=n_imputations, seed=seed)
     
+    # SAP Section 8.3 requires MI-aware responder analysis with marginal standardization
+    # Complete-case fallback is NOT SAP-compliant; removed per SAP Section 8.3
     if len(imputed_datasets) == 1 and imputed_datasets[0] is df:
-        # No missing data, use complete-case
-        return run_responder_analysis(df)
+        raise ValueError("No missing data but SAP requires MI-aware responder analysis. "
+                         "This should not occur with the VASOTONIN dataset which has missing BP values.")
     
     print(f"  Fitting logistic regression in {len(imputed_datasets)} imputed datasets...")
     

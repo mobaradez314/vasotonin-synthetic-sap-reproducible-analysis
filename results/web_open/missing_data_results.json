@@ -374,6 +374,6 @@
       "within_var": 0.9702159765767444,
       "total_var": 1.0499229517792872
     },
-    "interpretation": "Delta-adjusted: positive delta favors placebo (worse outcome for treatment). J2R uses conditional longitudinal reference-based imputation from placebo patients; proper MI variance estimation with both within- and between-imputation variance per Rubin's rules."
+    "interpretation": "Delta-adjusted: positive delta favors placebo (worse outcome for treatment). MNAR delta-adjusted uses approximate pattern-mixture: shifts all treatment arm Week 12 values (not just originally missing). J2R uses simplified placebo-based prediction model (not full conditional longitudinal imputation). Proper MI variance estimation with both within- and between-imputation variance per Rubin's rules."
   }
 }

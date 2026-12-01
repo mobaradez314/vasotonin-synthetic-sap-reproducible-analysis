@@ -123,8 +123,18 @@ jobs:
     steps:
     - name: Check release gates
       run: |
-        # This job runs only after all verification tests pass
         echo "Release gate check - all verification tests must pass"
         echo "Branch: ${{ github.ref }}"
         echo "Commit: ${{ github.sha }}"
+        # Verify all mandatory gates passed
+        python -c "
+        import json
+        with open('audit/final_verification_report.json') as f:
+            report = json.load(f)
+        final = report.get('final_disposition', 'BLOCKED')
+        if final != 'QUALIFIED':
+            print(f'RELEASE BLOCKED: final_disposition={final}')
+            exit(1)
+        print('Release gate: PASSED')
+        "
         echo "Release gate: PASSED"

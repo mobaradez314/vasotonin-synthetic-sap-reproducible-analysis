@@ -93,7 +93,7 @@ def run_test(test_id: str, command: List[str], cwd: Path, commit_sha: str, timeo
     )
 
 def main():
-    repo_root = Path("/home/mobaradez/vasotonin-analysis")
+    repo_root = Path.cwd()
 
     # Get current commit SHA
     result = subprocess.run(["git", "rev-parse", "HEAD"], cwd=repo_root, capture_output=True, text=True)
@@ -257,7 +257,7 @@ def main():
             else:
                 cross_mode_details[fname] = "missing"
                 cross_mode_passed = False
-        
+
         if cross_mode_passed:
             result = TestResult("cross_mode_all", TestState.PASS, "All cross-mode results identical", cross_mode_details, 0, "local", datetime.now(timezone.utc).isoformat())
         else:
@@ -314,16 +314,16 @@ def main():
         all_open = all(g["state"] == "OPEN" for g in gates)
 
         cycle_result = {
-            "cycle": len([]) + 1,  # We'll fix this
+            "cycle": cycle,
             "timestamp": datetime.now(timezone.utc).isoformat().replace('+00:00', 'Z'),
-            "commit_sha": "current",
+            "commit_sha": commit_sha,
             "tests": [{"test_id": r.test_id, "state": r.state.value, "message": r.message} for r in test_results],
             "gates": gates,
             "all_gates_open": all_open
         }
 
         # Save cycle manifest
-        manifest_path = Path(f"/home/mobaradez/vasotonin-analysis/audit/rounds/R{len([])+1:02d}/manifest.json")
+        manifest_path = Path(f"audit/rounds/R{cycle:02d}/manifest.json")
         manifest_path.parent.mkdir(parents=True, exist_ok=True)
         with open(manifest_path, 'w') as f:
             json.dump(cycle_result, f, indent=2)
@@ -345,7 +345,7 @@ def main():
                 break
 
     # Final report
-    with open("/home/mobaradez/vasotonin-analysis/audit/final_verification_report.json", 'w') as f:
+    with open("audit/final_verification_report.json", 'w') as f:
         json.dump({
             "cycles": getattr(main, 'cycles', []),
             "total_cycles": len(getattr(main, 'cycles', [])),

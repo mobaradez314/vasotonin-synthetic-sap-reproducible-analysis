@@ -716,6 +716,7 @@ def run_primary_mmrM() -> Dict[str, Any]:
         kr_result = model._kenward_roger_adjustment(fit_result, contrast_result['contrast_vector'])
         df_approx = kr_result['df_kr']
         se_kr = np.sqrt(kr_result['var_contrast_kr'])
+        df_method = 'kenward-roger (approximate)'
     else:
         df_approx = model._satterthwaite_df(fit_result, contrast_result['contrast_vector'])
         se_kr = contrast_result['se']
@@ -776,7 +777,7 @@ def run_primary_mmrM() -> Dict[str, Any]:
             'missing_week12_by_arm': missing_by_arm,
             'total_observed': int(sum(observed_by_arm.values())),
         },
-        'notes': f'{df_method.capitalize()} degrees of freedom implemented. Covariance unstructured via Cholesky parameterization.',
+        'notes': f'{df_method.capitalize()} degrees of freedom implemented. Covariance unstructured via Cholesky parameterization. KR df uses simplified Satterthwaite approximation on adjusted variance (not full KR 1997).',
     }
     
     return result

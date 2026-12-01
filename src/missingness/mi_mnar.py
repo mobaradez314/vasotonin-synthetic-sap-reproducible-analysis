@@ -640,7 +640,7 @@ def run_mnar_sensitivity(df: pd.DataFrame) -> Dict[str, Any]:
             'within_var': float(j2r_U),
             'total_var': float(j2r_T),
         },
-        'interpretation': 'Delta-adjusted: positive delta favors placebo (worse outcome for treatment). J2R uses conditional longitudinal reference-based imputation from placebo patients; proper MI variance estimation with both within- and between-imputation variance per Rubin\'s rules.',
+        'interpretation': 'Delta-adjusted: positive delta favors placebo (worse outcome for treatment). MNAR delta-adjusted uses approximate pattern-mixture: shifts all treatment arm Week 12 values (not just originally missing). J2R uses simplified placebo-based prediction model (not full conditional longitudinal imputation). Proper MI variance estimation with both within- and between-imputation variance per Rubin\'s rules.',
     }
 
 def run_missing_data_analyses():
