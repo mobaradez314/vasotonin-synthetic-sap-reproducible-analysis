@@ -187,7 +187,7 @@ jobs:
             md = json.load(f)
         mnar = md['mnar_sensitivity']
         # Check that delta=0 reproduces MAR within tolerance
-        delta0 = mnar['delta_adjusted'][0]
+        delta0 = mnar['delta_adjusted']['0']
         mar = md['mar_mi']
         diff = abs(delta0['treatment_effect'] - mar['pooled_estimate_sbp'])
         se_diff = abs(delta0['se'] - mar['pooled_se_sbp'])
@@ -195,7 +195,7 @@ jobs:
         print(f'Delta=0 SE: {delta0[\"se\"]:.6f}, MAR SE: {mar[\"pooled_se_sbp\"]:.6f}, diff: {se_diff:.6e}')
         assert diff < 1e-4 and se_diff < 1e-4, 'Delta=0 does not match MAR'
         # Check SE varies across deltas (not constant)
-        se_vals = [mnar['delta_adjusted'][d]['se'] for d in sorted(mnar['delta_adjusted'].keys()) if mnar['delta_adjusted'][d]['se'] is not None]
+        se_vals = [mnar['delta_adjusted'][str(d)]['se'] for d in sorted(mnar['delta_adjusted'].keys(), key=int) if mnar['delta_adjusted'][str(d)]['se'] is not None]
         se_range = max(se_vals) - min(se_vals)
         print(f'SE range across deltas: {se_range:.6f}')
         assert se_range > 0.01, 'SE is constant across deltas (bug not fixed)'
