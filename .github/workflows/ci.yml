@@ -2,9 +2,9 @@ name: VASOTONIN Analysis CI
 
 on:
   push:
-    branches: [ verification/fixes-50573c7 ]
+    branches: [ verification/fixes-50573c7, release-prep ]
   pull_request:
-    branches: [ verification/fixes-50573c7 ]
+    branches: [ verification/fixes-50573c7, release-prep ]
 
 jobs:
   verify:
@@ -113,7 +113,7 @@ jobs:
   release-gate:
     needs: verify
     runs-on: ubuntu-latest
-    if: github.ref == 'refs/heads/verification/fixes-50573c7'
+    if: github.ref == 'refs/heads/verification/fixes-50573c7' || github.ref == 'refs/heads/release-prep'
     steps:
     - uses: actions/checkout@v4
 
