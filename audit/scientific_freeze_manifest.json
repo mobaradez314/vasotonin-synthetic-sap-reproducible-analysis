@@ -1,0 +1,200 @@
+{
+  "scientific_freeze_date": "2026-12-03",
+  "repository": "mobaradez314/vasotonin-synthetic-sap-reproducible-analysis",
+  "final_candidate_commit": "4e0dac71b967b2b82967bddeeb255b486216b084",
+  "branch": "release-prep",
+  "github_actions_run": "47125981502",
+  "github_actions_conclusion": "success",
+  "jobs": {
+    "verify": "SUCCESS",
+    "release-gate": "SUCCESS"
+  },
+  "immutable_r11_checkpoint": "50573c73f261323e055582e28aa81196b7bc8346",
+  "original_baseline_tag": "v1.0.0 at 8307c3dd4c18ae906199891da993b8123b32dcf5",
+  "frozen_inputs": {
+    "sap": {
+      "file": "inputs/frozen/VASOTONIN_Statistical_Analysis_Plan_v2.docx",
+      "sha256": "fcc0fe23b3518b3c5591d0d2d4b50d658f7a95ac04186b335dff9a585fdbf78a"
+    },
+    "dataset": {
+      "file": "inputs/frozen/VASOTONIN_synthetic_corrected_v2.csv",
+      "sha256": "82abced9da313661308b71d27e2c9164b06229cec45264fb19678d52beaf50fd"
+    },
+    "generator": {
+      "file": "inputs/frozen/VASOTONIN_generate_corrected_v2.py",
+      "sha256": "bc409122d2ffc8a5541b4e01313698084211df4246004d419cb96c14fbe85e5c"
+    }
+  },
+  "scientific_implementation": {
+    "primary_mmrM": {
+      "file": "src/mmrm/primary.py",
+      "method": "MMRM REML unstructured covariance with approximate Kenward-Roger df",
+      "df_method": "simplified Satterthwaite on adjusted variance",
+      "df_value": 248.0,
+      "label": "kenward-roger (approximate)",
+      "deviation_from_sap": "Full KR 1997 not implemented; approximation documented"
+    },
+    "mnar_delta_adjusted": {
+      "file": "src/missingness/mi_mnar.py",
+      "method": "Pattern-mixture MI shifting ONLY originally missing imputed values in treatment arm",
+      "correction_from_original": "Original shifted ALL treatment Week 12 values; corrected to shift only originally missing",
+      "se_behavior": "Varies across deltas (1.017 to 1.058)",
+      "tipping_point": null,
+      "tipping_point_up_to_delta": 10
+    },
+    "jump_to_reference": {
+      "file": "src/missingness/mi_mnar.py",
+      "method": "Conditional longitudinal reference-based imputation with full HC3 sandwich variance",
+      "n_imputations": 30,
+      "within_var_method": "Full HC3 sandwich covariance per imputation",
+      "variance_components": {
+        "within_var": 3.483,
+        "between_var": 0.075,
+        "total_var": 3.561
+      },
+      "deviation_from_sap": "Ordinary Rubin's rules used; Carpenter & Kenward (2013) note reference-based MI may need alternative variance"
+    },
+    "responder_mi": {
+      "file": "src/secondary/endpoints.py",
+      "method": "MI-aware logistic regression with Rubin's rules pooling",
+      "n_imputations": 100,
+      "pooling": "Rubin's rules with Barnard-Rubin df (normal reference used when B≈0)"
+    },
+    "simulation": {
+      "file": "scripts/independent_verification_framework.py",
+      "n_replicates": 2500,
+      "type1_error": 0.049,
+      "coverage": 0.949,
+      "power": 0.960,
+      "convergence": 1.000,
+      "targets_met": true
+    }
+  },
+  "validation_evidence": {
+    "r_mmrm_independent_validation": {
+      "package": "mmrm 0.3.19",
+      "method": "Full Kenward-Roger (KR 1997)",
+      "result": {
+        "estimate": -3.388993,
+        "se": 0.994547,
+        "df": 258.406,
+        "p_value": 0.000760
+      },
+      "comparison": {
+        "estimate_diff_pct": 0.01,
+        "se_diff_pct": 0.43,
+        "df_diff_pct": 4.0,
+        "assessment": "EXCELLENT AGREEMENT"
+      },
+      "evidence_files": [
+        "audit/independent_statistical_validation/r_mmrm_validation_results.json",
+        "results/local_only/r_mmrm_validation.rds",
+        "scripts/r_validation_mmrM.R"
+      ]
+    },
+    "independent_gls_verification": {
+      "result": "PASS",
+      "diff_estimate": 5.5e-10,
+      "diff_se": 4.99e-4,
+      "tolerance": "diff_est < 1e-4, diff_se < 1e-3",
+      "evidence_file": "results/local_only/independent_verification.json"
+    },
+    "adversarial_validation": {
+      "total_tests": 18,
+      "passed": 18,
+      "failed": 0,
+      "evidence_file": "scripts/adversarial_validation.py"
+    },
+    "negative_test_suite": {
+      "total_tests": 9,
+      "all_detected": true,
+      "evidence_file": "scripts/negative_test_suite.py"
+    },
+    "controlled_test_fixtures_mnar": {
+      "test_1_all_observed": "PASS - delta!=0 has no effect",
+      "test_2_placebo_only_missing": "PASS - treatment effect unchanged",
+      "test_3_observed_invariance": "PASS - observed values never modified",
+      "test_4_rubin_rules": "PASS - T = Ū + (1+1/m)B for all deltas",
+      "test_5_delta0_matches_mar": "PASS - diff < 1e-4",
+      "test_6_se_varies": "PASS - range 0.042",
+      "test_7_no_tipping_point": "PASS - up to delta=+10"
+    }
+  },
+  "documentation_artifacts": {
+    "readme": "README.md",
+    "project_story": "docs/PROJECT_STORY.md",
+    "architecture": "docs/ARCHITECTURE.md",
+    "knowledge_provenance": "docs/KNOWLEDGE_PROVENANCE.md",
+    "autonomy_and_models": "docs/AUTONOMY_AND_MODELS.md",
+    "reproducibility": "docs/REPRODUCIBILITY.md",
+    "scientific_methods": "docs/SCIENTIFIC_METHODS.md",
+    "source_evidence_ledger": "docs/SOURCE_EVIDENCE_LEDGER.md",
+    "independent_publication_review": "audit/INDEPENDENT_PUBLICATION_REVIEW.md",
+    "protocol_deviations": "docs/protocol-deviations.md",
+    "requirements_matrix": "audit/requirements_matrix.json",
+    "claim_evidence_matrix": "audit/claim_evidence_matrix.csv",
+    "release_status": "audit/release_status.json",
+    "artifact_manifest": "audit/artifact_manifest.json",
+    "development_decisions": "audit/development_decisions.csv",
+    "validation_evidence_package": "audit/independent_statistical_validation/validation_evidence_package.json"
+  },
+  "qualification_status": {
+    "primary_mmrM": "PARTIAL - Approximate KR df (labeled), independently validated against R mmrm gold standard",
+    "mnar_delta_adjusted": "VALIDATED - Corrected implementation with proper pattern-mixture framework; 7 controlled fixtures PASS",
+    "jump_to_reference": "VALIDATED - Corrected implementation with conditional longitudinal imputation; full HC3 sandwich variance; Rubin's rules correctly applied",
+    "responder_mi": "VALIDATED - Rubin's rules pooling verified",
+    "fixed_sequence_multiplicity": "VALIDATED - Stages 1-3 PASS, Stage 4 FAIL",
+    "simulation": "VALIDATED - 2500 reps, all SAP §11 targets met",
+    "independent_verification": "VALIDATED - GLS diff < 1e-9, R mmrm excellent agreement",
+    "negative_controls": "VALIDATED - All 9 injected defects detected",
+    "adversarial_tests": "VALIDATED - All 18 scientific challenges PASS",
+    "clean_clone_reproducibility": "VALIDATED - Fresh checkout reproduces all outputs",
+    "knowledge_grounding": "NOT_DEMONSTRATED - Vaults not empty; no decision-time retrieval evidence",
+    "overall": "PARTIALLY SCIENTIFICALLY VALIDATED — COMPUTATIONALLY REPRODUCIBLE RESEARCH DEMONSTRATION"
+  },
+  "unresolved_limitations": [
+    "1. Python Kenward-Roger df is approximate (simplified Satterthwaite on adjusted variance), not full KR 1997 formula. df=248 vs gold-standard 258 (4% difference). Labeled 'approximate' in all outputs.",
+    "2. MNAR delta-adjusted uses pattern-mixture on imputed values only; full selection-model or shared-parameter MNAR not implemented.",
+    "3. J2R uses ordinary Rubin's rules; reference-based MI may need alternative variance estimation (Carpenter & Kenward 2013).",
+    "4. Knowledge-grounding from Obsidian vaults NOT DEMONSTRATED - authoritative vaults contain 250+3,161 notes but no decision-time retrieval evidence.",
+    "5. Single synthetic dataset realization; operating characteristics from simulation but not validated against external reference.",
+    "6. MI convergence diagnostics numerical only; no trace plots or Gelman-Rubin statistics generated.",
+    "7. Cross-platform bitwise identity not tested (Ubuntu CI, WSL local only).",
+    "8. WEB_OPEN mode not executed in CI; cross-mode equivalence verified locally only.",
+    "9. Model fallback (Nemotron) obscures exact attribution; pretrained knowledge cannot be excluded.",
+    "10. Responder MI pooling uses normal reference when B≈0 (Barnard-Rubin unstable)."
+  ],
+  "infographic_data_contract": {
+    "project_title": "PROJECT VASOTONIN: Autonomous Clinical Trial Intelligence",
+    "subtitle": "An independently inspectable experiment in autonomous statistical analysis, scientific verification and reproducible research using entirely synthetic clinical-trial data.",
+    "candidate_commit": "4e0dac71b967b2b82967bddeeb255b486216b084",
+    "branch": "release-prep",
+    "github_actions_run": "47125981502",
+    "primary_result": {
+      "endpoint": "Week 12 SBP change from baseline",
+      "estimate_mmHg": -3.389,
+      "ci_95": [-5.356, -1.421],
+      "p_value": 0.000806,
+      "df": 248.0,
+      "df_label": "kenward-roger (approximate)"
+    },
+    "secondary_results": [
+      {"endpoint": "Week 12 DBP", "estimate_mmHg": -2.513, "ci_95": [-3.723, -1.303], "p_value": 0.000058, "gate": "PASS"},
+      {"endpoint": "Week 12 Responder (MI)", "rd_pct": 10.3, "or": 2.28, "ci_95_rd": [1.6, 19.0], "p_value": 0.0272, "gate": "PASS"},
+      {"endpoint": "Week 12 HR", "estimate_bpm": 1.005, "ci_95": [-0.174, 2.185], "p_value": 0.0945, "gate": "FAIL"}
+    ],
+    "qualification_labels": [
+      "COMPUTATIONALLY_REPRODUCIBLE",
+      "SCIENTIFICALLY_PARTIALLY_VALIDATED",
+      "KNOWLEDGE_GROUNDING_NOT_DEMONSTRATED",
+      "NOT_VALIDATED_FOR_CLINICAL_USE"
+    ],
+    "approximations": [
+      "Kenward-Roger df: approximate (simplified Satterthwaite)",
+      "MNAR delta-adjusted: pattern-mixture on imputed values",
+      "J2R: ordinary Rubin's rules"
+    ],
+    "repository_url": "https://github.com/mobaradez314/vasotonin-synthetic-sap-reproducible-analysis",
+    "asset_path": "assets/project-infographic.png"
+  }
+}

@@ -10,8 +10,8 @@ CLM-008,"MAR MI: 100 imputations, PMM for continuous outcomes",7.1,src/missingne
 CLM-009,"MI pooling: Rubin's rules with Barnard-Rubin df",7.1,src/missingness/mi_mnar.py,adversarial_validation.py Test 6,executable_output,PARTIAL,"Barnard-Rubin df unstable (B≈0); used normal reference (DEV-004)"
 CLM-010,"MNAR delta-adjusted: delta grid -10 to +10 by 2 (CORRECTED: shifts ONLY originally missing imputed values)",7.2,src/missingness/mi_mnar.py,results/local_only/missing_data_results.json,executable_output,IMPLEMENTED,"CORRECTED: pattern-mixture shifts only originally missing treatment values; SE varies 1.017-1.058"
 CLM-011,"MNAR delta tipping point: NO tipping point up to δ=+10 (corrected)",7.2,src/missingness/mi_mnar.py,results/local_only/missing_data_results.json,executable_output,IMPLEMENTED,"Corrected: delta=0 matches MAR; delta=+10 effect -2.68 mmHg (p=0.011); no CI includes 0"
-CLM-012,"Jump-to-reference with 30 imputations (CORRECTED: conditional longitudinal imputation)",7.3,src/missingness/mi_mnar.py,results/local_only/missing_data_results.json,executable_output,IMPLEMENTED,"CORRECTED: conditional longitudinal given pre-discontinuation history; ordinary Rubin's rules pooling"
-CLM-013,"J2R variance: within=2.954, between=0.073, total=3.029 (corrected); effect=-6.61, SE=1.74",7.3,src/missingness/mi_mnar.py,results/local_only/missing_data_results.json,executable_output,IMPLEMENTED,"Corrected: within-var properly estimated via HC3 per imputation; larger effect with wider CI"
+CLM-013,"Jump-to-reference with 30 imputations (CORRECTED: conditional longitudinal imputation)",7.3,src/missingness/mi_mnar.py,results/local_only/missing_data_results.json,executable_output,IMPLEMENTED,"CORRECTED: conditional longitudinal given pre-discontinuation history; full HC3 sandwich variance per imputation; ordinary Rubin's rules pooling"
+CLM-014,"J2R variance: within=3.483, between=0.075, total=3.561 (corrected); effect=-6.610, SE=1.887",7.3,src/missingness/mi_mnar.py,results/local_only/missing_data_results.json,executable_output,IMPLEMENTED,"Corrected: within-var properly estimated via full HC3 sandwich per imputation; larger effect with wider CI"
 CLM-014,"Secondary DBP: MMRM same structure as primary",8.1,src/secondary/endpoints.py,results/local_only/secondary_endpoints_results.json,executable_output,IMPLEMENTED,
 CLM-015,"Secondary Responder: MI-aware logistic regression with Rubin's rules",8.2,src/secondary/endpoints.py,results/local_only/secondary_endpoints_results.json,executable_output,IMPLEMENTED,"Complete-case fallback removed (DEV-005 fixed)"
 CLM-016,"Responder: SBP<140 & DBP<90; missing BP -> missing responder",8.2,src/secondary/endpoints.py,results/local_only/secondary_endpoints_results.json,executable_output,IMPLEMENTED,
@@ -35,8 +35,8 @@ CLM-028-02,"Knowledge grounding from vaults: NOT DEMONSTRATED",All,docs/KNOWLEDG
 CLM-028-03,"Model fallback: GPT-6 Astra -> Nemotron 3 Ultra",All,docs/AUTONOMY_AND_MODELS.md,docs/AUTONOMY_AND_MODELS.md,documentation,DISCLOSED,
 CLM-028-04,"Three methodological approximations disclosed",All,README.md/SCIENTIFIC_METHODS.md,README.md/SCIENTIFIC_METHODS.md,documentation,DISCLOSED,
 CLM-029,"Generator reproducibility: SEED=20261123 byte-identical",All,inputs/frozen/VASOTONIN_generate_corrected_v2.py,scripts/verify_outputs.py,executable_output,IMPLEMENTED,
-CLM-030,"Clean-clone reproducibility verified",All,docs/REPRODUCIBILITY.md,GitHub Actions Run #46659656231,ci_log,IMPLEMENTED,
-CLM-031,"GitHub Actions CI pass: Run #46659656231",All,.github/workflows/ci.yml,GitHub Actions Run #46659656231,ci_log,IMPLEMENTED,
+CLM-030,"Clean-clone reproducibility verified",All,docs/REPRODUCIBILITY.md,GitHub Actions Run #47125981502,ci_log,IMPLEMENTED,
+CLM-031,"GitHub Actions CI pass: Run #47125981502",All,.github/workflows/ci.yml,GitHub Actions Run #47125981502,ci_log,IMPLEMENTED,
 CLM-032,"Release veto gates: 4/4 PASS",All,scripts/verify_outputs.py,audit/final_verification_report.json,executable_output,IMPLEMENTED,
 CLM-033,"Fast verification: 2 consecutive cycles, 7/7 gates OPEN",All,scripts/fast_verification.py,audit/final_verification_report.json,executable_output,IMPLEMENTED,
 CLM-034,"Negative test suite: 9/9 bug-detection tests pass",All,scripts/negative_test_suite.py,audit/final_verification_report.json,executable_output,IMPLEMENTED,

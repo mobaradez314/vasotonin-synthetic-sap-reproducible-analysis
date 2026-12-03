@@ -146,28 +146,30 @@
 ---
 
 ### MNAR Delta-Adjusted Sensitivity (Section 7.2)
-| Aspect | Implementation |
+|| Aspect | Implementation ||
 |--------|----------------|
 | **Grid** | δ ∈ {-10, -8, -6, -4, -2, 0, +2, +4, +6, +8, +10} |
-| **Method** | Pattern-mixture (approximate) |
-| **Approximation** | Shifts ALL treatment arm Week 12 values (not just originally missing) |
-| **SE** | Constant 1.017 across all deltas |
-| **Tipping Point** | δ = +2 (effect crosses zero) |
+| **Method** | Pattern-mixture (corrected) |
+| **Correction** | Shifts ONLY originally missing imputed values in treatment arm |
+| **SE** | Varies 1.017 → 1.058 across deltas |
+| **Tipping Point** | None up to δ=+10 |
 | **Interpretation** | Positive δ favors placebo (worse for treatment) |
 
-**Limitation:** True pattern-mixture should shift only originally missing values. This implementation shifts all treated Week 12 values. Documented in output interpretation field.
+**Correction from original (DEV-006):** True pattern-mixture shifts only originally missing imputed values. Original implementation shifted all treated Week 12 values (SE constant 1.017, tipping point δ=+2). Corrected implementation validated with 7 controlled test fixtures.
 
 ### Jump-to-Reference (J2R) (Section 7.3)
-| Aspect | Implementation |
+|| Aspect | Implementation ||
 |--------|----------------|
 | **Imputations** | 30 |
-| **Method** | Simplified placebo-based prediction (approximate) |
-| **Approximation** | Not full conditional longitudinal; uses placebo trajectories as reference |
-| **Variance Components** | within_var=0.970, between_var=0.077, total_var=1.050 |
-| **Result** | -3.290 mmHg (CI [-5.298, -1.282]) |
+| **Method** | Conditional longitudinal reference-based imputation (corrected) |
+| **Conditioning** | Baseline covariates + all prior visits before discontinuation |
+| **Reference Distribution** | Placebo arm conditional on observed pre-discontinuation history |
+| **Variance Components** | within_var=3.483, between_var=0.075, total_var=3.561 |
+| **Within-Var Method** | Full HC3 sandwich covariance per imputation |
+| **Result** | -6.610 mmHg (CI [-10.308, -2.911]) |
 | **Rubin's Rules** | T = within + (1+1/m)×between ✅ |
 
-**Limitation:** True J2R uses conditional longitudinal imputation from placebo trajectories. This implementation uses simplified placebo-based prediction. Documented in output interpretation field.
+**Correction from original (DEV-008):** True J2R uses conditional longitudinal imputation from placebo trajectories. Original implementation used simplified placebo-based prediction (within_var=0.970, effect=-3.290). Corrected implementation uses full HC3 sandwich variance per imputation with proper Rubin's rules pooling. Documented limitation: Carpenter & Kenward (2013) note reference-based MI may need alternative variance estimation.
 
 ---
 
@@ -291,18 +293,19 @@ Tolerance:      PASS
 
 ## 10. Summary of Limitations
 
-| # | Limitation | Type | Disclosed In |
+|| # | Limitation | Type | Disclosed In ||
 |---|------------|------|--------------|
 | 1 | KR df approximate (not full KR 1997) | Methodological | README, ARCHITECTURE, SCIENTIFIC_METHODS, output label |
-| 2 | MNAR delta shifts all treated values | Methodological | README, ARCHITECTURE, SCIENTIFIC_METHODS, output interpretation |
-| 3 | J2R simplified placebo prediction | Methodological | README, ARCHITECTURE, SCIENTIFIC_METHODS, output interpretation |
+| 2 | MNAR delta-adjusted uses pattern-mixture on imputed values only | Methodological | README, ARCHITECTURE, SCIENTIFIC_METHODS, output interpretation |
+| 3 | J2R uses ordinary Rubin's rules; reference-based MI may need alternative variance | Methodological | README, ARCHITECTURE, SCIENTIFIC_METHODS, output interpretation |
 | 4 | Knowledge grounding not demonstrated | Process | README, KNOWLEDGE_PROVENANCE, SCIENTIFIC_METHODS |
 | 5 | Responder MI complete-case fallback removed | Fixed | DEV-005 corrected |
-| 5 | Age stratum collinearity | Fixed | DEV-007 corrected |
-| 6 | Single simulation realization | Design | README, SCIENTIFIC_METHODS |
-| 7 | No cross-platform bitwise test | Engineering | REPRODUCIBILITY |
-| 8 | WEB_OPEN mode not executed | Scope | README, REPRODUCIBILITY |
-| 9 | Model fallback obscures attribution | Transparency | AUTONOMY_AND_MODELS |
+| 6 | Age stratum collinearity | Fixed | DEV-007 corrected |
+| 7 | Single simulation realization | Design | README, SCIENTIFIC_METHODS |
+| 8 | No cross-platform bitwise test | Engineering | REPRODUCIBILITY |
+| 9 | WEB_OPEN mode not executed | Scope | README, REPRODUCIBILITY |
+| 10 | Model fallback obscures attribution | Transparency | AUTONOMY_AND_MODELS |
+| 11 | Responder MI pooling uses normal reference when B≈0 | Methodological | SCIENTIFIC_METHODS, output |
 
 ---
 
