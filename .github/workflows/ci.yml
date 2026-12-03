@@ -2,9 +2,9 @@ name: VASOTONIN Analysis CI
 
 on:
   push:
-    branches: [ verification/fixes-50573c7, release-prep ]
+    branches: [ verification/fixes-50573c7, release-prep, fix/final-publication-integrity ]
   pull_request:
-    branches: [ verification/fixes-50573c7, release-prep ]
+    branches: [ verification/fixes-50573c7, release-prep, fix/final-publication-integrity ]
 
 jobs:
   verify:
