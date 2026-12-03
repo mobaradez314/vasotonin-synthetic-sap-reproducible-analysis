@@ -1,11 +1,11 @@
 {
   "project": "PROJECT VASOTONIN",
   "manifest_purpose": "Current release-candidate artifact inventory",
-  "source_commit": "db509772356ddb1849c546dfd327ba52b3afe431",
+  "source_commit": "575782a48b618e461dfe40c8867d76ef7d4c56ee",
   "scientific_freeze_commit": "4e0dac71b967b2b82967bddeeb255b486216b084",
-  "generated_at": "2026-12-03T21:18:33.542085Z",
-  "total_files": 60,
-  "total_bytes": 673217,
+  "generated_at": "2026-12-03T21:25:58.316937Z",
+  "total_files": 59,
+  "total_bytes": 672888,
   "status": "CURRENT_RELEASE_CANDIDATE",
   "files": [
     {
@@ -36,12 +36,6 @@
       "path": "audit/INDEPENDENT_PUBLICATION_REVIEW.md",
       "size_bytes": 5531,
       "sha256": "1511943789a62f17caf46f1bd57f655625d15eb44cce713d992a332783fe9e0a",
-      "classification": "audit_evidence"
-    },
-    {
-      "path": "audit/independent_challenge_results.json",
-      "size_bytes": 458,
-      "sha256": "c356ef9ba8a6ebd09b49e11172eb152b72ece48ce7f6557b088927fcb96831e5",
       "classification": "audit_evidence"
     },
     {
@@ -238,8 +232,8 @@
     },
     {
       "path": "scripts/generate_release_manifest.py",
-      "size_bytes": 5666,
-      "sha256": "d17437f1909e943e68f4af1584b8ee1646f4ae1fe07a92c45546de7de1a41dec",
+      "size_bytes": 5795,
+      "sha256": "5b7b97cacc347f0dce47051d6827f768c9b6dcd0d340f0f073da9b4d4809ffb9",
       "classification": "scripts"
     },
     {

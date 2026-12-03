@@ -35,6 +35,8 @@ EXCLUDE_PATHS = [
     "audit/claim_evidence_matrix.csv",  # Updated by CI
     "audit/release_status.json",  # Updated by CI
     "audit/scientific_freeze_manifest.json",  # Updated by CI
+    "audit/independent_challenge_results.json",  # CI-generated
+    "audit/independent_challenge_results.json*",  # CI-generated
     "__pycache__",
     ".pytest_cache",
     ".venv",
