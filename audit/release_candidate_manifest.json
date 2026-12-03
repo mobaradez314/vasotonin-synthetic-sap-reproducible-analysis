@@ -1,0 +1,11 @@
+{
+  "project": "PROJECT VASOTONIN",
+  "manifest_purpose": "Current release-candidate artifact inventory",
+  "source_commit": "2f0fa9c4b35872248cad42c1f24ff20c3e9f081f",
+  "scientific_freeze_commit": "4e0dac71b967b2b82967bddeeb255b486216b084",
+  "generated_at": "2026-12-03T16:30:00Z",
+  "total_files": 0,
+  "total_bytes": 0,
+  "status": "CURRENT_RELEASE_CANDIDATE",
+  "files": []
+}

@@ -1,10 +1,14 @@
 {
   "project": "PROJECT VASOTONIN",
   "release_candidate": {
-    "commit": "4fc5d0082834df44b22d48e4ffdd4bb38b57eb50",
+    "scientific_implementation_commit": "4e0dac71b967b2b82967bddeeb255b486216b084",
+    "scientific_implementation_date": "2026-12-03",
+    "release_preparation_commit": "2f0fa9c4b35872248cad42c1f24ff20c3e9f081f",
+    "release_preparation_date": "2026-12-03",
+    "ci_execution_commit": "2f0fa9c4b35872248cad42c1f24ff20c3e9f081f",
+    "ci_execution_date": "2026-12-03",
     "branch": "release-prep",
-    "date": "2026-12-01",
-    "github_actions_run": 46659656231,
+    "github_actions_run": 47145185881,
     "ci_status": "SUCCESS",
     "release_gate_status": "SUCCESS"
   },
@@ -26,70 +30,98 @@
     }
   },
   "qualification_status": {
-    "overall": "LOCAL_ONLY_RELEASE_CANDIDATE_QUALIFIED",
-    "primary_mmrM": "PARTIAL (KR df approximate)",
-    "responder_mi": "IMPLEMENTED",
-    "fixed_sequence_multiplicity": "IMPLEMENTED",
-    "mar_mi": "IMPLEMENTED",
-    "mnar_delta": "IMPLEMENTED (approximate)",
-    "j2r": "IMPLEMENTED (approximate)",
-    "subgroups": "IMPLEMENTED",
-    "simulation": "IMPLEMENTED",
-    "independent_verification": "IMPLEMENTED",
-    "cross_mode": "IMPLEMENTED (skipped in CI)",
-    "negative_tests": "IMPLEMENTED",
+    "overall": "SCIENTIFICALLY_PARTIALLY_VALIDATED",
+    "computational_status": "COMPUTATIONALLY_REPRODUCIBLE",
     "knowledge_grounding": "NOT_DEMONSTRATED",
-    "model_attribution": "DISCLOSED_FALLBACK"
+    "primary_mmrM": "PARTIAL (approximate KR df; independently validated against R mmrm 0.3.19)",
+    "responder_mi": "IMPLEMENTED (Rubin's rules pooling verified)",
+    "fixed_sequence_multiplicity": "IMPLEMENTED (Stages 1-3 PASS, Stage 4 FAIL)",
+    "mar_mi": "IMPLEMENTED (100 imputations, PMM, near-zero FMI)",
+    "mnar_delta": "IMPLEMENTED AND VALIDATED (corrected pattern-mixture: shifts ONLY originally missing imputed values; SE varies 1.017-1.058; no tipping point up to δ=+10)",
+    "j2r": "IMPLEMENTED (conditional longitudinal reference-based imputation; full HC3 sandwich variance; Rubin's rules pooling; NOT fully independently validated)",
+    "subgroups": "IMPLEMENTED (collinearity fixed; HC3 robust variance)",
+    "simulation": "IMPLEMENTED (2500 reps, all SAP §11 targets met)",
+    "independent_verification": "IMPLEMENTED (GLS diff < 1e-9; R mmrm excellent agreement)",
+    "cross_mode": "SKIPPED_IN_CI (WEB_OPEN not executed)",
+    "negative_tests": "IMPLEMENTED (9/9 injected bugs detected)",
+    "model_attribution": "DISCLOSED_FALLBACK (GPT-6 Astra configured -> Nemotron 3 Ultra actual)"
   },
   "approximations_disclosed": [
     {
       "id": "APPROX-001",
       "method": "Kenward-Roger df",
       "approximation": "Simplified Satterthwaite on adjusted variance (not full KR 1997)",
-      "impact": "df=248.0 vs residual 247; adjustment=0.027%",
+      "impact": "df=248.0 vs R mmrm 258.4 (4% diff); SE=0.999 vs R mmrm 0.995 (0.4% diff); p=0.000806 vs 0.000760",
       "disclosed_in": ["README.md", "SCIENTIFIC_METHODS.md", "ARCHITECTURE.md", "output label"]
     },
     {
       "id": "APPROX-002",
       "method": "MNAR delta-adjusted",
-      "approximation": "Shifts ALL treatment arm Week 12 values (not just originally missing)",
-      "impact": "SE=1.017 constant across deltas; tipping point δ=+2",
+      "approximation": "Pattern-mixture MI shifting ONLY originally missing imputed values in treatment arm (not full selection-model)",
+      "impact": "SE varies 1.017→1.058 across deltas; delta=0: -3.823 mmHg (p=0.00017); delta=+10: -2.676 mmHg (p=0.0110); no tipping point up to δ=+10",
       "disclosed_in": ["README.md", "SCIENTIFIC_METHODS.md", "ARCHITECTURE.md", "output interpretation"]
     },
     {
       "id": "APPROX-003",
       "method": "Jump-to-Reference",
-      "approximation": "Simplified placebo-based prediction (not full conditional longitudinal)",
-      "impact": "within_var=0.970, between_var=0.077, total=1.050",
+      "approximation": "Conditional longitudinal reference-based imputation with ordinary Rubin's rules pooling (Carpenter & Kenward 2013 note reference-based MI may need alternative variance)",
+      "impact": "Effect: -6.610 mmHg; SE: 1.887; within_var: 3.483; between_var: 0.075; total_var: 3.561; 30 imputations; full HC3 sandwich within-var",
       "disclosed_in": ["README.md", "SCIENTIFIC_METHODS.md", "ARCHITECTURE.md", "output interpretation"]
     }
   ],
   "limitations": [
     "Knowledge grounding from vaults NOT DEMONSTRATED in executed pipeline",
-    "Model fallback (GPT-6 Astra -> Nemotron 3 Ultra) obscures attribution",
-    "Three methodological approximations (KR df, MNAR delta, J2R) disclosed",
+    "Model fallback (GPT-6 Astra -> Nemotron 3 Ultra) obscures exact attribution",
+    "Three methodological approximations disclosed (KR df, MNAR delta, J2R)",
     "Synthetic data only - no clinical applicability",
     "Single simulation realization limits generalizability",
-    "WEB_OPEN mode not executed; cross-mode only verified locally",
-    "Model fallback obscures exact attribution",
-    "No cross-platform bitwise identity test"
+    "WEB_OPEN mode not executed; cross-mode equivalence only verified locally",
+    "No cross-platform bitwise identity test (Ubuntu CI, WSL local only)",
+    "Responder MI pooling uses normal reference when B≈0 (Barnard-Rubin unstable)",
+    "J2R not fully independently validated (ordinary Rubin's rules used for reference-based MI)",
+    "MI convergence diagnostics numerical only; no trace plots or Gelman-Rubin statistics"
   ],
   "verification_evidence": {
     "frozen_inputs_verified": true,
     "generator_reproducible": true,
     "clean_clone_reproducible": true,
-    "github_actions_run_id": 46659656231,
+    "github_actions_run_id": 47145185881,
     "ci_verify_job": "SUCCESS",
     "ci_release_gate_job": "SUCCESS",
     "verification_cycles": 2,
     "verification_gates_open": 7,
     "adversarial_tests_passed": 18,
     "negative_tests_passed": 9,
-    "independent_challenge": "PASSED",
-    "simulation_qualification": "PASSED",
+    "independent_challenge": "PASSED (0 critical, 1 low)",
+    "simulation_qualification": "PASSED (2500 reps, all SAP §11 targets met)",
     "independent_gls_diff_estimate": 5.5e-10,
     "independent_gls_diff_se": 4.99e-04,
-    "cross_mode_files_identical": 8
+    "cross_mode_files_identical": 8,
+    "r_mmrm_independent_validation": {
+      "package": "mmrm 0.3.19",
+      "method": "Full Kenward-Roger (KR 1997)",
+      "result": {
+        "estimate": -3.388993,
+        "se": 0.994547,
+        "df": 258.406,
+        "p_value": 0.000760
+      },
+      "comparison": {
+        "estimate_diff_pct": 0.01,
+        "se_diff_pct": 0.43,
+        "df_diff_pct": 4.0,
+        "assessment": "EXCELLENT AGREEMENT"
+      }
+    },
+    "mnar_controlled_fixtures": {
+      "test_1_all_observed": "PASS - delta!=0 has no effect",
+      "test_2_placebo_only_missing": "PASS - treatment effect unchanged",
+      "test_3_observed_invariance": "PASS - observed values never modified",
+      "test_4_rubin_rules": "PASS - T = Ū + (1+1/m)B for all deltas",
+      "test_5_delta0_matches_mar": "PASS - diff < 1e-4",
+      "test_6_se_varies": "PASS - range 0.042",
+      "test_7_no_tipping_point": "PASS - up to delta=+10"
+    }
   },
   "known_deviations_fixed": [
     {"id": "DEV-005", "description": "Responder MI complete-case fallback removed", "status": "FIXED"},
@@ -98,7 +130,9 @@
   "known_deviations_documented": [
     {"id": "DEV-001", "description": "Kenward-Roger df approximate", "status": "DOCUMENTED"},
     {"id": "DEV-003", "description": "Simplified MI (PMM, Week 12 only)", "status": "DOCUMENTED"},
-    {"id": "DEV-004", "description": "Barnard-Rubin df unstable (B≈0)", "status": "DOCUMENTED"}
+    {"id": "DEV-004", "description": "Barnard-Rubin df unstable (B≈0)", "status": "DOCUMENTED"},
+    {"id": "DEV-006", "description": "MNAR delta shifted all treatment values (CORRECTED)", "status": "CORRECTED_AND_DOCUMENTED"},
+    {"id": "DEV-008", "description": "J2R simplified placebo prediction (CORRECTED to conditional longitudinal)", "status": "CORRECTED_AND_DOCUMENTED"}
   ],
   "audit_artifacts": {
     "requirements_matrix": "audit/requirements_matrix.json",
@@ -113,7 +147,9 @@
     "autonomy_models": "docs/AUTONOMY_AND_MODELS.md",
     "reproducibility": "docs/REPRODUCIBILITY.md",
     "scientific_methods": "docs/SCIENTIFIC_METHODS.md",
-    "source_evidence_ledger_md": "docs/SOURCE_EVIDENCE_LEDGER.md"
+    "source_evidence_ledger_md": "docs/SOURCE_EVIDENCE_LEDGER.md",
+    "scientific_freeze_manifest": "audit/scientific_freeze_manifest.json",
+    "r_mmrm_validation": "audit/independent_statistical_validation/r_mmrm_validation_results.json"
   },
   "next_steps_for_public_release": [
     "Owner approval for public visibility",

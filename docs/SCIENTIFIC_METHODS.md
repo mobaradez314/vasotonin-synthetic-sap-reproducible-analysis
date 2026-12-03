@@ -322,4 +322,4 @@ Tolerance:      PASS
 
 ---
 
-*This document corresponds to the executed methods at commit `4fc5d0082834df44b22d48e4ffdd4bb38b57eb50`. All implementations are as coded in `src/` and `scripts/`. All deviations are documented in `docs/protocol-deviations.md` and disclosed in `README.md`.*
+*This document corresponds to the executed methods at commit `4e0dac71b967b2b82967bddeeb255b486216b084` (scientific freeze). The release-preparation candidate is `2f0fa9c4b35872248cad42c1f24ff20c3e9f081f`. All implementations are as coded in `src/` and `scripts/`. All deviations are documented in `docs/protocol-deviations.md` and disclosed in `README.md`.*

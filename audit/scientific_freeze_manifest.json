@@ -1,9 +1,9 @@
 {
   "scientific_freeze_date": "2026-12-03",
   "repository": "mobaradez314/vasotonin-synthetic-sap-reproducible-analysis",
-  "final_candidate_commit": "4e0dac71b967b2b82967bddeeb255b486216b084",
+  "final_candidate_commit": "2f0fa9c4b35872248cad42c1f24ff20c3e9f081f",
   "branch": "release-prep",
-  "github_actions_run": "47125981502",
+  "github_actions_run": "47145185881",
   "github_actions_conclusion": "success",
   "jobs": {
     "verify": "SUCCESS",
@@ -48,9 +48,9 @@
       "n_imputations": 30,
       "within_var_method": "Full HC3 sandwich covariance per imputation",
       "variance_components": {
-        "within_var": 3.483,
-        "between_var": 0.075,
-        "total_var": 3.561
+        "within_var": 3.4834401056684143,
+        "between_var": 0.0746802235381318,
+        "total_var": 3.5606096699911505
       },
       "deviation_from_sap": "Ordinary Rubin's rules used; Carpenter & Kenward (2013) note reference-based MI may need alternative variance"
     },
@@ -167,9 +167,9 @@
   "infographic_data_contract": {
     "project_title": "PROJECT VASOTONIN: Autonomous Clinical Trial Intelligence",
     "subtitle": "An independently inspectable experiment in autonomous statistical analysis, scientific verification and reproducible research using entirely synthetic clinical-trial data.",
-    "candidate_commit": "4e0dac71b967b2b82967bddeeb255b486216b084",
+    "candidate_commit": "2f0fa9c4b35872248cad42c1f24ff20c3e9f081f",
     "branch": "release-prep",
-    "github_actions_run": "47125981502",
+    "github_actions_run": "47145185881",
     "primary_result": {
       "endpoint": "Week 12 SBP change from baseline",
       "estimate_mmHg": -3.389,
