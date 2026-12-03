@@ -1,15 +1,15 @@
 {
   "validation_date": "2026-12-03",
   "repository": "mobaradez314/vasotonin-synthetic-sap-reproducible-analysis",
-  "candidate_commit": "3dc016056cadc8115a42655c8a8d51b80ae72d71",
+  "candidate_commit": "504fcd0e845200b66e62e7c164d4d18b4188736b",
   "branch": "release-prep",
-  "github_actions_run": "47078748754",
+  "github_actions_run": "47115836521",
   "frozen_sap": "VASOTONIN_Statistical_Analysis_Plan_v2.docx",
-  "frozen_sap_sha256": "fcc0fe23b123456789abcdef0123456789abcdef0123456789abcdef0123",
+  "frozen_sap_sha256": "fcc0fe23b3518b3c5591d0d2d4b50d658f7a95ac04186b335dff9a585fdbf78a",
   "frozen_data": "VASOTONIN_synthetic_corrected_v2.csv",
-  "frozen_data_sha256": "82abced9b123456789abcdef0123456789abcdef0123456789abcdef0123",
+  "frozen_data_sha256": "82abced9da313661308b71d27e2c9164b06229cec45264fb19678d52beaf50fd",
   "frozen_generator": "VASOTONIN_generate_corrected_v2.py",
-  "frozen_generator_sha256": "bc409122b123456789abcdef0123456789abcdef0123456789abcdef0123",
+  "frozen_generator_sha256": "bc409122d2ffc8a5541b4e01313698084211df4246004d419cb96c14fbe85e5c",
   "mmrm_validation": {
     "sap_section": "6.2",
     "requirement": "Likelihood-based MMRM with unstructured covariance, REML estimation, Kenward-Roger degrees of freedom for Week 12 treatment contrast, treatment-policy estimand",
@@ -141,15 +141,15 @@
       "within_var_issue": "Hardcoded to 0, then fixed but not properly conditional"
     },
     "corrected_results": {
-      "effect": -6.609,
-      "se": 1.740,
-      "ci_95": [-10.020, -3.198],
-      "p_value": 0.0001,
-      "within_var": 2.954,
-      "between_var": 0.073,
-      "total_var": 3.029,
-      "dof": 47204,
-      "within_var_method": "HC3 robust variance per imputation"
+      "effect": -6.610,
+      "se": 1.887,
+      "ci_95": [-10.308, -2.911],
+      "p_value": 0.000461,
+      "within_var": 3.483,
+      "between_var": 0.075,
+      "total_var": 3.561,
+      "dof": 61738,
+      "within_var_method": "HC3 robust variance per imputation (full sandwich)"
     },
     "key_differences": {
       "effect_magnitude_increase": 3.319,

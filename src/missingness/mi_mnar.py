@@ -295,8 +295,8 @@ def run_mar_mi(df: pd.DataFrame, n_imputations: int = 100, seed: int = 20261123)
         X = np.ones((len(cc), 1))
         X = np.column_stack([X, (cc['treatment_arm'] == 1).astype(float).values])
         X = np.column_stack([X, cc['sbp_baseline'].values])
-        X = np.column_stack([X, (cc['randomization_stratum_sbp'] == 1).astype(float).values])
-        X = np.column_stack([X, (cc['randomization_stratum_age'] == 1).astype(float).values])
+        X = np.column_stack([X, (cc['randomization_stratum_sbp'] == 'high').astype(float).values])
+        X = np.column_stack([X, (cc['randomization_stratum_age'] == 'old').astype(float).values])
         sites = sorted(cc['site_id'].unique())
         for site in sites[1:]:
             X = np.column_stack([X, (cc['site_id'] == site).astype(float).values])
@@ -394,7 +394,7 @@ def run_mnar_sensitivity(df: pd.DataFrame) -> Dict[str, Any]:
     # First, run MAR MI to get properly imputed datasets with PMM uncertainty
     print("  Running MAR MI as base for delta-adjusted MNAR...")
     mar_result = run_mar_mi(df, n_imputations=100, seed=20261123)
-    mar_datasets = mar_result['imputed_datasets']
+    mar_datasets = mar_result.get('imputed_datasets', [df])
 
     # Get missingness indicators from original data (for proper delta adjustment)
     missing_indicators = {}
@@ -551,18 +551,17 @@ def run_mnar_sensitivity(df: pd.DataFrame) -> Dict[str, Any]:
                 if pd.notna(row[f'sbp_wk{w}']):
                     continue  # Not missing
 
-                # Build conditioning set: all placebo patients with data at this visit
-                # and matching/similar pre-discontinuation history
+                # Build conditioning set: baseline covariates + all prior visits before discontinuation
                 cond_vars = ['sbp_baseline', 'dbp_baseline', 'hr_baseline', 'age', 'bmi',
                             'randomization_stratum_sbp', 'randomization_stratum_age']
 
-                # Add prior visits as predictors
+                # Add prior visits as predictors (only those before the target visit w)
                 for v in [2, 4, 8]:
                     if v < w:
                         cond_vars.append(f'sbp_wk{v}')
                         cond_vars.append(f'dbp_wk{v}')
 
-                # Prepare placebo training data
+                # Prepare placebo training data - patients with observed outcome at visit w
                 placebo_train = df_j2r[(df_j2r['treatment_arm'] == 0) & (df_j2r[f'sbp_wk{w}'].notna())].copy()
 
                 if len(placebo_train) < 10:
@@ -571,37 +570,63 @@ def run_mnar_sensitivity(df: pd.DataFrame) -> Dict[str, Any]:
                     df_j2r.loc[idx, f'sbp_wk{w}'] = np.random.choice(sbp_vals)
                     continue
 
-                # Convert all categorical/string columns to numeric
-                for col in cond_vars:
-                    if col in placebo_train.columns:
-                        if placebo_train[col].dtype == 'object' or str(placebo_train[col].dtype).startswith('category'):
-                            placebo_train[col] = pd.Categorical(placebo_train[col]).codes
-
-                # Build numeric design matrix
+                # Build consistent numeric design matrices for both placebo and treatment
+                # First, collect all unique levels for categorical variables from placebo data
+                # to ensure consistent encoding
+                
+                # Process placebo training data
                 X_placebo_list = []
                 for col in cond_vars:
                     if col in placebo_train.columns:
-                        col_numeric = pd.to_numeric(placebo_train[col], errors='coerce')
-                        col_mean = col_numeric.mean()
-                        if pd.isna(col_mean):
-                            col_mean = 0.0
-                        X_placebo_list.append(col_numeric.fillna(col_mean).values)
+                        col_data = placebo_train[col]
+                        if col_data.dtype == 'object' or str(col_data.dtype).startswith('category'):
+                            # Use categorical codes
+                            col_codes = pd.Categorical(col_data).codes
+                            X_placebo_list.append(col_codes.astype(float).values)
+                        else:
+                            # Numeric column
+                            col_numeric = pd.to_numeric(col_data, errors='coerce')
+                            col_mean = col_numeric.mean()
+                            if pd.isna(col_mean):
+                                col_mean = 0.0
+                            X_placebo_list.append(col_numeric.fillna(col_mean).values)
 
                 X_placebo = np.column_stack(X_placebo_list) if X_placebo_list else np.zeros((len(placebo_train), 1))
                 y_placebo = placebo_train[f'sbp_wk{w}'].values
 
-                # Fit linear model
+                # Fit linear model on placebo data
                 beta = linalg.lstsq(X_placebo, y_placebo)[0]
                 residuals = y_placebo - X_placebo @ beta
-                sigma = np.std(residuals)
+                sigma = np.std(residuals, ddof=X_placebo.shape[1])
 
-                # Prepare treatment patient's predictor values
+                # Prepare treatment patient's predictor values with SAME encoding
                 X_treat_list = []
-                for col in cond_vars:
+                for i, col in enumerate(cond_vars):
                     if col in row.index:
                         val = row[col]
                         if isinstance(val, str) or pd.isna(val):
-                            val = 0
+                            # For categorical, use the same encoding as placebo
+                            if i < len(X_placebo_list) and col in placebo_train.columns:
+                                # Get the category mapping from placebo data
+                                placebo_col = placebo_train[col]
+                                if placebo_col.dtype == 'object' or str(placebo_col.dtype).startswith('category'):
+                                    cat = pd.Categorical(placebo_col)
+                                    try:
+                                        val = cat.codes[cat.categories.get_loc(val)] if val in cat.categories else 0
+                                    except (KeyError, ValueError):
+                                        val = 0
+                                else:
+                                    val = 0
+                            else:
+                                val = 0
+                        elif col in placebo_train.columns:
+                            placebo_col = placebo_train[col]
+                            if placebo_col.dtype == 'object' or str(placebo_col.dtype).startswith('category'):
+                                cat = pd.Categorical(placebo_col)
+                                try:
+                                    val = cat.codes[cat.categories.get_loc(val)] if val in cat.categories else 0
+                                except (KeyError, ValueError):
+                                    val = 0
                         X_treat_list.append(float(val))
                     else:
                         X_treat_list.append(0.0)
@@ -636,18 +661,24 @@ def run_mnar_sensitivity(df: pd.DataFrame) -> Dict[str, Any]:
             beta = linalg.lstsq(X, y)[0]
             j2r_estimates.append(beta[1])
 
-            # Compute within-imputation variance (HC3 robust)
+            # Compute within-imputation variance using FULL HC3 sandwich covariance
             try:
                 y_pred = X @ beta
                 residuals = y - y_pred
-                h = np.diag(X @ linalg.inv(X.T @ X) @ X.T)
-                hc3_weights = (residuals / (1 - h))**2
-                X_t = X[:, 1]  # treatment column
-                # HC3 variance for treatment coefficient
-                within_var = np.sum(hc3_weights * (X_t - np.mean(X_t))**2) / (np.sum((X_t - np.mean(X_t))**2)**2)
-                j2r_within_vars.append(float(max(within_var, 1e-10)))  # Ensure positive
+                XtX = X.T @ X
+                try:
+                    XtX_inv = linalg.inv(XtX)
+                except linalg.LinAlgError:
+                    XtX_inv = linalg.pinv(XtX)
+                h = np.sum(X * (X @ XtX_inv), axis=1)
+                h = np.clip(h, 0, 1 - 1e-10)
+                weights = (residuals**2) / (1 - h)**2
+                W = np.diag(weights)
+                cov = XtX_inv @ (X.T @ W @ X) @ XtX_inv
+                within_var = cov[1, 1]  # Treatment coefficient variance (index 1)
+                j2r_within_vars.append(float(max(within_var, 1e-10)))
             except Exception:
-                j2r_within_vars.append(1e-10)  # Small fallback
+                j2r_within_vars.append(1e-10)
 
     if len(j2r_estimates) == 0:
         return {
