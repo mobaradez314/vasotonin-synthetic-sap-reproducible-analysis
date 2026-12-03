@@ -29,6 +29,12 @@ EXCLUDE_PATHS = [
     "results/simulation",
     "evidence",
     "audit/rounds",
+    "audit/final_verification_report.json",  # CI-generated
+    "audit/final_verification_report.json*",  # CI-generated
+    "audit/artifact_manifest.json",  # Historical, not release-candidate
+    "audit/claim_evidence_matrix.csv",  # Updated by CI
+    "audit/release_status.json",  # Updated by CI
+    "audit/scientific_freeze_manifest.json",  # Updated by CI
     "__pycache__",
     ".pytest_cache",
     ".venv",

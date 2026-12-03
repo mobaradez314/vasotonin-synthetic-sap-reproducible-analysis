@@ -1,11 +1,11 @@
 {
   "project": "PROJECT VASOTONIN",
   "manifest_purpose": "Current release-candidate artifact inventory",
-  "source_commit": "976241aab89af53b6292ec8c2f416acda833a35e",
+  "source_commit": "db509772356ddb1849c546dfd327ba52b3afe431",
   "scientific_freeze_commit": "4e0dac71b967b2b82967bddeeb255b486216b084",
-  "generated_at": "2026-12-03T21:06:12.776136Z",
-  "total_files": 64,
-  "total_bytes": 713126,
+  "generated_at": "2026-12-03T21:18:33.542085Z",
+  "total_files": 60,
+  "total_bytes": 673217,
   "status": "CURRENT_RELEASE_CANDIDATE",
   "files": [
     {
@@ -39,18 +39,6 @@
       "classification": "audit_evidence"
     },
     {
-      "path": "audit/artifact_manifest.json",
-      "size_bytes": 17877,
-      "sha256": "55d94bc5d3510ac321e2b2cd289862831d0248898cfd7e23a67f8e6ba8088cb7",
-      "classification": "audit_evidence"
-    },
-    {
-      "path": "audit/final_verification_report.json",
-      "size_bytes": 3791,
-      "sha256": "61e9697dc4719867d04c7e83c40c175fa389abd7100bc94e0ac5d608f7dba737",
-      "classification": "audit_evidence"
-    },
-    {
       "path": "audit/independent_challenge_results.json",
       "size_bytes": 458,
       "sha256": "c356ef9ba8a6ebd09b49e11172eb152b72ece48ce7f6557b088927fcb96831e5",
@@ -69,21 +57,9 @@
       "classification": "audit_evidence"
     },
     {
-      "path": "audit/release_status.json",
-      "size_bytes": 8691,
-      "sha256": "8ece1ed3e3f365d16967a624d2876f6a0502825769eb7337e150178ad3689ef7",
-      "classification": "audit_evidence"
-    },
-    {
       "path": "audit/requirements_matrix.json",
       "size_bytes": 7088,
       "sha256": "f34811473af1014cbc4cda52a1a4f73b5133d63ea59b7e3ffd56a09f3bd93703",
-      "classification": "audit_evidence"
-    },
-    {
-      "path": "audit/scientific_freeze_manifest.json",
-      "size_bytes": 9912,
-      "sha256": "a0afc5778aa9f49051768ff2145c180df9863fd98e583f964ddd626765e70c2e",
       "classification": "audit_evidence"
     },
     {
@@ -262,8 +238,8 @@
     },
     {
       "path": "scripts/generate_release_manifest.py",
-      "size_bytes": 5304,
-      "sha256": "39afc8234b0804ca69434514b6d1f6eb41c72cbe66f3e47fb6564d272b37de87",
+      "size_bytes": 5666,
+      "sha256": "d17437f1909e943e68f4af1584b8ee1646f4ae1fe07a92c45546de7de1a41dec",
       "classification": "scripts"
     },
     {
