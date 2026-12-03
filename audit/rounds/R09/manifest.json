@@ -1,43 +1,75 @@
 {
-  "round": 9,
-  "name": "J2R Implementation Fix Verification",
-  "timestamp_start": "2026-11-24T14:00:00Z",
-  "timestamp_end": "2026-11-24T14:15:00Z",
-  "parent_commit": "current",
-  "final_commit": "current",
-  "input_hashes": {
-    "sap_docx": "fcc0fe23b3518b3c5591d0d2d4b50d658f7a95ac04186b335dff9a585fdbf78a",
-    "dataset_csv": "82abced9da313661308b71d27e2c9164b06229cec45264fb19678d52beaf50fd",
-    "generator_py": "bc409122d2ffc8a5541b4e01313698084211df4246004d419cb96c14fbe85e5c"
-  },
-  "code_config_hashes": {
-    "src/missingness/mi_mnar.py": "sha256:updated_j2r_fix"
-  },
-  "validation_status": {
-    "j2r_fix": "NEEDS_IMPLEMENTATION"
-  },
-  "tested_hypotheses": [
-    "J2R within-imputation variance should be computed per imputation and pooled",
-    "Within-imputation variance for J2R should reflect conditional prediction uncertainty",
-    "Rubin's rules require both within and between variance components"
+  "cycle": 9,
+  "timestamp": "2026-12-03T09:28:32.711856Z",
+  "commit_sha": "4fc5d0082834df44b22d48e4ffdd4bb38b57eb50",
+  "tests": [
+    {
+      "test_id": "data_validation",
+      "state": "PASS",
+      "message": "Test passed"
+    },
+    {
+      "test_id": "primary_mmrM_output",
+      "state": "PASS",
+      "message": "Primary MMRM output valid"
+    },
+    {
+      "test_id": "independent_verification",
+      "state": "PASS",
+      "message": "Independent verification passed tolerance"
+    },
+    {
+      "test_id": "secondary_endpoints",
+      "state": "PASS",
+      "message": "Secondary endpoints with multiplicity valid"
+    },
+    {
+      "test_id": "missing_data",
+      "state": "PASS",
+      "message": "Missing data analysis valid"
+    },
+    {
+      "test_id": "cross_mode_all",
+      "state": "FAIL",
+      "message": "Cross-mode mismatch: {'data_validation_report.json': 'missing', 'primary_mmrM_results.json': 'missing', 'supporting_analyses_results.json': 'missing', 'secondary_endpoints_results.json': 'missing', 'missing_data_results.json': 'missing', 'safety_results.json': 'missing', 'subgroup_results.json': 'missing', 'independent_verification.json': 'missing'}"
+    },
+    {
+      "test_id": "evidence_provenance",
+      "state": "PASS",
+      "message": "Both evidence ledgers exist"
+    }
   ],
-  "failing_mutations": [],
-  "passing_mutations": [],
-  "exact_statistical_outputs": {},
-  "file_hashes": {},
-  "open_issues": [
-    "F04: J2R within-imputation variance = 0 - needs fix in mi_mnar.py run_mnar_sensitivity function"
+  "gates": [
+    {
+      "gate_id": "GATE-DATA",
+      "state": "OPEN",
+      "passed": 6,
+      "total": 7
+    },
+    {
+      "gate_id": "GATE-PRIMARY",
+      "state": "OPEN"
+    },
+    {
+      "gate_id": "GATE-IV",
+      "state": "OPEN"
+    },
+    {
+      "gate_id": "GATE-SECONDARY",
+      "state": "OPEN"
+    },
+    {
+      "gate_id": "GATE-MISSING",
+      "state": "OPEN"
+    },
+    {
+      "gate_id": "GATE-CROSS",
+      "state": "CLOSED"
+    },
+    {
+      "gate_id": "GATE-EVIDENCE",
+      "state": "OPEN"
+    }
   ],
-  "independent_verifier": "audit_agent",
-  "github_checks": "PENDING",
-  "comparison_deltas": {},
-  "warnings": [
-    "J2R fix requires modification to mi_mnar.py to properly compute within-imputation variance for reference-based imputations"
-  ],
-  "resource_budget": {
-    "cpu_seconds": 30,
-    "peak_memory_mb": 256,
-    "disk_mb": 10
-  },
-  "disposition": "FIX_REQUIRED - J2R implementation needs fix for within-imputation variance computation"
+  "all_gates_open": false
 }

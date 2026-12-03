@@ -1,0 +1,177 @@
+{
+  "project": "PROJECT VASOTONIN",
+  "commit": "4fc5d0082834df44b22d48e4ffdd4bb38b57eb50",
+  "sap_version": "2.0",
+  "sap_sha256": "fcc0fe23b3518b3c5591d0d2d4b50d658f7a95ac04186b335dff9a585fdbf78a",
+  "requirements": [
+    {
+      "id": "REQ-001",
+      "sap_section": "6.1",
+      "description": "Primary endpoint: Week 12 SBP change from baseline",
+      "implementation": "src/mmrm/primary.py",
+      "verification": "adversarial_validation.py Test 1",
+      "status": "IMPLEMENTED"
+    },
+    {
+      "id": "REQ-002",
+      "sap_section": "6.2",
+      "description": "Primary analysis: MMRM REML unstructured covariance",
+      "implementation": "src/mmrm/primary.py",
+      "verification": "adversarial_validation.py Tests 1,4,5",
+      "status": "IMPLEMENTED",
+      "deviation": "KR df approximate (DEV-001)"
+    },
+    {
+      "id": "REQ-003",
+      "sap_section": "6.2",
+      "description": "Kenward-Roger degrees of freedom",
+      "implementation": "src/mmrm/primary.py (approximate)",
+      "verification": "adversarial_validation.py Test 3",
+      "status": "PARTIAL",
+      "deviation": "Simplified Satterthwaite on adjusted variance (not full KR 1997)"
+    },
+    {
+      "id": "REQ-004",
+      "sap_section": "6.3",
+      "description": "Covariance fallback: heterogeneous AR(1) if unstructured fails",
+      "implementation": "src/mmrm/primary.py",
+      "verification": "independent_challenge.py Challenge 2",
+      "status": "IMPLEMENTED",
+      "note": "Not triggered (unstructured converged in 41 iterations)"
+    },
+    {
+      "id": "REQ-005",
+      "sap_section": "6.4",
+      "description": "Supporting analyses: Complete-case ANCOVA, Marginal OLS",
+      "implementation": "src/secondary/supporting.py",
+      "verification": "adversarial_validation.py Test 5",
+      "status": "IMPLEMENTED"
+    },
+    {
+      "id": "REQ-006",
+      "sap_section": "7.1",
+      "description": "MAR Multiple Imputation (100 imputations, PMM)",
+      "implementation": "src/missingness/mi_mnar.py",
+      "verification": "adversarial_validation.py Test 6",
+      "status": "IMPLEMENTED",
+      "deviation": "Simplified PMM for SBP/DBP Week 12 only (DEV-003)"
+    },
+    {
+      "id": "REQ-007",
+      "sap_section": "7.1",
+      "description": "Rubin's rules pooling with Barnard-Rubin df",
+      "implementation": "src/missingness/mi_mnar.py",
+      "verification": "adversarial_validation.py Test 6",
+      "status": "IMPLEMENTED",
+      "deviation": "Barnard-Rubin df unstable (B≈0); used normal reference (DEV-004)"
+    },
+    {
+      "id": "REQ-008",
+      "sap_section": "7.2",
+      "description": "MNAR delta-adjusted sensitivity (delta grid)",
+      "implementation": "src/missingness/mi_mnar.py",
+      "verification": "adversarial_validation.py Test 7",
+      "status": "IMPLEMENTED",
+      "deviation": "Shifts ALL treatment values (not just originally missing)"
+    },
+    {
+      "id": "REQ-009",
+      "sap_section": "7.3",
+      "description": "Jump-to-reference sensitivity analysis",
+      "implementation": "src/missingness/mi_mnar.py",
+      "verification": "adversarial_validation.py Test 8",
+      "status": "IMPLEMENTED",
+      "deviation": "Simplified placebo-based prediction (not full conditional longitudinal)"
+    },
+    {
+      "id": "REQ-010",
+      "sap_section": "8.1",
+      "description": "Secondary DBP: MMRM same as primary",
+      "implementation": "src/secondary/endpoints.py",
+      "verification": "adversarial_validation.py Tests 1,4",
+      "status": "IMPLEMENTED"
+    },
+    {
+      "id": "REQ-011",
+      "sap_section": "8.2",
+      "description": "Secondary Responder: MI-aware logistic regression with Rubin's rules",
+      "implementation": "src/secondary/endpoints.py",
+      "verification": "adversarial_validation.py Test 9",
+      "status": "IMPLEMENTED",
+      "note": "Complete-case fallback removed (DEV-005 fixed)"
+    },
+    {
+      "id": "REQ-012",
+      "sap_section": "8.3",
+      "description": "Secondary HR: MMRM same as primary",
+      "implementation": "src/secondary/endpoints.py",
+      "verification": "adversarial_validation.py Tests 1,4",
+      "status": "IMPLEMENTED"
+    },
+    {
+      "id": "REQ-013",
+      "sap_section": "9",
+      "description": "Fixed-sequence multiplicity at alpha=0.05",
+      "implementation": "src/secondary/endpoints.py",
+      "verification": "adversarial_validation.py Test 10",
+      "status": "IMPLEMENTED"
+    },
+    {
+      "id": "REQ-014",
+      "sap_section": "10",
+      "description": "Subgroup analyses: Strata, sex, race, site interaction",
+      "implementation": "src/subgroups/subgroups.py",
+      "verification": "adversarial_validation.py Test 11",
+      "status": "IMPLEMENTED",
+      "note": "Age stratum collinearity fixed (DEV-007)"
+    },
+    {
+      "id": "REQ-015",
+      "sap_section": "11",
+      "description": "Simulation operating characteristics (2500 replicates)",
+      "implementation": "scripts/independent_verification_framework.py",
+      "verification": "adversarial_validation.py Test 14",
+      "status": "IMPLEMENTED"
+    },
+    {
+      "id": "REQ-016",
+      "sap_section": "12",
+      "description": "Safety analyses (descriptive only)",
+      "implementation": "src/safety/safety.py",
+      "verification": "independent_challenge.py Challenge 1",
+      "status": "IMPLEMENTED"
+    },
+    {
+      "id": "REQ-017",
+      "sap_section": "6.2",
+      "description": "Independent verification: GLS diff < 1e-9",
+      "implementation": "src/mmrm/independent_check.py",
+      "verification": "adversarial_validation.py Test 13",
+      "status": "IMPLEMENTED"
+    },
+    {
+      "id": "REQ-018",
+      "sap_section": "7.2",
+      "description": "MNAR delta-adjusted: delta grid [-10, +10] by 2",
+      "implementation": "src/missingness/mi_mnar.py",
+      "verification": "adversarial_validation.py Test 7",
+      "status": "IMPLEMENTED"
+    },
+    {
+      "id": "REQ-019",
+      "sap_section": "7.3",
+      "description": "Jump-to-reference with Rubin's rules variance",
+      "implementation": "src/missingness/mi_mnar.py",
+      "verification": "adversarial_validation.py Test 8",
+      "status": "IMPLEMENTED"
+    },
+    {
+      "id": "REQ-020",
+      "sap_section": "All",
+      "description": "Frozen input integrity (SHA256 verification)",
+      "implementation": "scripts/verify_outputs.py Gate 1",
+      "verification": "Every pipeline run",
+      "status": "IMPLEMENTED"
+    }
+  ]
+}

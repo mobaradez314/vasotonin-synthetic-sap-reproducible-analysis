@@ -1,0 +1,131 @@
+{
+  "project": "PROJECT VASOTONIN",
+  "release_candidate": {
+    "commit": "4fc5d0082834df44b22d48e4ffdd4bb38b57eb50",
+    "branch": "release-prep",
+    "date": "2026-12-01",
+    "github_actions_run": 46659656231,
+    "ci_status": "SUCCESS",
+    "release_gate_status": "SUCCESS"
+  },
+  "frozen_inputs": {
+    "sap_docx": {
+      "path": "inputs/frozen/VASOTONIN_Statistical_Analysis_Plan_v2.docx",
+      "sha256": "fcc0fe23b3518b3c5591d0d2d4b50d658f7a95ac04186b335dff9a585fdbf78a",
+      "verified": true
+    },
+    "dataset_csv": {
+      "path": "inputs/frozen/VASOTONIN_synthetic_corrected_v2.csv",
+      "sha256": "82abced9da313661308b71d27e2c9164b06229cec45264fb19678d52beaf50fd",
+      "verified": true
+    },
+    "generator_py": {
+      "path": "inputs/frozen/VASOTONIN_generate_corrected_v2.py",
+      "sha256": "bc409122d2ffc8a5541b4e01313698084211df4246004d419cb96c14fbe85e5c",
+      "verified": true
+    }
+  },
+  "qualification_status": {
+    "overall": "LOCAL_ONLY_RELEASE_CANDIDATE_QUALIFIED",
+    "primary_mmrM": "PARTIAL (KR df approximate)",
+    "responder_mi": "IMPLEMENTED",
+    "fixed_sequence_multiplicity": "IMPLEMENTED",
+    "mar_mi": "IMPLEMENTED",
+    "mnar_delta": "IMPLEMENTED (approximate)",
+    "j2r": "IMPLEMENTED (approximate)",
+    "subgroups": "IMPLEMENTED",
+    "simulation": "IMPLEMENTED",
+    "independent_verification": "IMPLEMENTED",
+    "cross_mode": "IMPLEMENTED (skipped in CI)",
+    "negative_tests": "IMPLEMENTED",
+    "knowledge_grounding": "NOT_DEMONSTRATED",
+    "model_attribution": "DISCLOSED_FALLBACK"
+  },
+  "approximations_disclosed": [
+    {
+      "id": "APPROX-001",
+      "method": "Kenward-Roger df",
+      "approximation": "Simplified Satterthwaite on adjusted variance (not full KR 1997)",
+      "impact": "df=248.0 vs residual 247; adjustment=0.027%",
+      "disclosed_in": ["README.md", "SCIENTIFIC_METHODS.md", "ARCHITECTURE.md", "output label"]
+    },
+    {
+      "id": "APPROX-002",
+      "method": "MNAR delta-adjusted",
+      "approximation": "Shifts ALL treatment arm Week 12 values (not just originally missing)",
+      "impact": "SE=1.017 constant across deltas; tipping point δ=+2",
+      "disclosed_in": ["README.md", "SCIENTIFIC_METHODS.md", "ARCHITECTURE.md", "output interpretation"]
+    },
+    {
+      "id": "APPROX-003",
+      "method": "Jump-to-Reference",
+      "approximation": "Simplified placebo-based prediction (not full conditional longitudinal)",
+      "impact": "within_var=0.970, between_var=0.077, total=1.050",
+      "disclosed_in": ["README.md", "SCIENTIFIC_METHODS.md", "ARCHITECTURE.md", "output interpretation"]
+    }
+  ],
+  "limitations": [
+    "Knowledge grounding from vaults NOT DEMONSTRATED in executed pipeline",
+    "Model fallback (GPT-6 Astra -> Nemotron 3 Ultra) obscures attribution",
+    "Three methodological approximations (KR df, MNAR delta, J2R) disclosed",
+    "Synthetic data only - no clinical applicability",
+    "Single simulation realization limits generalizability",
+    "WEB_OPEN mode not executed; cross-mode only verified locally",
+    "Model fallback obscures exact attribution",
+    "No cross-platform bitwise identity test"
+  ],
+  "verification_evidence": {
+    "frozen_inputs_verified": true,
+    "generator_reproducible": true,
+    "clean_clone_reproducible": true,
+    "github_actions_run_id": 46659656231,
+    "ci_verify_job": "SUCCESS",
+    "ci_release_gate_job": "SUCCESS",
+    "verification_cycles": 2,
+    "verification_gates_open": 7,
+    "adversarial_tests_passed": 18,
+    "negative_tests_passed": 9,
+    "independent_challenge": "PASSED",
+    "simulation_qualification": "PASSED",
+    "independent_gls_diff_estimate": 5.5e-10,
+    "independent_gls_diff_se": 4.99e-04,
+    "cross_mode_files_identical": 8
+  },
+  "known_deviations_fixed": [
+    {"id": "DEV-005", "description": "Responder MI complete-case fallback removed", "status": "FIXED"},
+    {"id": "DEV-007", "description": "Age stratum collinearity fixed", "status": "FIXED"}
+  ],
+  "known_deviations_documented": [
+    {"id": "DEV-001", "description": "Kenward-Roger df approximate", "status": "DOCUMENTED"},
+    {"id": "DEV-003", "description": "Simplified MI (PMM, Week 12 only)", "status": "DOCUMENTED"},
+    {"id": "DEV-004", "description": "Barnard-Rubin df unstable (B≈0)", "status": "DOCUMENTED"}
+  ],
+  "audit_artifacts": {
+    "requirements_matrix": "audit/requirements_matrix.json",
+    "claim_evidence_matrix": "audit/claim_evidence_matrix.csv",
+    "final_verification_report": "audit/final_verification_report.json",
+    "independent_challenge": "audit/independent_challenge_results.json",
+    "simulation_qualification": "results/simulation/simulation_qualification_full.json",
+    "source_evidence_ledger": "docs/source-evidence-ledger.csv",
+    "knowledge_provenance": "docs/KNOWLEDGE_PROVENANCE.md",
+    "architecture": "docs/ARCHITECTURE.md",
+    "project_story": "docs/PROJECT_STORY.md",
+    "autonomy_models": "docs/AUTONOMY_AND_MODELS.md",
+    "reproducibility": "docs/REPRODUCIBILITY.md",
+    "scientific_methods": "docs/SCIENTIFIC_METHODS.md",
+    "source_evidence_ledger_md": "docs/SOURCE_EVIDENCE_LEDGER.md"
+  },
+  "next_steps_for_public_release": [
+    "Owner approval for public visibility",
+    "Tag release (e.g., v1.0.0-release)",
+    "Merge release-prep to main (with owner approval)",
+    "Publish GitHub Release with assets",
+    "Update repository description and topics"
+  ],
+  "permissions_required": [
+    "Repository visibility change (private -> public): Owner approval",
+    "Merge to main branch: Owner approval (protected branch)",
+    "Tag creation: Owner approval",
+    "GitHub Release creation: Owner approval"
+  ]
+}

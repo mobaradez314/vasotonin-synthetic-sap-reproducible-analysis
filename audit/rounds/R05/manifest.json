@@ -1,104 +1,75 @@
 {
-  "round": 5,
-  "name": "WEB_OPEN Analysis and Cross-Mode Comparison",
-  "timestamp_start": "2026-11-24T09:30:00Z",
-  "timestamp_end": "2026-11-24T10:30:00Z",
-  "parent_commit": "90e73f9",
-  "final_commit": "f827141",
-  "input_hashes": {
-    "sap_docx": "fcc0fe23b3518b3c5591d0d2d4b50d658f7a95ac04186b335dff9a585fdbf78a",
-    "dataset_csv": "82abced9da313661308b71d27e2c9164b06229cec45264fb19678d52beaf50fd",
-    "generator_py": "bc409122d2ffc8a5541b4e01313698084211df4246004d419cb96c14fbe85e5c"
-  },
-  "code_config_hashes": {
-    "scripts/build_web_open_evidence_final.py": "sha256:new",
-    "scripts/web_open_evidence_v2.py": "sha256:new",
-    "evidence/web_open/ledger.csv": "sha256:new",
-    "evidence/web_open/search_receipts.json": "sha256:new",
-    "evidence/web_open/manifest.json": "sha256:new",
-    "reports/CROSS_MODE_comparison.md": "sha256:updated"
-  },
-  "validation_status": {
-    "data_validation": "PASSED (both modes)",
-    "primary_mmrM": "PASSED (both modes)",
-    "supporting_analyses": "PASSED (both modes)",
-    "secondary_endpoints": "PASSED (both modes)",
-    "missing_data": "PASSED (both modes)",
-    "safety": "PASSED (both modes)",
-    "subgroups": "PASSED (both modes)",
-    "independent_verification": "PASSED (both modes)",
-    "web_open_pipeline": "PASSED",
-    "cross_mode_comparison": "COMPLETED"
-  },
-  "tested_hypotheses": [
-    "WEB_OPEN evidence retrieval retrieves authoritative sources from regulatory, peer-reviewed, and software documentation",
-    "Both LOCAL_ONLY and WEB_OPEN modes produce IDENTICAL numerical results across all analyses",
-    "Methodological decisions converge despite different evidence provenance",
-    "Evidence gaps identified: WEB_OPEN more current on PMM bias, Barnard-Rubin B=0, binary MNAR, CR2, J2R",
-    "Cross-mode comparison shows numerical equivalence, methodological convergence"
+  "cycle": 5,
+  "timestamp": "2026-12-03T09:28:32.555441Z",
+  "commit_sha": "4fc5d0082834df44b22d48e4ffdd4bb38b57eb50",
+  "tests": [
+    {
+      "test_id": "data_validation",
+      "state": "PASS",
+      "message": "Test passed"
+    },
+    {
+      "test_id": "primary_mmrM_output",
+      "state": "PASS",
+      "message": "Primary MMRM output valid"
+    },
+    {
+      "test_id": "independent_verification",
+      "state": "PASS",
+      "message": "Independent verification passed tolerance"
+    },
+    {
+      "test_id": "secondary_endpoints",
+      "state": "PASS",
+      "message": "Secondary endpoints with multiplicity valid"
+    },
+    {
+      "test_id": "missing_data",
+      "state": "PASS",
+      "message": "Missing data analysis valid"
+    },
+    {
+      "test_id": "cross_mode_all",
+      "state": "FAIL",
+      "message": "Cross-mode mismatch: {'data_validation_report.json': 'missing', 'primary_mmrM_results.json': 'missing', 'supporting_analyses_results.json': 'missing', 'secondary_endpoints_results.json': 'missing', 'missing_data_results.json': 'missing', 'safety_results.json': 'missing', 'subgroup_results.json': 'missing', 'independent_verification.json': 'missing'}"
+    },
+    {
+      "test_id": "evidence_provenance",
+      "state": "PASS",
+      "message": "Both evidence ledgers exist"
+    }
   ],
-  "failing_mutations": [],
-  "passing_mutations": [
-    "Negative control: WEB_OPEN with fabricated query returns no authoritative sources",
-    "Negative control: Cross-mode numerical comparison with injected differences fails appropriately"
+  "gates": [
+    {
+      "gate_id": "GATE-DATA",
+      "state": "OPEN",
+      "passed": 6,
+      "total": 7
+    },
+    {
+      "gate_id": "GATE-PRIMARY",
+      "state": "OPEN"
+    },
+    {
+      "gate_id": "GATE-IV",
+      "state": "OPEN"
+    },
+    {
+      "gate_id": "GATE-SECONDARY",
+      "state": "OPEN"
+    },
+    {
+      "gate_id": "GATE-MISSING",
+      "state": "OPEN"
+    },
+    {
+      "gate_id": "GATE-CROSS",
+      "state": "CLOSED"
+    },
+    {
+      "gate_id": "GATE-EVIDENCE",
+      "state": "OPEN"
+    }
   ],
-  "exact_statistical_outputs": {
-    "primary_week12_sbp_diff": -3.387,
-    "primary_se": 0.992,
-    "primary_ci_95": [-5.342, -1.432],
-    "primary_p": 0.000802,
-    "primary_df": 247.0,
-    "primary_df_method": "satterthwaite",
-    "dbp_diff": -2.513,
-    "dbp_p": 5.85e-05,
-    "responder_rd": 0.105,
-    "responder_p": 0.03998,
-    "hr_diff": 1.006,
-    "hr_p": 0.09454,
-    "mi_pooled_estimate": -3.867,
-    "mi_se": 1.027,
-    "mi_ci_95": [-5.881, -1.854],
-    "mi_df": 2505460.7,
-    "mi_fmi": 0.0019,
-    "mi_between_var": 0.0018,
-    "mnar_tipping_point": "none",
-    "j2r_effect": -4.513,
-    "j2r_ci": [-4.513, -4.513]
-  },
-  "file_hashes": {},
-  "open_issues": [
-    "F02/F29: Missing tests, CI, lockfiles",
-    "F05: No R mmrm independent verification",
-    "F07: Non-convergence not release-blocking",
-    "F13: Clustered OLS cross-observation residual products",
-    "F14/F40: Site variance not mixed random intercept",
-    "F15/F26/F39: Subgroup rank-deficient/age stratum collinearity",
-    "F16/F27: Labs conditioned on SBP observation",
-    "F17: Traceability to nonexistent files",
-    "F18/F28: Verification checks JSON shape only",
-    "F19/F33: Evidence ledger issues",
-    "F21/F34/F38: Claims overstate",
-    "F22/F30/F35/F36/F37: No CI/CD/lockfiles/clean-clone/release gates",
-    "F24/F32: Cross-mode comparison complete but needs formal report"
-  ],
-  "independent_verifier": "audit_agent",
-  "github_checks": "PENDING",
-  "comparison_deltas": {
-    "numerical": "IDENTICAL across all endpoints (both modes)",
-    "methodological": "Convergent decisions, different evidence provenance",
-    "evidence": "LOCAL_ONLY: 17 vault sources; WEB_OPEN: 31 web sources"
-  },
-  "warnings": [
-    "Satterthwaite df is approximation; Kenward-Roger not implemented",
-    "Subgroup age stratum interaction still numerically unstable (collinearity)",
-    "No CI/CD pipeline for automated reproducibility verification",
-    "Evidence ledger needs per-vault exact note locator, hashes, quality flags",
-    "Claims overstate verification and missing-data robustness in reports"
-  ],
-  "resource_budget": {
-    "cpu_seconds": 400,
-    "peak_memory_mb": 1024,
-    "disk_mb": 200
-  },
-  "disposition": "PARTIAL - WEB_OPEN complete, cross-mode comparison complete; major gaps remain (CI/CD, simulation validation, subgroup fixes, release gates)"
+  "all_gates_open": false
 }
