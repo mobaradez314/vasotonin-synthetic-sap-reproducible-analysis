@@ -80,6 +80,10 @@ jobs:
       run: |
         PYTHONPATH=src python scripts/independent_verification_framework.py
 
+    - name: Run documentation consistency checks
+      run: |
+        PYTHONPATH=src python scripts/documentation_consistency_check.py
+
     - name: Check cross-mode comparison (if WEB_OPEN results exist)
       run: |
         if [ -d "results/web_open" ]; then
@@ -110,10 +114,43 @@ jobs:
           audit/
         retention-days: 30
 
-  release-gate:
-    needs: verify
+  documentation-checks:
     runs-on: ubuntu-latest
-    if: github.ref == 'refs/heads/verification/fixes-50573c7' || github.ref == 'refs/heads/release-prep'
+    timeout-minutes: 60
+    needs: verify
+    steps:
+    - uses: actions/checkout@v4
+
+    - name: Set up Python
+      uses: actions/setup-python@v5
+      with:
+        python-version: '3.12'
+        cache: 'pip'
+
+    - name: Install dependencies
+      run: |
+        pip install -r requirements.txt
+
+    - name: Run documentation consistency checks
+      run: |
+        PYTHONPATH=src python scripts/documentation_consistency_check.py
+
+    - name: Run documentation negative tests
+      run: |
+        PYTHONPATH=src python scripts/documentation_negative_tests.py
+
+    - name: Upload documentation check artifacts
+      uses: actions/upload-artifact@v4
+      with:
+        name: documentation-checks
+        path: |
+          audit/documentation_consistency_report.json
+        retention-days: 30
+
+  release-gate:
+    needs: [verify, documentation-checks]
+    runs-on: ubuntu-latest
+    if: github.ref == 'refs/heads/verification/fixes-50573c7' || github.ref == 'refs/heads/release-prep' || github.ref == 'refs/heads/fix/final-publication-integrity'
     steps:
     - uses: actions/checkout@v4
 

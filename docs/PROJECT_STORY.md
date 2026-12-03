@@ -157,12 +157,12 @@ Earlier agent assessments mistakenly treated unrelated or incomplete Linux-home 
 
 ## 10. Eventual Successful GitHub Actions Run
 
-**Run #46659656231** (commit `4fc5d0082834df44b22d48e4ffdd4bb38b57eb50`)
+**Run #47177740751** (commit `976241aab89af53b6292ec8c2f416acda833a35e`)
 
 | Job | Status | Duration |
 |-----|--------|----------|
-| verify | ✅ SUCCESS | ~3 min 30 sec |
-| release-gate | ✅ SUCCESS | ~10 sec |
+| verify | ✅ SUCCESS | ~6 min 32 sec |
+| release-gate | ✅ SUCCESS | ~2 min 41 sec |
 
 **Key fixes that enabled success:**
 1. CI workflow order: analysis → verification → release-gate
@@ -171,6 +171,7 @@ Earlier agent assessments mistakenly treated unrelated or incomplete Linux-home 
 4. Vault checks gracefully handle missing directories in CI
 5. Negative test suite handles missing web_open directory
 6. Independent verification framework uses `config_loader` for all paths
+7. Documentation consistency checks integrated and passing
 
 ---
 
@@ -182,19 +183,22 @@ Earlier agent assessments mistakenly treated unrelated or incomplete Linux-home 
 - Output label: `"df_method": "kenward-roger (approximate)"`
 - Impact: df=248.0 vs residual 247; adjustment=0.027%
 
-**MNAR Delta-Adjusted (Approximate):**
+**MNAR Delta-Adjusted (Corrected):**
 - Intended: Pattern-mixture shifting only originally missing treated Week 12 values
-- Implemented: Shifts ALL treatment arm Week 12 values
-- SE=1.017 (constant across deltas), tipping point δ=+2
-- Documented in output interpretation field
+- Original implementation: Shifted ALL treatment arm Week 12 values (SE=1.017 constant, tipping point δ=+2)
+- Corrected: Shifts ONLY originally missing imputed values in treatment arm
+- SE varies 1.017 → 1.058 across deltas; no tipping point up to δ=+10
+- Validated with 7 controlled test fixtures
 
-**Jump-to-Reference (Approximate):**
+**Jump-to-Reference (Corrected):**
 - Intended: Full conditional longitudinal reference-based imputation from placebo patients
-- Implemented: Simplified placebo-based prediction model
-- Variance: within_var=0.970, between_var=0.077, total_var=1.050
-- Rubin's rules correctly applied to this simplified procedure
+- Original implementation: Simplified placebo-based prediction model (within_var=0.970, total=1.050)
+- Corrected: Conditional longitudinal reference-based imputation with full HC3 sandwich variance
+- Variance: within_var=3.483, between_var=0.075, total_var=3.561
+- Result: -6.610 mmHg (CI [-10.308, -2.911])
+- Ordinary Rubin's rules pooling; Carpenter & Kenward (2013) note reference-based MI may need alternative variance
 
-**All three labeled "approximate" in outputs and explicitly documented in limitations.**
+**All three explicitly documented in outputs and limitations with current vs. original behavior distinguished.**
 
 ---
 

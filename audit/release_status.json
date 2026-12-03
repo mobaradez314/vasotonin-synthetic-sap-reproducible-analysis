@@ -3,12 +3,12 @@
   "release_candidate": {
     "scientific_implementation_commit": "4e0dac71b967b2b82967bddeeb255b486216b084",
     "scientific_implementation_date": "2026-12-03",
-    "release_preparation_commit": "2f0fa9c4b35872248cad42c1f24ff20c3e9f081f",
+    "release_preparation_commit": "976241aab89af53b6292ec8c2f416acda833a35e",
     "release_preparation_date": "2026-12-03",
-    "ci_execution_commit": "2f0fa9c4b35872248cad42c1f24ff20c3e9f081f",
+    "ci_execution_commit": "976241aab89af53b6292ec8c2f416acda833a35e",
     "ci_execution_date": "2026-12-03",
-    "branch": "release-prep",
-    "github_actions_run": 47145185881,
+    "branch": "fix/final-publication-integrity",
+    "github_actions_run": 47177740751,
     "ci_status": "SUCCESS",
     "release_gate_status": "SUCCESS"
   },
@@ -82,10 +82,10 @@
     "MI convergence diagnostics numerical only; no trace plots or Gelman-Rubin statistics"
   ],
   "verification_evidence": {
-    "frozen_inputs_verified": true,
-    "generator_reproducible": true,
-    "clean_clone_reproducible": true,
-    "github_actions_run_id": 47145185881,
+  "frozen_inputs_verified": true,
+  "generator_reproducible": true,
+  "clean_clone_reproducible": true,
+  "github_actions_run_id": 47177740751,
     "ci_verify_job": "SUCCESS",
     "ci_release_gate_job": "SUCCESS",
     "verification_cycles": 2,

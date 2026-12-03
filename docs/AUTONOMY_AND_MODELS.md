@@ -153,7 +153,7 @@ The AI agent operated under the following human-provided constraints:
 | Model Access | OpenRouter API (free tier) |
 | Execution Environment | WSL2 (Ubuntu) on Windows 11 |
 | Python | 3.12+ |
-| Git | GitHub (private repo → public release prep) |
+|| Git | GitHub (private repo → release preparation) |
 
 ### Model Call Logging
 - **Structured logging:** Not implemented
@@ -183,4 +183,4 @@ Human: Final Release Authorization
 
 ---
 
-*This document is part of the PROJECT VASOTONIN release evidence package. All claims are verifiable against the repository at commit `4fc5d0082834df44b22d48e4ffdd4bb38b57eb50`.*
+*This document is part of the PROJECT VASOTONIN release evidence package. All claims are verifiable against the repository at commit `976241aab89af53b6292ec8c2f416acda833a35e` (release preparation) with scientific freeze at `4e0dac71b967b2b82967bddeeb255b486216b084`.*

@@ -52,7 +52,7 @@ graph TB
     subgraph "EVIDENCE & RELEASE"
         AUD[audit/\nMatrices, Status, Decisions]
         EVD[evidence/\nProvenance Ledgers]
-        CI[GitHub Actions CI\nRun #46659656231]
+        CI[GitHub Actions CI\nRun #47177740751]
         REL[Release Gate\nrelease-gate job]
     end
 
@@ -252,17 +252,17 @@ SBP_ijk = β₀ + β₁×Treatment_i + β₂×Visit_j + β₃×Treatment×Visit
 
 ### MNAR Delta-Adjusted Sensitivity
 - **Grid:** δ ∈ {-10, -8, -6, -4, -2, 0, +2, +4, +6, +8, +10}
-- **Method:** Pattern-mixture (approximate — shifts ALL treatment values)
-- **SE:** Constant 1.017 across all deltas
-- **Tipping point:** δ = +2 (effect crosses zero)
-- **Note:** Approximation documented — shifts ALL treatment values, not just originally missing
+- **Method:** Pattern-mixture (corrected — shifts ONLY originally missing imputed values in treatment arm)
+- **SE:** Varies 1.017 → 1.058 across deltas
+- **Tipping point:** None up to δ = +10
+- **Note:** Corrected implementation shifts only originally missing imputed values; validated with 7 controlled test fixtures
 
 ### Jump-to-Reference (J2R)
 - **Imputations:** 30
-- **Method:** Simplified placebo-based prediction (not full conditional longitudinal)
-- **Variance:** within=0.970, between=0.077, total=1.050
-- **Result:** -3.290 mmHg (CI [-5.298, -1.282])
-- **Note:** Approximation documented — not full conditional longitudinal
+- **Method:** Conditional longitudinal reference-based imputation (corrected)
+- **Variance:** within=3.483, between=0.075, total=3.561
+- **Result:** -6.610 mmHg (CI [-10.308, -2.911])
+- **Note:** Full HC3 sandwich variance per imputation; ordinary Rubin's rules pooling; Carpenter & Kenward (2013) note reference-based MI may need alternative variance
 
 ---
 
@@ -341,7 +341,7 @@ Tolerance:      PASS
 | 5. MMRM vs ANCOVA | Consistent estimates | Diff < 0.01 mmHg |
 | 6. MAR MI Validity | Rubin's rules, FMI | T = Ū + (1+1/m)B |
 | 7. MNAR Delta | SE > 0, effects vary | All SEs positive |
-| 8. J2R Implementation | Rubin's rules, within_var > 0 | within_var = 0.970 |
+|| 8. J2R Implementation | Rubin's rules, within_var > 0 | within_var = 3.483 |
 | 9. Responder MI | Rubin's rules pooling | RD/OR pooled correctly |
 | 10. Fixed-Sequence | Stages 1-3 PASS, 4 FAIL | Logic correct |
 | 11. Subgroup HC3 | SEs reasonable | No SE > 10 |
@@ -439,7 +439,7 @@ jobs:
       - Fail if final_disposition != "QUALIFIED"
 ```
 
-**Successful Run:** #46659656231 (commit `4fc5d0082834df44b22d48e4ffdd4bb38b57eb50`)
+**Successful Run:** #47177740751 (commit `976241aab89af53b6292ec8c2f416acda833a35e`)
 
 ---
 
@@ -454,9 +454,9 @@ jobs:
 | Numerical drift | Independent GLS diff > tolerance | Veto gate 2 |
 | Stale results | Cross-mode comparison | Veto gate 3 |
 | Missing evidence | Ledger existence check | Veto gate 4 |
-| KR df not full KR | Labeled "approximate" | Documented limitation |
-| MNAR delta shifts all | Tipping point still valid | Documented limitation |
-| J2R simplified | Variance components reported | Documented limitation |
+|| KR df not full KR | Labeled "approximate" | Documented limitation ||
+|| MNAR delta corrected | No tipping point up to δ=+10 | Validated with 7 fixtures ||
+|| J2R corrected | HC3 sandwich variance used | Documented limitation (Rubin's rules) ||
 
 ---
 
@@ -475,4 +475,4 @@ jobs:
 
 ---
 
-*This architecture document corresponds to the executed system at commit `4fc5d0082834df44b22d48e4ffdd4bb38b57eb50`. All components, dependencies, and verification controls are as implemented.*
+*This architecture document corresponds to the executed system at commit `976241aab89af53b6292ec8c2f416acda833a35e` (release preparation) with scientific freeze at `4e0dac71b967b2b82967bddeeb255b486216b084`. All components, dependencies, and verification controls are as implemented.*

@@ -6,9 +6,9 @@
 
 ## Supported Environments
 
-| Platform | Tested | Notes |
+|| Platform | Tested | Notes |
 |----------|--------|-------|
-| Ubuntu 22.04/24.04 | ✅ Yes | GitHub Actions CI (Run #46659656231) |
+| Ubuntu 22.04/24.04 | ✅ Yes | GitHub Actions CI (Run #47177740751) |
 | WSL2 (Ubuntu on Windows 11) | ✅ Yes | Development environment |
 | macOS (Apple Silicon) | ⚠️ Untested | Should work; not validated |
 | Windows Native | ❌ No | Use WSL2 |
@@ -273,7 +273,7 @@ PYTHONPATH=src python scripts/independent_verification_framework.py
 cd /tmp
 git clone https://github.com/mobaradez314/vasotonin-synthetic-sap-reproducible-analysis.git
 cd vasotonin-synthetic-sap-reproducible-analysis
-git checkout 4fc5d0082834df44b22d48e4ffdd4bb38b57eb50
+git checkout 976241aab89af53b6292ec8c2f416acda833a35e
 
 # Verify frozen inputs
 python3 -c "
@@ -332,18 +332,18 @@ To verify the exact CI run:
 
 ```bash
 # Check the successful run
-gh run view 46659656231 --repo mobaradez314/vasotonin-synthetic-sap-reproducible-analysis
+gh run view 47177740751 --repo mobaradez314/vasotonin-synthetic-sap-reproducible-analysis
 
 # Or view in browser
-open https://github.com/mobaradez314/vasotonin-synthetic-sap-reproducible-analysis/actions/runs/46659656231
+open https://github.com/mobaradez314/vasotonin-synthetic-sap-reproducible-analysis/actions/runs/47177740751
 ```
 
 **Run Details:**
-- **Run ID:** 46659656231
-- **Commit:** `4fc5d0082834df44b22d48e4ffdd4bb38b57eb50`
-- **Branch:** `verification/fixes-50573c7`
+- **Run ID:** 47177740751
+- **Commit:** `976241aab89af53b6292ec8c2f416acda833a35e`
+- **Branch:** `fix/final-publication-integrity`
 - **Jobs:** `verify` (success), `release-gate` (success)
-- **Duration:** ~4 minutes
+- **Duration:** ~10 minutes (includes documentation checks)
 
 ---
 
@@ -364,7 +364,7 @@ open https://github.com/mobaradez314/vasotonin-synthetic-sap-reproducible-analys
 ## Clean-Clone Checklist (For Release Auditors)
 
 - [ ] Repository cloned fresh
-- [ ] Correct commit checked out (`4fc5d0082834df44b22d48e4ffdd4bb38b57eb50`)
+- [ ] Correct commit checked out (`976241aab89af53b6292ec8c2f416acda833a35e`)
 - [ ] Frozen inputs SHA256 verified (3/3)
 - [ ] Generator reproduces exact CSV
 - [ ] Virtual environment created
@@ -383,10 +383,10 @@ open https://github.com/mobaradez314/vasotonin-synthetic-sap-reproducible-analys
 If you encounter issues reproducing the analysis:
 
 1. Check [GitHub Issues](https://github.com/mobaradez314/vasotonin-synthetic-sap-reproducible-analysis/issues)
-2. Verify you're on commit `4fc5d0082834df44b22d48e4ffdd4bb38b57eb50`
+2. Verify you're on commit `976241aab89af53b6292ec8c2f416acda833a35e`
 3. Provide: OS, Python version, exact error message, `pip freeze` output
 4. Tag @mobaradez314
 
 ---
 
-*This guide is tested against commit `4fc5d0082834df44b22d48e4ffdd4bb38b57eb50`. All commands verified in GitHub Actions Run #46659656231 and local WSL2 environment.*
+*This guide is tested against commit `976241aab89af53b6292ec8c2f416acda833a35e`. All commands verified in GitHub Actions Run #47177740751 and local WSL2 environment.*

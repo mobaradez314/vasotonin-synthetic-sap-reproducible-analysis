@@ -13,8 +13,8 @@
 | 6.3 Covariance Fallback | Heterogeneous AR(1) if unstructured fails | ✅ Implemented | Not triggered (unstructured converged) |
 | 6.4 Estimand | Treatment policy (all randomized) | ✅ Implemented | — |
 | 7.1 Missing Data (MAR) | Multiple Imputation (100 imps) | ✅ Implemented | Simplified PMM, Week 12 only (DEV-003) |
-| 7.2 Missing Data (MNAR) | Delta-adjusted sensitivity | ✅ Implemented | Shifts all treated values (approx) |
-| 7.3 Missing Data (J2R) | Jump-to-reference | ✅ Implemented | Simplified placebo prediction (approx) |
+|| 7.2 Missing Data (MNAR) | Delta-adjusted sensitivity | ✅ Implemented | Pattern-mixture: shifts ONLY originally missing imputed values in treatment arm (corrected) |
+|| 7.3 Missing Data (J2R) | Jump-to-reference | ✅ Implemented | Conditional longitudinal imputation; full HC3 sandwich variance (corrected) |
 | 8.1 Secondary DBP | MMRM same as primary | ✅ Implemented | — |
 | 8.2 Secondary Responder | MI-aware logistic regression | ✅ Implemented | Complete-case fallback removed |
 | 8.3 Secondary HR | MMRM same as primary | ✅ Implemented | — |
@@ -322,4 +322,4 @@ Tolerance:      PASS
 
 ---
 
-*This document corresponds to the executed methods at commit `4e0dac71b967b2b82967bddeeb255b486216b084` (scientific freeze). The release-preparation candidate is `2f0fa9c4b35872248cad42c1f24ff20c3e9f081f`. All implementations are as coded in `src/` and `scripts/`. All deviations are documented in `docs/protocol-deviations.md` and disclosed in `README.md`.*
+*This document corresponds to the executed methods at commit `4e0dac71b967b2b82967bddeeb255b486216b084` (scientific freeze). The release-preparation candidate is `976241aab89af53b6292ec8c2f416acda833a35e`. All implementations are as coded in `src/` and `scripts/`. All deviations are documented in `docs/protocol-deviations.md` and disclosed in `README.md`.*

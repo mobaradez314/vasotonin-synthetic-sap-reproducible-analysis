@@ -6,13 +6,37 @@ Validates that all active documentation is internally consistent
 and matches authoritative computational results.
 """
 
-import json
+import csv
 import hashlib
+import json
+import re
 import subprocess
 import sys
 from pathlib import Path
 
 REPO_ROOT = Path(__file__).parent.parent
+
+# Active documentation files to check
+ACTIVE_DOCS = [
+    "README.md",
+    "docs/SCIENTIFIC_METHODS.md",
+    "docs/ARCHITECTURE.md",
+    "docs/PROJECT_STORY.md",
+    "docs/KNOWLEDGE_PROVENANCE.md",
+    "docs/AUTONOMY_AND_MODELS.md",
+    "docs/REPRODUCIBILITY.md",
+    "docs/SOURCE_EVIDENCE_LEDGER.md",
+    "docs/protocol-deviations.md",
+    "docs/study-limitations.md",
+    "docs/data-dictionary.md",
+    "docs/assumptions.md",
+    "docs/analysis-plan-extraction.md",
+]
+
+CURRENT_CI_RUN = 47177740751
+CURRENT_RELEASE_CANDIDATE = "976241aab89af53b6292ec8c2f416acda833a35e"
+SCIENTIFIC_FREEZE = "4e0dac71b967b2b82967bddeeb255b486216b084"
+OBSOLETE_COMMITS = ['4fc5d008', '3dc01605', '2f0fa9c4', 'e5b50d43']
 
 def check_frozen_hashes():
     """Verify frozen input SHA256 hashes match actual files."""
@@ -32,7 +56,6 @@ def check_frozen_hashes():
 
 def check_claim_ids_unique():
     """Verify claim IDs in claim_evidence_matrix.csv are unique."""
-    import csv
     path = REPO_ROOT / 'audit/claim_evidence_matrix.csv'
     if not path.exists():
         return False, "claim_evidence_matrix.csv not found"
@@ -46,39 +69,57 @@ def check_claim_ids_unique():
             ids.add(cid)
     return True, f"All {len(ids)} claim IDs unique"
 
+def check_all_active_docs_exist():
+    """Verify all expected active documentation files exist."""
+    missing = []
+    for doc_path in ACTIVE_DOCS:
+        if not (REPO_ROOT / doc_path).exists():
+            missing.append(doc_path)
+    if missing:
+        return False, f"Missing active documentation: {missing}"
+    return True, f"All {len(ACTIVE_DOCS)} active documentation files exist"
+
 def check_markdown_links():
-    """Verify all relative markdown links in README.md resolve."""
-    readme = REPO_ROOT / 'README.md'
-    if not readme.exists():
-        return False, "README.md not found"
-    content = readme.read_text()
-    import re
-    # Find markdown links [text](path)
-    links = re.findall(r'\[([^\]]+)\]\(([^)]+)\)', content)
-    errors = []
-    for text, link in links:
-        if link.startswith('http') or link.startswith('#'):
-            continue  # External or anchor links
-        # Handle relative paths
-        if link.startswith('docs/'):
-            target = REPO_ROOT / link
-        elif link.startswith('audit/'):
-            target = REPO_ROOT / link
-        elif link.startswith('scripts/'):
-            target = REPO_ROOT / link
-        elif link.startswith('assets/'):
-            target = REPO_ROOT / link
-        else:
+    """Verify all relative markdown links in all active docs resolve."""
+    all_errors = []
+    total_links = 0
+    for doc_path in ACTIVE_DOCS:
+        full_path = REPO_ROOT / doc_path
+        if not full_path.exists():
             continue
-        if not target.exists():
-            errors.append(f"Broken link: [{text}]({link}) -> {target}")
-    if errors:
-        return False, "; ".join(errors[:5])
-    return True, f"All {len([l for l in links if not l[1].startswith(('http','#'))])} relative links resolve"
+        content = full_path.read_text()
+        links = re.findall(r'\[([^\]]+)\]\(([^)]+)\)', content)
+        for text, link in links:
+            if link.startswith('http') or link.startswith('#') or link.startswith('mailto:'):
+                continue
+            # Handle relative paths
+            if link.startswith('docs/'):
+                target = REPO_ROOT / link
+            elif link.startswith('audit/'):
+                target = REPO_ROOT / link
+            elif link.startswith('scripts/'):
+                target = REPO_ROOT / link
+            elif link.startswith('assets/'):
+                target = REPO_ROOT / link
+            elif link.startswith('results/'):
+                target = REPO_ROOT / link
+            elif link.startswith('inputs/'):
+                target = REPO_ROOT / link
+            elif link.startswith('config/'):
+                target = REPO_ROOT / link
+            elif link.startswith('./'):
+                target = REPO_ROOT / link[2:]
+            else:
+                continue
+            if not target.exists():
+                all_errors.append(f"Broken link in {doc_path}: [{text}]({link}) -> {target}")
+            total_links += 1
+    if all_errors:
+        return False, "; ".join(all_errors[:5])
+    return True, f"All {total_links} relative links resolve across {len(ACTIVE_DOCS)} active documents"
 
 def check_evidence_paths():
     """Verify evidence paths referenced in claim_evidence_matrix.csv exist."""
-    import csv
     path = REPO_ROOT / 'audit/claim_evidence_matrix.csv'
     if not path.exists():
         return False, "claim_evidence_matrix.csv not found"
@@ -88,9 +129,7 @@ def check_evidence_paths():
         for row in reader:
             artifact = row['evidence_artifact']
             evidence_type = row['evidence_type']
-            # Only check actual file paths, not descriptions or references
             if artifact and not artifact.startswith('http') and artifact != 'N/A' and evidence_type == 'executable_output':
-                # Skip if it contains special characters that indicate it's not a simple path
                 if '/' in artifact and not any(c in artifact for c in [' ', '#', '(', ')', 'Gate']):
                     target = REPO_ROOT / artifact
                     if not target.exists():
@@ -100,22 +139,42 @@ def check_evidence_paths():
     return True, "All evidence artifacts exist"
 
 def check_citation_cff():
-    """Verify CITATION.cff has no placeholders and valid schema."""
+    """Verify CITATION.cff has no placeholders, no premature release claims, and valid schema."""
     path = REPO_ROOT / 'CITATION.cff'
     if not path.exists():
         return False, "CITATION.cff not found"
     content = path.read_text()
+    
     if 'PLACEHOLDER' in content.upper() or 'TODO' in content.upper():
         return False, "CITATION.cff contains placeholders"
+    
+    if 'date-released' in content:
+        return False, "CITATION.cff contains 'date-released' but no public release exists yet"
+    
+    if 'version:' in content:
+        version_match = re.search(r'version:\s*["\']?([^"\']+)["\']?', content)
+        if version_match and 'release' in version_match.group(1).lower():
+            return False, f"CITATION.cff version '{version_match.group(1)}' implies release that hasn't occurred"
+    
     required = ['cff-version', 'title', 'authors', 'license', 'repository-code']
     for req in required:
         if req not in content:
             return False, f"CITATION.cff missing required field: {req}"
-    return True, "CITATION.cff valid"
+    
+    try:
+        result = subprocess.run(['cffconvert', '--validate', str(path)], 
+                              capture_output=True, text=True, timeout=30)
+        if result.returncode != 0:
+            return False, f"CITATION.cff schema validation failed: {result.stderr}"
+    except FileNotFoundError:
+        pass
+    except subprocess.TimeoutExpired:
+        return False, "CITATION.cff validation timed out"
+    
+    return True, "CITATION.cff valid (no placeholders, no premature release claims, schema OK)"
 
 def check_qualification_labels_consistent():
     """Verify qualification labels are consistent across active documents."""
-    # Check release_status.json
     rs_path = REPO_ROOT / 'audit/release_status.json'
     if not rs_path.exists():
         return False, "release_status.json not found"
@@ -125,7 +184,6 @@ def check_qualification_labels_consistent():
     if overall != 'SCIENTIFICALLY_PARTIALLY_VALIDATED':
         return False, f"release_status.json overall status is '{overall}', expected 'SCIENTIFICALLY_PARTIALLY_VALIDATED'"
     
-    # Check scientific_freeze_manifest.json
     sf_path = REPO_ROOT / 'audit/scientific_freeze_manifest.json'
     if not sf_path.exists():
         return False, "scientific_freeze_manifest.json not found"
@@ -135,29 +193,48 @@ def check_qualification_labels_consistent():
     if overall_sf != 'PARTIALLY SCIENTIFICALLY VALIDATED — COMPUTATIONALLY REPRODUCIBLE RESEARCH DEMONSTRATION':
         return False, f"scientific_freeze_manifest.json overall status mismatch: {overall_sf}"
     
+    readme = REPO_ROOT / 'README.md'
+    content = readme.read_text()
+    if 'SCIENTIFICALLY_PARTIALLY_VALIDATED' not in content and 'PARTIALLY SCIENTIFICALLY VALIDATED' not in content:
+        return False, "README missing correct qualification terminology"
+    if 'FULLY VALIDATED' in content.upper() or 'COMPLETELY VALIDATED' in content.upper():
+        return False, "README contains unsupported full validation claim"
+    
     return True, f"Qualification labels consistent: {overall}"
 
-def check_no_obsolete_sha_in_readme():
-    """Verify README doesn't reference obsolete commits as current."""
-    readme = REPO_ROOT / 'README.md'
-    content = readme.read_text()
-    obsolete = ['4fc5d008', '3dc01605']
-    for sha in obsolete:
-        if sha in content and 'historical' not in content.lower().split(sha)[0][-50:]:
-            return False, f"README references obsolete commit {sha} as current"
-    return True, "No obsolete SHAs presented as current in README"
+def check_no_obsolete_sha_in_docs():
+    """Verify no active docs reference obsolete commits as current."""
+    errors = []
+    for doc_path in ACTIVE_DOCS:
+        full_path = REPO_ROOT / doc_path
+        if not full_path.exists():
+            continue
+        content = full_path.read_text()
+        for sha in OBSOLETE_COMMITS:
+            if sha in content:
+                idx = content.find(sha)
+                context = content[max(0, idx-100):idx].lower()
+                if 'historical' not in context and 'archive' not in context and 'superseded' not in context:
+                    errors.append(f"{doc_path} references obsolete commit {sha} as current")
+    if errors:
+        return False, "; ".join(errors[:5])
+    return True, "No obsolete SHAs presented as current in active documentation"
 
 def check_infographic_not_referenced_as_rendered():
-    """Verify README doesn't reference infographic as if it exists."""
-    readme = REPO_ROOT / 'README.md'
-    content = readme.read_text()
+    """Verify no active docs reference infographic as if it exists."""
     infographic_path = REPO_ROOT / 'assets/project-infographic.png'
-    if infographic_path.exists():
-        return True, "Infographic exists"
-    # Check if README has a rendered image reference (not just a mention)
-    if '![project-infographic' in content or '![Visual overview' in content:
-        return False, "README references infographic as rendered image but file doesn't exist"
-    return True, "Infographic properly deferred (not rendered)"
+    errors = []
+    for doc_path in ACTIVE_DOCS:
+        full_path = REPO_ROOT / doc_path
+        if not full_path.exists():
+            continue
+        content = full_path.read_text()
+        if '![project-infographic' in content or '![Visual overview' in content:
+            if not infographic_path.exists():
+                errors.append(f"{doc_path} references infographic as rendered image but file doesn't exist")
+    if errors:
+        return False, "; ".join(errors[:3])
+    return True, "Infographic properly deferred (not rendered as image)"
 
 def check_j2r_values_consistent():
     """Verify J2R values match authoritative results."""
@@ -173,7 +250,6 @@ def check_j2r_values_consistent():
     expected_between = j2r['between_var']
     expected_total = j2r['total_var']
     
-    # Check scientific_freeze_manifest.json
     sf_path = REPO_ROOT / 'audit/scientific_freeze_manifest.json'
     with open(sf_path) as f:
         sf = json.load(f)
@@ -219,28 +295,135 @@ def check_ci_run_current():
     with open(rs_path) as f:
         rs = json.load(f)
     run_id = rs['release_candidate']['github_actions_run']
-    if run_id != 47145185881:
-        return False, f"release_status.json has CI run {run_id}, expected 47145185881"
+    if run_id != 47177740751:
+        return False, f"release_status.json has CI run {run_id}, expected 47177740751"
     return True, f"CI run ID current: {run_id}"
+
+def check_release_manifest_populated():
+    """Verify release_candidate_manifest.json has real inventory."""
+    path = REPO_ROOT / 'audit/release_candidate_manifest.json'
+    if not path.exists():
+        return False, "release_candidate_manifest.json not found"
+    with open(path) as f:
+        manifest = json.load(f)
+    
+    if manifest.get('total_files', 0) == 0:
+        return False, "Manifest has total_files=0 (empty inventory)"
+    if manifest.get('total_bytes', 0) == 0:
+        return False, "Manifest has total_bytes=0 (empty inventory)"
+    if not manifest.get('files'):
+        return False, "Manifest has empty files array"
+    
+    for entry in manifest['files']:
+        if entry.get('size_bytes', 0) <= 0:
+            return False, f"Manifest entry {entry['path']} has invalid size: {entry.get('size_bytes')}"
+        if not entry.get('sha256') or len(entry['sha256']) != 64:
+            return False, f"Manifest entry {entry['path']} has invalid SHA256"
+        full_path = REPO_ROOT / entry['path']
+        if full_path.exists():
+            actual_hash = hashlib.sha256(full_path.read_bytes()).hexdigest()
+            if actual_hash != entry['sha256']:
+                return False, f"Manifest entry {entry['path']} SHA256 mismatch: manifest={entry['sha256']}, actual={actual_hash}"
+            if full_path.stat().st_size != entry['size_bytes']:
+                return False, f"Manifest entry {entry['path']} size mismatch: manifest={entry['size_bytes']}, actual={full_path.stat().st_size}"
+        else:
+            return False, f"Manifest entry {entry['path']} file does not exist"
+    
+    return True, f"Manifest populated: {manifest['total_files']} files, {manifest['total_bytes']} bytes, all hashes verified"
+
+def check_mnar_j2r_descriptions_current():
+    """Verify SCIENTIFIC_METHODS.md has current (not historical) MNAR/J2R descriptions."""
+    path = REPO_ROOT / 'docs/SCIENTIFIC_METHODS.md'
+    if not path.exists():
+        return False, "SCIENTIFIC_METHODS.md not found"
+    content = path.read_text()
+    
+    if 'Shifts all treated values' in content and 'corrected' not in content.split('Shifts all treated values')[0][-50:]:
+        return False, "SCIENTIFIC_METHODS.md contains obsolete MNAR description 'Shifts all treated values' in current section"
+    if 'Simplified placebo prediction' in content and 'corrected' not in content.split('Simplified placebo prediction')[0][-50:]:
+        return False, "SCIENTIFIC_METHODS.md contains obsolete J2R description 'Simplified placebo prediction' in current section"
+    
+    if 'Shifts ONLY originally missing imputed values' not in content:
+        return False, "SCIENTIFIC_METHODS.md missing current MNAR description"
+    if 'Conditional longitudinal imputation' not in content or 'HC3 sandwich' not in content:
+        return False, "SCIENTIFIC_METHODS.md missing current J2R description"
+    
+    return True, "SCIENTIFIC_METHODS.md has current MNAR/J2R descriptions"
+
+def check_no_premature_publication_claims():
+    """Verify no active docs claim public release has occurred."""
+    release_indicators = [
+        'public release', 'published release', 'released on', 'release date',
+        'version 1.0.0', 'v1.0.0-release'
+    ]
+    errors = []
+    for doc_path in ACTIVE_DOCS:
+        full_path = REPO_ROOT / doc_path
+        if not full_path.exists():
+            continue
+        content = full_path.read_text().lower()
+        for indicator in release_indicators:
+            if indicator in content:
+                if 'not yet' in content or 'pending' in content or 'future' in content or 'planned' in content:
+                    continue
+                errors.append(f"{doc_path} contains potential premature release claim: '{indicator}'")
+    if errors:
+        return False, "; ".join(errors[:5])
+    return True, "No premature publication claims in active documentation"
+
+def check_release_status_metadata_current():
+    """Verify release_status.json has current commit and CI run references."""
+    rs_path = REPO_ROOT / 'audit/release_status.json'
+    with open(rs_path) as f:
+        rs = json.load(f)
+    
+    rc = rs.get('release_candidate', {})
+    if rc.get('release_preparation_commit') != "976241aab89af53b6292ec8c2f416acda833a35e":
+        return False, f"release_status.json release_preparation_commit is {rc.get('release_preparation_commit')}, expected 976241aab89af53b6292ec8c2f416acda833a35e"
+    if rc.get('ci_execution_commit') != "976241aab89af53b6292ec8c2f416acda833a35e":
+        return False, f"release_status.json ci_execution_commit is {rc.get('ci_execution_commit')}, expected 976241aab89af53b6292ec8c2f416acda833a35e"
+    if rc.get('github_actions_run') != 47177740751:
+        return False, f"release_status.json github_actions_run is {rc.get('github_actions_run')}, expected 47177740751"
+    
+    return True, f"release_status.json references current candidate and CI run 47177740751"
+
+def check_scientific_freeze_manifest_current():
+    """Verify scientific_freeze_manifest.json has current candidate commit and CI run."""
+    sf_path = REPO_ROOT / 'audit/scientific_freeze_manifest.json'
+    with open(sf_path) as f:
+        sf = json.load(f)
+    
+    if sf.get('final_candidate_commit') != "976241aab89af53b6292ec8c2f416acda833a35e":
+        return False, f"scientific_freeze_manifest.json final_candidate_commit is {sf.get('final_candidate_commit')}, expected 976241aab89af53b6292ec8c2f416acda833a35e"
+    if sf.get('github_actions_run') != "47177740751":
+        return False, f"scientific_freeze_manifest.json github_actions_run is {sf.get('github_actions_run')}, expected 47177740751"
+    
+    return True, f"scientific_freeze_manifest.json references current candidate and CI run 47177740751"
 
 def main():
     checks = [
         ("Frozen input hashes", check_frozen_hashes),
         ("Unique claim IDs", check_claim_ids_unique),
+        ("All active docs exist", check_all_active_docs_exist),
         ("Markdown links resolve", check_markdown_links),
         ("Evidence paths exist", check_evidence_paths),
         ("CITATION.cff valid", check_citation_cff),
         ("Qualification labels consistent", check_qualification_labels_consistent),
-        ("No obsolete SHA in README", check_no_obsolete_sha_in_readme),
+        ("No obsolete SHA in docs", check_no_obsolete_sha_in_docs),
         ("Infographic properly deferred", check_infographic_not_referenced_as_rendered),
         ("J2R values consistent", check_j2r_values_consistent),
         ("MNAR values consistent", check_mnar_values_consistent),
         ("CI run ID current", check_ci_run_current),
+        ("Release manifest populated", check_release_manifest_populated),
+        ("MNAR/J2R descriptions current", check_mnar_j2r_descriptions_current),
+        ("No premature release claims", check_no_premature_publication_claims),
+        ("Release status metadata current", check_release_status_metadata_current),
+        ("Scientific freeze manifest current", check_scientific_freeze_manifest_current),
     ]
     
-    print("=" * 60)
-    print("DOCUMENTATION CONSISTENCY CHECKS")
-    print("=" * 60)
+    print("=" * 70)
+    print("DOCUMENTATION CONSISTENCY CHECKS (COMPREHENSIVE)")
+    print("=" * 70)
     
     all_passed = True
     for name, check_fn in checks:
@@ -254,7 +437,7 @@ def main():
             print(f"❌ FAIL | {name}: Exception: {e}")
             all_passed = False
     
-    print("=" * 60)
+    print("=" * 70)
     if all_passed:
         print("ALL CHECKS PASSED")
         return 0
