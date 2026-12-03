@@ -1,6 +1,6 @@
 {
   "project": "PROJECT VASOTONIN",
-  "commit": "4fc5d0082834df44b22d48e4ffdd4bb38b57eb50",
+  "commit": "3dc016056cadc8115a42655c8a8d51b80ae72d71",
   "sap_version": "2.0",
   "sap_sha256": "fcc0fe23b3518b3c5591d0d2d4b50d658f7a95ac04186b335dff9a585fdbf78a",
   "requirements": [
@@ -17,18 +17,18 @@
       "sap_section": "6.2",
       "description": "Primary analysis: MMRM REML unstructured covariance",
       "implementation": "src/mmrm/primary.py",
-      "verification": "adversarial_validation.py Tests 1,4,5",
+      "verification": "adversarial_validation.py Tests 1,4,5; R mmrm 0.3.19 independent validation",
       "status": "IMPLEMENTED",
-      "deviation": "KR df approximate (DEV-001)"
+      "deviation": "KR df approximate (DEV-001); validated against R mmrm gold standard (diff < 0.4% SE)"
     },
     {
       "id": "REQ-003",
       "sap_section": "6.2",
       "description": "Kenward-Roger degrees of freedom",
       "implementation": "src/mmrm/primary.py (approximate)",
-      "verification": "adversarial_validation.py Test 3",
+      "verification": "adversarial_validation.py Test 3; R mmrm 0.3.19 full KR validation",
       "status": "PARTIAL",
-      "deviation": "Simplified Satterthwaite on adjusted variance (not full KR 1997)"
+      "deviation": "Simplified Satterthwaite on adjusted variance (not full KR 1997). df=248.0 vs R mmrm 258.4 (4% diff). Labeled 'approximate'."
     },
     {
       "id": "REQ-004",
@@ -68,20 +68,20 @@
     {
       "id": "REQ-008",
       "sap_section": "7.2",
-      "description": "MNAR delta-adjusted sensitivity (delta grid)",
-      "implementation": "src/missingness/mi_mnar.py",
-      "verification": "adversarial_validation.py Test 7",
+      "description": "MNAR delta-adjusted sensitivity (delta grid -10 to +10 by 2)",
+      "implementation": "src/missingness/mi_mnar.py (CORRECTED)",
+      "verification": "adversarial_validation.py Test 7; mnar_j2r_corrected.py; controlled test fixtures",
       "status": "IMPLEMENTED",
-      "deviation": "Shifts ALL treatment values (not just originally missing)"
+      "deviation": "CORRECTED: Shifts ONLY originally missing imputed values in treatment arm. SE varies 1.017-1.058 across deltas. No tipping point up to δ=+10."
     },
     {
       "id": "REQ-009",
       "sap_section": "7.3",
       "description": "Jump-to-reference sensitivity analysis",
-      "implementation": "src/missingness/mi_mnar.py",
-      "verification": "adversarial_validation.py Test 8",
+      "implementation": "src/missingness/mi_mnar.py (CORRECTED)",
+      "verification": "adversarial_validation.py Test 8; mnar_j2r_corrected.py; controlled test fixtures",
       "status": "IMPLEMENTED",
-      "deviation": "Simplified placebo-based prediction (not full conditional longitudinal)"
+      "deviation": "CORRECTED: Conditional longitudinal reference-based imputation given pre-discontinuation history. Ordinary Rubin's rules pooling. Effect=-6.61, SE=1.74, within_var=2.95, between_var=0.07, total_var=3.03."
     },
     {
       "id": "REQ-010",
@@ -130,7 +130,7 @@
       "sap_section": "11",
       "description": "Simulation operating characteristics (2500 replicates)",
       "implementation": "scripts/independent_verification_framework.py",
-      "verification": "adversarial_validation.py Test 14",
+      "verification": "adversarial_validation.py Test 14; simulation_qualification_full.json",
       "status": "IMPLEMENTED"
     },
     {
@@ -153,16 +153,16 @@
       "id": "REQ-018",
       "sap_section": "7.2",
       "description": "MNAR delta-adjusted: delta grid [-10, +10] by 2",
-      "implementation": "src/missingness/mi_mnar.py",
-      "verification": "adversarial_validation.py Test 7",
+      "implementation": "src/missingness/mi_mnar.py (CORRECTED)",
+      "verification": "adversarial_validation.py Test 7; mnar_j2r_corrected.py",
       "status": "IMPLEMENTED"
     },
     {
       "id": "REQ-019",
       "sap_section": "7.3",
       "description": "Jump-to-reference with Rubin's rules variance",
-      "implementation": "src/missingness/mi_mnar.py",
-      "verification": "adversarial_validation.py Test 8",
+      "implementation": "src/missingness/mi_mnar.py (CORRECTED)",
+      "verification": "adversarial_validation.py Test 8; mnar_j2r_corrected.py",
       "status": "IMPLEMENTED"
     },
     {

@@ -8,10 +8,10 @@ CLM-006,"Supporting: Complete-case ANCOVA with baseline SBP",6.4,src/secondary/s
 CLM-007,"Supporting: Marginal longitudinal OLS with clustered CR2 SE",6.4,src/secondary/supporting.py,results/local_only/supporting_analyses_results.json,executable_output,IMPLEMENTED,
 CLM-008,"MAR MI: 100 imputations, PMM for continuous outcomes",7.1,src/missingness/mi_mnar.py,results/local_only/missing_data_results.json,executable_output,IMPLEMENTED,"Simplified: SBP/DBP Week 12 only (DEV-003)"
 CLM-009,"MI pooling: Rubin's rules with Barnard-Rubin df",7.1,src/missingness/mi_mnar.py,adversarial_validation.py Test 6,executable_output,PARTIAL,"Barnard-Rubin df unstable (B≈0); used normal reference (DEV-004)"
-CLM-010,"MNAR delta-adjusted: delta grid -10 to +10 by 2",7.2,src/missingness/mi_mnar.py,results/local_only/missing_data_results.json,executable_output,IMPLEMENTED,"Approximation: shifts ALL treatment values (not just originally missing)"
-CLM-011,"MNAR delta tipping point at δ=+2",7.2,src/missingness/mi_mnar.py,results/local_only/missing_data_results.json,executable_output,IMPLEMENTED,
-CLM-012,"Jump-to-reference with 30 imputations",7.3,src/missingness/mi_mnar.py,results/local_only/missing_data_results.json,executable_output,PARTIAL,"Simplified placebo-based prediction (not full conditional longitudinal)"
-CLM-013,"J2R variance: within=0.970, between=0.077, total=1.050",7.3,src/missingness/mi_mnar.py,results/local_only/missing_data_results.json,executable_output,IMPLEMENTED,
+CLM-010,"MNAR delta-adjusted: delta grid -10 to +10 by 2 (CORRECTED: shifts ONLY originally missing imputed values)",7.2,src/missingness/mi_mnar.py,results/local_only/missing_data_results.json,executable_output,IMPLEMENTED,"CORRECTED: pattern-mixture shifts only originally missing treatment values; SE varies 1.017-1.058"
+CLM-011,"MNAR delta tipping point: NO tipping point up to δ=+10 (corrected)",7.2,src/missingness/mi_mnar.py,results/local_only/missing_data_results.json,executable_output,IMPLEMENTED,"Corrected: delta=0 matches MAR; delta=+10 effect -2.68 mmHg (p=0.011); no CI includes 0"
+CLM-012,"Jump-to-reference with 30 imputations (CORRECTED: conditional longitudinal imputation)",7.3,src/missingness/mi_mnar.py,results/local_only/missing_data_results.json,executable_output,IMPLEMENTED,"CORRECTED: conditional longitudinal given pre-discontinuation history; ordinary Rubin's rules pooling"
+CLM-013,"J2R variance: within=2.954, between=0.073, total=3.029 (corrected); effect=-6.61, SE=1.74",7.3,src/missingness/mi_mnar.py,results/local_only/missing_data_results.json,executable_output,IMPLEMENTED,"Corrected: within-var properly estimated via HC3 per imputation; larger effect with wider CI"
 CLM-014,"Secondary DBP: MMRM same structure as primary",8.1,src/secondary/endpoints.py,results/local_only/secondary_endpoints_results.json,executable_output,IMPLEMENTED,
 CLM-015,"Secondary Responder: MI-aware logistic regression with Rubin's rules",8.2,src/secondary/endpoints.py,results/local_only/secondary_endpoints_results.json,executable_output,IMPLEMENTED,"Complete-case fallback removed (DEV-005 fixed)"
 CLM-016,"Responder: SBP<140 & DBP<90; missing BP -> missing responder",8.2,src/secondary/endpoints.py,results/local_only/secondary_endpoints_results.json,executable_output,IMPLEMENTED,
@@ -20,20 +20,20 @@ CLM-018,"Secondary HR: MMRM same structure as primary",8.3,src/secondary/endpoin
 CLM-019,"Fixed-sequence multiplicity at alpha=0.05",9,src/secondary/endpoints.py,results/local_only/secondary_endpoints_results.json,executable_output,IMPLEMENTED,
 CLM-020,"Multiplicity: Stage 1 SBP PASS, Stage 2 DBP PASS, Stage 3 Responder PASS, Stage 4 HR FAIL",9,src/secondary/endpoints.py,results/local_only/secondary_endpoints_results.json,executable_output,IMPLEMENTED,
 CLM-021,"Subgroup: SBP stratum interaction HC3 Wald χ²(1)",10,src/subgroups/subgroups.py,results/local_only/subgroup_results.json,executable_output,IMPLEMENTED,
-CLM-021,"Subgroup: Age stratum interaction HC3 Wald χ²(1)",10,src/subgroups/subgroups.py,results/local_only/subgroup_results.json,executable_output,IMPLEMENTED,"Collinearity fixed (DEV-007)"
+CLM-021-02,"Subgroup: Age stratum interaction HC3 Wald χ²(1)",10,src/subgroups/subgroups.py,results/local_only/subgroup_results.json,executable_output,IMPLEMENTED,"Collinearity fixed (DEV-007)"
 CLM-022,"Subgroup: Sex interaction HC3 Wald χ²(1)",10,src/subgroups/subgroups.py,results/local_only/subgroup_results.json,executable_output,IMPLEMENTED,
-CLM-022,"Subgroup: Race interaction HC3 Wald χ²(3)",10,src/subgroups/subgroups.py,results/local_only/subgroup_results.json,executable_output,IMPLEMENTED,
+CLM-022-02,"Subgroup: Race interaction HC3 Wald χ²(3)",10,src/subgroups/subgroups.py,results/local_only/subgroup_results.json,executable_output,IMPLEMENTED,
 CLM-023,"Subgroup: Site×Treatment interaction Wald χ²(11)",10,src/subgroups/subgroups.py,results/local_only/subgroup_results.json,executable_output,IMPLEMENTED,
-CLM-023,"Simulation: Type I error 0.049 (target 0.05±0.015)",11,scripts/independent_verification_framework.py,results/simulation/simulation_qualification_full.json,executable_output,IMPLEMENTED,
+CLM-023-02,"Simulation: Type I error 0.049 (target 0.05±0.015)",11,scripts/independent_verification_framework.py,results/simulation/simulation_qualification_full.json,executable_output,IMPLEMENTED,
 CLM-024,"Simulation: Coverage 0.949 (target 0.95±0.025)",11,scripts/independent_verification_framework.py,results/simulation/simulation_qualification_full.json,executable_output,IMPLEMENTED,
 CLM-025,"Simulation: Power 0.960 (target ≥0.80)",11,scripts/independent_verification_framework.py,results/simulation/simulation_qualification_full.json,executable_output,IMPLEMENTED,
 CLM-026,"Simulation: Convergence 1.000 (target ≥0.95)",11,scripts/independent_verification_framework.py,results/simulation/simulation_qualification_full.json,executable_output,IMPLEMENTED,
 CLM-027,"Independent GLS verification: diff < 1e-9",6.2,src/mmrm/independent_check.py,results/local_only/independent_verification.json,executable_output,IMPLEMENTED,
 CLM-028,"Adversarial validation: 18 scientific tests pass",All,scripts/adversarial_validation.py,audit/final_verification_report.json,executable_output,IMPLEMENTED,
-CLM-027,"Negative test suite: 9/9 bug-detection tests pass",All,scripts/negative_test_suite.py,audit/final_verification_report.json,executable_output,IMPLEMENTED,
-CLM-028,"Knowledge grounding from vaults: NOT DEMONSTRATED",All,docs/KNOWLEDGE_PROVENANCE.md,docs/KNOWLEDGE_PROVENANCE.md,documentation,NOT_DEMONSTRATED,"CI had no vault access; pipeline has no retrieval logic"
-CLM-028,"Model fallback: GPT-6 Astra -> Nemotron 3 Ultra",All,docs/AUTONOMY_AND_MODELS.md,docs/AUTONOMY_AND_MODELS.md,documentation,DISCLOSED,
-CLM-028,"Three methodological approximations disclosed",All,README.md/SCIENTIFIC_METHODS.md,README.md/SCIENTIFIC_METHODS.md,documentation,DISCLOSED,
+CLM-027-02,"Negative test suite: 9/9 bug-detection tests pass",All,scripts/negative_test_suite.py,audit/final_verification_report.json,executable_output,IMPLEMENTED,
+CLM-028-02,"Knowledge grounding from vaults: NOT DEMONSTRATED",All,docs/KNOWLEDGE_PROVENANCE.md,docs/KNOWLEDGE_PROVENANCE.md,documentation,NOT_DEMONSTRATED,"CI had no vault access; pipeline has no retrieval logic"
+CLM-028-03,"Model fallback: GPT-6 Astra -> Nemotron 3 Ultra",All,docs/AUTONOMY_AND_MODELS.md,docs/AUTONOMY_AND_MODELS.md,documentation,DISCLOSED,
+CLM-028-04,"Three methodological approximations disclosed",All,README.md/SCIENTIFIC_METHODS.md,README.md/SCIENTIFIC_METHODS.md,documentation,DISCLOSED,
 CLM-029,"Generator reproducibility: SEED=20261123 byte-identical",All,inputs/frozen/VASOTONIN_generate_corrected_v2.py,scripts/verify_outputs.py,executable_output,IMPLEMENTED,
 CLM-030,"Clean-clone reproducibility verified",All,docs/REPRODUCIBILITY.md,GitHub Actions Run #46659656231,ci_log,IMPLEMENTED,
 CLM-031,"GitHub Actions CI pass: Run #46659656231",All,.github/workflows/ci.yml,GitHub Actions Run #46659656231,ci_log,IMPLEMENTED,

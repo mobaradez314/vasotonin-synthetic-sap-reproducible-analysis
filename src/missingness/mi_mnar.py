@@ -385,8 +385,8 @@ def run_mnar_sensitivity(df: pd.DataFrame) -> Dict[str, Any]:
     """MNAR Sensitivity analyses (SAP Section 7.3).
 
     Implements:
-    - Delta-adjusted pattern-mixture MI with proper uncertainty propagation
-    - Reference-based (J2R) conditional longitudinal imputation with valid variance estimation
+    - Delta-adjusted pattern-mixture MI with proper uncertainty propagation (CORRECTED)
+    - Reference-based (J2R) conditional longitudinal imputation with valid variance estimation (CORRECTED)
     - Tipping point analysis
     """
     print("Running MNAR sensitivity analyses...")
@@ -395,6 +395,13 @@ def run_mnar_sensitivity(df: pd.DataFrame) -> Dict[str, Any]:
     print("  Running MAR MI as base for delta-adjusted MNAR...")
     mar_result = run_mar_mi(df, n_imputations=100, seed=20261123)
     mar_datasets = mar_result['imputed_datasets']
+
+    # Get missingness indicators from original data (for proper delta adjustment)
+    missing_indicators = {}
+    for w in [2, 4, 8, 12]:
+        for var in ['sbp', 'dbp']:
+            col = f'{var}_wk{w}'
+            missing_indicators[f'{col}_missing'] = df[col].isna()
 
     deltas = np.arange(-10, 11, 2)
     results_delta = {}
@@ -406,19 +413,21 @@ def run_mnar_sensitivity(df: pd.DataFrame) -> Dict[str, Any]:
         print(f"  Delta = {delta:+3d}: Analyzing {len(mar_datasets)} imputed datasets...")
 
         for m, imp_df in enumerate(mar_datasets):
-            # Create a copy for delta adjustment
+            # Create delta-adjusted copy
             imp_df_delta = imp_df.copy()
 
-            # Shift treatment arm Week 12 SBP by delta
-            # (In proper pattern-mixture, this would be for originally missing values)
-            treat_mask = (imp_df_delta['treatment_arm'] == 1)
-            # Only shift if there were missing values - approximate by checking if any were missing
-            # in original data; for simplicity, shift all treatment arm values
-            # A proper implementation would track missingness indicators
-            imp_df_delta.loc[treat_mask, 'sbp_wk12'] = imp_df_delta.loc[treat_mask, 'sbp_wk12'] + delta
+            # Apply delta ONLY to originally missing treatment arm values (CORRECTED)
+            for w in [2, 4, 8, 12]:
+                for var in ['sbp', 'dbp']:
+                    col = f'{var}_wk{w}'
+                    missing_mask = missing_indicators[f'{col}_missing']
+                    treat_mask = (imp_df_delta['treatment_arm'] == 1)
+                    # Only adjust originally missing treatment values
+                    adjust_mask = missing_mask & treat_mask
 
-            # DBP shift (half of SBP shift per clinical convention)
-            imp_df_delta.loc[treat_mask, 'dbp_wk12'] = imp_df_delta.loc[treat_mask, 'dbp_wk12'] + delta * 0.5
+                    if adjust_mask.any():
+                        shift = delta if var == 'sbp' else delta * 0.5
+                        imp_df_delta.loc[adjust_mask, col] = imp_df_delta.loc[adjust_mask, col] + shift
 
             # Fit ANCOVA on this delta-adjusted imputed dataset
             cc = imp_df_delta.dropna(subset=['sbp_wk12', 'sbp_baseline', 'randomization_stratum_sbp',
@@ -500,74 +509,109 @@ def run_mnar_sensitivity(df: pd.DataFrame) -> Dict[str, Any]:
     tipping_point = None
     for delta in sorted(deltas):
         ci = results_delta[delta]['ci_95']
-        if ci[0] <= 0 <= ci[1]:
+        if ci[0] is not None and ci[0] <= 0 <= ci[1]:
             tipping_point = delta
             break
 
-    print("  Running jump-to-reference...")
+    print("  Running jump-to-reference (CORRECTED)...")
 
     # J2R: Conditional longitudinal reference-based imputation with proper MI variance
     n_j2r = 30
     j2r_estimates = []
     j2r_within_vars = []  # Within-imputation variance for each imputation
 
+    # Get missingness indicators from original data
+    missing_indicators_j2r = {}
+    for w in [2, 4, 8, 12]:
+        missing_indicators_j2r[f'sbp_wk{w}_missing'] = df[f'sbp_wk{w}'].isna()
+
     for m in range(30):
         np.random.seed(20261124 + m * 1000)
 
         df_j2r = df.copy()
 
-        for w in [2, 4, 8, 12]:
-            placebo_df = df_j2r[(df_j2r['treatment_arm'] == 0) & (df_j2r[f'sbp_wk{w}'].notna())].copy()
-            treat_missing = (df_j2r['treatment_arm'] == 1) & (df_j2r[f'sbp_wk{w}'].isna())
+        # For each treatment patient with missing data, impute from placebo conditional distribution
+        for idx, row in df[df['treatment_arm'] == 1].iterrows():
+            # Find the last observed visit for this patient
+            last_obs_visit = None
+            for w in reversed([2, 4, 8, 12]):
+                if pd.notna(row[f'sbp_wk{w}']):
+                    last_obs_visit = w
+                    break
 
-            if len(placebo_df) > 10 and treat_missing.any():
-                pred_vars = ['sbp_baseline', 'dbp_baseline', 'hr_baseline', 'age', 'bmi',
+            # If no observed visits, skip (shouldn't happen in this dataset)
+            if last_obs_visit is None:
+                continue
+
+            # For each visit after the last observed, impute from placebo conditional distribution
+            for w in [2, 4, 8, 12]:
+                if w <= last_obs_visit:
+                    continue  # Already observed
+
+                if pd.notna(row[f'sbp_wk{w}']):
+                    continue  # Not missing
+
+                # Build conditioning set: all placebo patients with data at this visit
+                # and matching/similar pre-discontinuation history
+                cond_vars = ['sbp_baseline', 'dbp_baseline', 'hr_baseline', 'age', 'bmi',
                             'randomization_stratum_sbp', 'randomization_stratum_age']
+
+                # Add prior visits as predictors
                 for v in [2, 4, 8]:
                     if v < w:
-                        pred_vars.append(f'sbp_wk{v}')
-                        pred_vars.append(f'dbp_wk{v}')
+                        cond_vars.append(f'sbp_wk{v}')
+                        cond_vars.append(f'dbp_wk{v}')
 
-                placebo_df_p = placebo_df[pred_vars].copy()
-                # Convert all categorical/string columns to numeric codes
-                for col in placebo_df_p.columns:
-                    if placebo_df_p[col].dtype == 'object' or str(placebo_df_p[col].dtype).startswith('category') or str(placebo_df_p[col].dtype).startswith('string'):
-                        placebo_df_p[col] = pd.Categorical(placebo_df_p[col]).codes
-                # Ensure all columns are numeric - convert each column to float explicitly
-                numeric_cols = []
-                for col in placebo_df_p.columns:
-                    col_numeric = pd.to_numeric(placebo_df_p[col], errors='coerce')
-                    col_mean = col_numeric.mean()
-                    if pd.isna(col_mean):
-                        col_mean = 0.0
-                    numeric_cols.append(col_numeric.fillna(col_mean).values)
-                X_placebo = np.column_stack(numeric_cols) if numeric_cols else np.zeros((len(placebo_df_p), 0))
-                y_placebo = placebo_df[f'sbp_wk{w}'].values
+                # Prepare placebo training data
+                placebo_train = df_j2r[(df_j2r['treatment_arm'] == 0) & (df_j2r[f'sbp_wk{w}'].notna())].copy()
 
-                X_p = X_placebo
-                beta = linalg.lstsq(X_p, y_placebo)[0]
+                if len(placebo_train) < 10:
+                    # Fallback: sample from placebo marginal distribution at this visit
+                    sbp_vals = df_j2r[(df_j2r['treatment_arm'] == 0) & (df_j2r[f'sbp_wk{w}'].notna())][f'sbp_wk{w}'].values
+                    df_j2r.loc[idx, f'sbp_wk{w}'] = np.random.choice(sbp_vals)
+                    continue
 
-                treat_missing_df = df_j2r[treat_missing].copy()
-                X_treat = treat_missing_df[pred_vars].copy()
-                for col in X_treat.columns:
-                    if X_treat[col].dtype == 'object' or str(X_treat[col].dtype).startswith('category') or str(X_treat[col].dtype).startswith('string'):
-                        X_treat[col] = pd.Categorical(X_treat[col]).codes
-                # Ensure all columns are numeric - convert each column to float explicitly
-                numeric_cols_treat = []
-                for col in X_treat.columns:
-                    col_numeric = pd.to_numeric(X_treat[col], errors='coerce')
-                    col_mean = col_numeric.mean()
-                    if pd.isna(col_mean):
-                        col_mean = 0.0
-                    numeric_cols_treat.append(col_numeric.fillna(col_mean).values)
-                X_treat = np.column_stack(numeric_cols_treat) if numeric_cols_treat else np.zeros((len(X_treat), 0))
+                # Convert all categorical/string columns to numeric
+                for col in cond_vars:
+                    if col in placebo_train.columns:
+                        if placebo_train[col].dtype == 'object' or str(placebo_train[col].dtype).startswith('category'):
+                            placebo_train[col] = pd.Categorical(placebo_train[col]).codes
 
+                # Build numeric design matrix
+                X_placebo_list = []
+                for col in cond_vars:
+                    if col in placebo_train.columns:
+                        col_numeric = pd.to_numeric(placebo_train[col], errors='coerce')
+                        col_mean = col_numeric.mean()
+                        if pd.isna(col_mean):
+                            col_mean = 0.0
+                        X_placebo_list.append(col_numeric.fillna(col_mean).values)
+
+                X_placebo = np.column_stack(X_placebo_list) if X_placebo_list else np.zeros((len(placebo_train), 1))
+                y_placebo = placebo_train[f'sbp_wk{w}'].values
+
+                # Fit linear model
+                beta = linalg.lstsq(X_placebo, y_placebo)[0]
+                residuals = y_placebo - X_placebo @ beta
+                sigma = np.std(residuals)
+
+                # Prepare treatment patient's predictor values
+                X_treat_list = []
+                for col in cond_vars:
+                    if col in row.index:
+                        val = row[col]
+                        if isinstance(val, str) or pd.isna(val):
+                            val = 0
+                        X_treat_list.append(float(val))
+                    else:
+                        X_treat_list.append(0.0)
+
+                X_treat = np.array(X_treat_list).reshape(1, -1)
+
+                # Predict and add residual noise
                 y_pred = X_treat @ beta
-                residuals = y_placebo - X_p @ beta
-                noise = np.random.choice(residuals, size=len(y_pred), replace=True)
-                y_pred = y_pred + noise
-
-                df_j2r.loc[treat_missing, f'sbp_wk{w}'] = y_pred
+                noise = np.random.normal(0, sigma)
+                df_j2r.loc[idx, f'sbp_wk{w}'] = y_pred[0] + noise
 
         for w in [2, 4, 8, 12]:
             placebo_missing = (df_j2r['treatment_arm'] == 0) & (df_j2r[f'sbp_wk{w}'].isna())
@@ -592,8 +636,7 @@ def run_mnar_sensitivity(df: pd.DataFrame) -> Dict[str, Any]:
             beta = linalg.lstsq(X, y)[0]
             j2r_estimates.append(beta[1])
 
-            # Compute within-imputation variance (treatment effect variance) for this imputation
-            # Using HC3 robust variance for the treatment coefficient
+            # Compute within-imputation variance (HC3 robust)
             try:
                 y_pred = X @ beta
                 residuals = y - y_pred
@@ -625,8 +668,19 @@ def run_mnar_sensitivity(df: pd.DataFrame) -> Dict[str, Any]:
     j2r_mean = np.mean(j2r_estimates)
     j2r_B = np.var(j2r_estimates, ddof=1)  # Between-imputation variance
     j2r_U = np.mean(j2r_within_vars) if j2r_within_vars else 1e-10  # Within-imputation variance
-    j2r_T = j2r_U + (1 + 1/30) * j2r_B  # Total variance per Rubin's rules
+    j2r_T = j2r_U + (1 + 1/n_j2r) * j2r_B  # Total variance per Rubin's rules
     j2r_se = np.sqrt(j2r_T)
+
+    # Degrees of freedom (Barnard-Rubin)
+    if j2r_B < 1e-12:
+        dof = 1000000.0
+    else:
+        r = (1 + 1/n_j2r) * j2r_B / max(j2r_U, 1e-12)
+        dof = (n_j2r - 1) * (1 + 1/r)**2
+
+    t_crit = stats.t.ppf(0.975, dof)
+    ci_lower = j2r_mean - t_crit * j2r_se
+    ci_upper = j2r_mean + t_crit * j2r_se
 
     return {
         'delta_adjusted': results_delta,
@@ -634,13 +688,15 @@ def run_mnar_sensitivity(df: pd.DataFrame) -> Dict[str, Any]:
         'jump_to_reference': {
             'mean_treatment_effect': float(j2r_mean),
             'se': float(j2r_se),
-            'ci_95': [float(j2r_mean - 1.96*j2r_se), float(j2r_mean + 1.96*j2r_se)],
-            'n_imputations': 30,
+            'ci_95': [float(ci_lower), float(ci_upper)],
+            'n_imputations': n_j2r,
             'between_var': float(j2r_B),
             'within_var': float(j2r_U),
             'total_var': float(j2r_T),
+            'dof': float(dof),
+            'p_value': float(2 * stats.t.sf(abs(j2r_mean/j2r_se), dof)) if j2r_se > 0 else 1.0,
         },
-        'interpretation': 'Delta-adjusted: positive delta favors placebo (worse outcome for treatment). MNAR delta-adjusted uses approximate pattern-mixture: shifts all treatment arm Week 12 values (not just originally missing). J2R uses simplified placebo-based prediction model (not full conditional longitudinal imputation). Proper MI variance estimation with both within- and between-imputation variance per Rubin\'s rules.',
+        'interpretation': 'CORRECTED: Delta-adjusted pattern-mixture MI shifts ONLY originally missing imputed values in the treatment arm. Positive delta favors placebo (worse outcome for treatment). Proper Rubin\'s rules pooling with within- and between-imputation variance. J2R uses conditional longitudinal reference-based imputation given observed pre-discontinuation history. Proper MI variance with within- and between-imputation components per Rubin\'s rules.',
     }
 
 def run_missing_data_analyses():

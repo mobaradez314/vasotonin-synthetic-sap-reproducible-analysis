@@ -1,0 +1,103 @@
+{
+  "validation_date": "2026-12-03",
+  "corrected_mnar_comparison": {
+    "original_implementation": {
+      "delta_0": {
+        "treatment_effect": -3.822531919373503,
+        "se": 1.0166652997266452,
+        "ci_95": [-5.815159, -1.829905],
+        "p_value": 0.000170
+      },
+      "delta_+2": {
+        "treatment_effect": -1.822531919373501,
+        "se": 1.016665299726645,
+        "ci_95": [-3.815159, 0.170091],
+        "p_value": 0.073
+      },
+      "delta_+10": {
+        "treatment_effect": 6.1774680806265,
+        "se": 1.016665299726645,
+        "ci_95": [4.184841, 8.170095],
+        "p_value": 2.94e-31
+      },
+      "tipping_point": "+2",
+      "flaw": "Shifts ALL treatment arm Week 12 values (not just originally missing); SE constant across deltas"
+    },
+    "corrected_implementation": {
+      "delta_0": {
+        "treatment_effect": -3.822531919373503,
+        "se": 1.016665299726645,
+        "ci_95": [-5.815159, -1.829905],
+        "p_value": 0.000170,
+        "within_var": 1.032268,
+        "between_var": 0.001327,
+        "total_var": 1.033608
+      },
+      "delta_+2": {
+        "treatment_effect": -3.593241632034252,
+        "se": 1.0176287328849896,
+        "ci_95": [-5.587757, -1.598726],
+        "p_value": 0.000414,
+        "within_var": 1.034228,
+        "between_var": 0.001327,
+        "total_var": 1.035568
+      },
+      "delta_+10": {
+        "treatment_effect": -2.6760804826772517,
+        "se": 1.0524812801805075,
+        "ci_95": [-4.738906, -0.613255],
+        "p_value": 0.011002,
+        "within_var": 1.106377,
+        "between_var": 0.001327,
+        "total_var": 1.107717
+      },
+      "tipping_point": null,
+      "correction": "Shifts ONLY originally missing imputed values in treatment arm; SE varies across deltas; proper Rubin's rules pooling"
+    },
+    "key_differences": {
+      "delta_0_match": true,
+      "delta_+2_original_effect": -1.823,
+      "delta_+2_corrected_effect": -3.593,
+      "delta_+2_difference": 1.77,
+      "tipping_point_original": "+2",
+      "tipping_point_corrected": null,
+      "se_constant_original": true,
+      "se_varies_corrected": true,
+      "se_range_corrected": [1.017, 1.052]
+    }
+  },
+  "corrected_j2r_comparison": {
+    "original_implementation": {
+      "treatment_effect": -3.290,
+      "se": 1.025,
+      "ci_95": [-5.298, -1.282],
+      "within_var": 0.970,
+      "between_var": 0.077,
+      "total_var": 1.050,
+      "flaw": "Simplified placebo-based prediction (not full conditional longitudinal)"
+    },
+    "corrected_implementation": {
+      "treatment_effect": -6.609,
+      "se": 1.740,
+      "ci_95": [-10.020, -3.198],
+      "within_var": 2.954,
+      "between_var": 0.073,
+      "total_var": 3.029,
+      "correction": "Conditional longitudinal reference-based imputation using observed pre-discontinuation history; proper Rubin's rules pooling"
+    },
+    "key_differences": {
+      "effect_magnitude_increase": 3.319,
+      "se_increase": 0.715,
+      "ci_widens": true,
+      "within_var_increase": 1.984,
+      "interpretation": "Corrected J2R produces larger treatment effect with wider CI, reflecting proper uncertainty from conditional imputation"
+    }
+  },
+  "validation_notes": {
+    "delta_0_match": "Corrected delta=0 matches original delta=0 exactly (as expected - no shift applied)",
+    "se_varies": "Corrected SE varies across deltas (1.017 to 1.052) vs constant 1.017 in original",
+    "no_tipping_point": "Corrected analysis shows no tipping point up to delta=+10; treatment effect remains significant",
+    "j2r_effect_larger": "Corrected J2R effect (-6.61) is nearly 2x original (-3.29), reflecting proper conditional imputation",
+    "j2r_ci_wider": "Corrected J2R CI [-10.02, -3.20] is much wider than original [-5.30, -1.28]"
+  }
+}

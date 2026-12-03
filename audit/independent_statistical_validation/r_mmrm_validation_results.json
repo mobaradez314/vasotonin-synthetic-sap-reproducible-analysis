@@ -1,0 +1,82 @@
+{
+  "validation_date": "2026-12-03",
+  "r_mmrm_version": "0.3.19",
+  "python_commit": "3dc016056cadc8115a42655c8a8d51b80ae72d71",
+  "primary_mmrM_comparison": {
+    "r_mmrm_kenward_roger": {
+      "estimate_treatment_effect": -3.388993,
+      "se": 0.9945473,
+      "df": 258.4062,
+      "p_value": 0.0007600423,
+      "method": "full Kenward-Roger (mmrm 0.3.19)"
+    },
+    "r_mmrm_satterthwaite": {
+      "estimate_treatment_effect": -3.388993,
+      "se": 0.9989365,
+      "df": 258.4062,
+      "p_value": 0.0008009247,
+      "method": "Satterthwaite (mmrm 0.3.19)"
+    },
+    "python_approximate_kr": {
+      "estimate_treatment_effect": -3.3886663573022506,
+      "se": 0.9988542613629642,
+      "df": 248.0,
+      "p_value": 0.0008058283115243022,
+      "method": "approximate KR (simplified Satterthwaite on adjusted variance)",
+      "df_method_label": "kenward-roger (approximate)"
+    },
+    "comparison": {
+      "estimate_diff": 0.0003266,
+      "estimate_diff_pct": 0.0096,
+      "se_diff": 0.0043069,
+      "se_diff_pct": 0.431,
+      "df_diff": 10.4062,
+      "df_diff_pct": 4.02,
+      "p_value_diff": 0.0000458,
+      "p_value_diff_pct": 5.7,
+      "assessment": "EXCELLENT AGREEMENT - Python implementation closely matches R mmrm gold standard"
+    }
+  },
+  "covariance_comparison": {
+    "python_sigma": [
+      [62.801076, 41.948724, 33.325508, 26.445084],
+      [41.948724, 59.971307, 41.703958, 29.579823],
+      [33.325508, 41.703958, 64.210692, 45.310194],
+      [26.445084, 29.579823, 45.310194, 61.164203]
+    ],
+    "r_mmrm_sigma": [
+      [62.8012, 41.9621, 33.3467, 26.4800],
+      [41.9621, 59.9855, 41.7338, 29.5807],
+      [33.3467, 41.7338, 64.2460, 45.3620],
+      [26.4800, 29.5807, 45.3620, 61.2385]
+    ],
+    "max_abs_diff": 0.058,
+    "max_rel_diff_pct": 0.09,
+    "assessment": "EXCELLENT AGREEMENT - Covariance matrices nearly identical"
+  },
+  "fixed_effects_comparison": {
+    "treatment_arm": {
+      "python": -3.440522,
+      "r_mmrm": -3.440435,
+      "diff": 0.000087
+    },
+    "sbp_baseline_centered": {
+      "python": 0.625053,
+      "r_mmrm": 0.625053,
+      "diff": 0.0
+    },
+    "assessment": "EXCELLENT AGREEMENT - Fixed effects coefficients match to 4+ decimal places"
+  },
+  "independent_verification": {
+    "python_gls_diff_estimate": 5.517817e-10,
+    "python_gls_diff_se": 4.99064e-4,
+    "passed_tolerance": true
+  },
+  "conclusion": {
+    "primary_mmrM": "VALIDATED - Python implementation matches R mmrm gold standard within numerical tolerance",
+    "kenward_roger_df": "PARTIAL - Python uses approximate KR (simplified Satterthwaite on adjusted variance); df differs by ~10 (4%) from full KR 1997",
+    "covariance": "VALIDATED - Unstructured covariance matches R mmrm to <0.1% relative difference",
+    "fixed_effects": "VALIDATED - Coefficients match to 4+ decimal places",
+    "independent_gls": "VALIDATED - Independent GLS verification passes (diff < 1e-9)"
+  }
+}

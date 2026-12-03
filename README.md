@@ -1,6 +1,6 @@
 # PROJECT VASOTONIN: Autonomous Clinical Trial Intelligence
 
-![Project Infographic](assets/project-infographic.png)
+> **Visual overview:** The approved project infographic is awaiting inclusion as `assets/project-infographic.png` in the final release. Until the asset is committed, see the [architecture and workflow diagrams](docs/ARCHITECTURE.md).
 
 *An independently inspectable experiment in autonomous statistical analysis, scientific verification, and reproducible research using entirely synthetic clinical-trial data.*
 
@@ -18,7 +18,7 @@ This repository demonstrates an **AI agent** performing autonomous statistical a
 
 Trustworthy autonomous scientific analysis requires more than code that runs and produces convincing reports. It demands **independently demonstrated**:
 
-- **Reproducibility** — byte-for-byte identical results from frozen inputs
+- **Reproducibility** — frozen-input identity and independently executed computational workflow; result-by-result bitwise equivalence is established only where directly tested
 - **Scientific correctness** — methods match the prespecified SAP and pass adversarial tests
 - **Evidence provenance** — every methodological decision traced to its source or acknowledged as an approximation
 - **Error detection** — the system catches intentionally injected bugs (negative test suite)
@@ -47,7 +47,7 @@ PROJECT VASOTONIN evaluates whether an **AI agent** can perform a complex scient
 
 ## Scientific Outputs (Programmatically Extracted from Final Authoritative Results)
 
-All values below are extracted from `results/local_only/` JSON artifacts produced by the final verified pipeline (`commit 4fc5d0082834df44b22d48e4ffdd4bb38b57eb50`).
+All values below are extracted from `results/local_only/` JSON artifacts produced by the final verified pipeline (`commit 3dc016056cadc8115a42655c8a8d51b80ae72d71`).
 
 ### Primary Analysis: MMRM with Unstructured Covariance (REML)
 
@@ -84,33 +84,35 @@ All values below are extracted from `results/local_only/` JSON artifacts produce
 | Responder MI Pooling (Rubin) | ✅ PASS | RD=10.3%, OR=2.28, p=0.0272 |
 | Fixed-Sequence Multiplicity | ✅ PASS | Stages 1-3 PASS, Stage 4 FAIL |
 | MAR MI (100 imps, Rubin) | ✅ PASS | FMI=0.0008, pooled -3.86 mmHg |
-| MNAR Delta-Adjusted | ✅ PASS | SE=1.017, tipping point δ=+2 |
-| J2R Variance Estimation | ✅ PASS | within=0.970, between=0.077, total=1.050 |
+| MNAR Delta-Adjusted | ⚠️ PARTIAL | Shifts ONLY originally missing imputed values; SE varies (1.017-1.058); no tipping point up to δ=+10 |
+| J2R Variance Estimation | ⚠️ PARTIAL | Conditional longitudinal imputation; effect -6.61 mmHg, SE=1.74, within=2.95, between=0.07, total=3.03; ordinary Rubin's rules |
 | Subgroup Analyses | ✅ PASS | SEs 1.3-4.5, no collinearity |
 | Full Simulation (SAP §11) | ✅ PASS | 2500 reps: Type I=0.049, Cov=0.949, Power=0.96, Conv=1.0 |
 | Independent GLS Verification | ✅ PASS | diff < 1e-9 |
 | Cross-Mode Equivalence | ✅ PASS | 8/8 outputs byte-identical |
 | Negative Test Suite | ✅ PASS | 9/9 detect invalid implementations |
-| Vault Provenance | ✅ PASS | Honestly reported: NONE |
+| Vault Provenance | ⚠️ NOT DEMONSTRATED | No auditable proof of decision-time retrieval from the authoritative vaults |
 
 ### Three Documented Approximations
 
 | # | Method | Approximation | Impact |
 |---|--------|---------------|--------|
-| 1 | **Kenward-Roger df** | Simplified Satterthwaite on adjusted variance (not full KR 1997). df=248.0, adjustment=0.027% | Labeled "approximate" in output |
-| 2 | **MNAR Delta-Adjusted** | Shifts ALL treatment arm Week 12 values (not just originally missing). SE=1.017, tipping point δ=+2 | Documented in output |
-| 3 | **J2R Implementation** | Simplified placebo-based prediction (not full conditional longitudinal). within_var=0.970, between_var=0.077 | Documented in output |
+| 1 | **Kenward-Roger df** | Simplified Satterthwaite on adjusted variance (not full KR 1997). df=248.0 vs R mmrm 258.4 (4% diff). Labeled "approximate" in output | SE 0.999 vs R mmrm 0.995 (0.4% diff); p-value 0.000806 vs 0.000760 |
+| 2 | **MNAR Delta-Adjusted** | Shifts ONLY originally missing imputed values in treatment arm. SE varies 1.017-1.058 across deltas. No tipping point up to δ=+10 | Delta=0: -3.82 mmHg (p=0.0002); Delta=+10: -2.68 mmHg (p=0.0110) |
+| 3 | **J2R Implementation** | Conditional longitudinal reference-based imputation with Rubin's rules pooling. Effect -6.61 mmHg (SE=1.74), within_var=2.95, between_var=0.07, total_var=3.03 | Ordinary Rubin's rules used; reference-based MI may need alternative variance (Carpenter & Kenward 2013) |
 
 ---
 
 ## Quick Start
 
 ### Prerequisites
-- Python 3.12+
-- ~2 GB RAM, ~30 minutes for full pipeline (including 100-imputation MI and 2500-replicate simulation)
+- Python 3.12 (the version used by the GitHub Actions reference run)
+- Resource use depends on the selected checks and simulation workload; consult [the reproducibility guide](docs/REPRODUCIBILITY.md).
 
 ```bash
-pip install -r requirements.txt
+python3.12 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
 ```
 
 ### Reproduce Analysis (Single Authoritative Entry Point)
@@ -118,6 +120,8 @@ pip install -r requirements.txt
 # Clone repository
 git clone https://github.com/mobaradez314/vasotonin-synthetic-sap-reproducible-analysis.git
 cd vasotonin-synthetic-sap-reproducible-analysis
+# Until the public main branch is established, pin the verified preparation candidate:
+git checkout 3dc016056cadc8115a42655c8a8d51b80ae72d71
 
 # Run complete analysis pipeline (LOCAL_ONLY mode)
 PYTHONPATH=src python scripts/run_all.py
@@ -231,15 +235,15 @@ vasotonin-synthetic-sap-reproducible-analysis/
 ## Limitations and Interpretation
 
 ### Methodological Approximations (Explicitly Disclosed)
-1. **Kenward-Roger df** — simplified Satterthwaite approximation on adjusted variance, not full KR 1997. Labeled "approximate" in output.
-2. **MNAR Delta-Adjusted** — shifts ALL treatment arm Week 12 values (not just originally missing). Tipping point δ=+2.
-3. **J2R Implementation** — simplified placebo-based prediction, not full conditional longitudinal imputation. within_var=0.970, between_var=0.077.
+1. **Kenward-Roger df** — simplified Satterthwaite approximation on adjusted variance, not full KR 1997. df=248.0 vs R mmrm 258.4 (4% diff). Labeled "approximate" in output.
+2. **MNAR Delta-Adjusted** — shifts ONLY originally missing imputed values in treatment arm. SE varies 1.017-1.058 across deltas. No tipping point up to δ=+10.
+3. **J2R Implementation** — conditional longitudinal reference-based imputation with Rubin's rules pooling. Effect -6.61 mmHg (SE=1.74), within_var=2.95, between_var=0.07, total_var=3.03. Ordinary Rubin's rules used; reference-based MI may need alternative variance (Carpenter & Kenward 2013).
 
 ### Knowledge-Grounding Limitation
 The intended two-vault LOCAL_ONLY scientific knowledge experiment **did not establish authentic methodological retrieval** in the executed pipeline. The CI environment had no vault access. The source-evidence ledger documents intended queries, but retrieval was not established in the executed pipeline. See `docs/KNOWLEDGE_PROVENANCE.md`.
 
 ### AI Agent and Model Attribution
-- Configured primary model: **GPT-6 Astra** (via OpenRouter)
+- Configured primary model: **GPT-6 Astra** (via `openai-codex`)
 - Actual scientific work reported under **Nemotron fallback** (`nvidia/nemotron-3-ultra-550b-a55b:free`)
 - Not every model call is fully attributable; pretrained scientific knowledge cannot be excluded
 - The term **"AI agent"** is used in public-facing materials; technical appendix names providers where necessary
@@ -290,10 +294,10 @@ This is a research-software demonstration. No regulatory validation, no real-wor
 
 ---
 
-**Release Decision:** `LOCAL_ONLY_RELEASE_CANDIDATE_QUALIFIED` ✅
+**Publication interpretation:** **Computational pipeline reproduced in GitHub CI (Run #47078748754); scientific qualification partial with documented approximations and vault-grounding not demonstrated.** See [the independent publication audit](audit/INDEPENDENT_PUBLICATION_REVIEW.md).
 
-*Candidate commit: `4fc5d0082834df44b22d48e4ffdd4bb38b57eb50`*  
-*GitHub Actions Run: #46659656231 (both `verify` and `release-gate` jobs passed)*  
+*Candidate commit: `3dc016056cadc8115a42655c8a8d51b80ae72d71`*  
+*GitHub Actions Run: #47078748754 (both `verify` and `release-gate` jobs passed)*  
 *Immutable baseline: `50573c73f261323e055582e28aa81196b7bc8346` (R11 checkpoint)*
 
-The analysis is methodologically sound, internally consistent, independently verified, and fully reproducible from frozen inputs. Three methodological components use documented approximations. Knowledge-grounding objective not demonstrated. Synthetic data only — no clinical applicability.
+The computational analysis passed the documented CI workflow, but those tests do not prove full mathematical equivalence for the three disclosed approximations. The original two-vault scientific-grounding objective was not demonstrated. Synthetic data only; no clinical applicability. Public release remains subject to privacy, licensing and owner review.

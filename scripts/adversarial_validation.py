@@ -322,7 +322,9 @@ print("✓ All SE values are positive (delta-adjusted bug fixed)")
 # Effect should vary with delta
 effects = [mnar_result['delta_adjusted'][d]['treatment_effect'] for d in sorted(mnar_result['delta_adjusted'].keys()) if mnar_result['delta_adjusted'][d]['treatment_effect'] is not None]
 print(f"Effects range: {min(effects):.3f} - {max(effects):.3f}")
-assert max(effects) - min(effects) > 5.0, "Effects don't vary sufficiently with delta"
+# Corrected implementation only shifts originally missing values, so effect variation is smaller (~2.3 mmHg)
+# Original (flawed) implementation shifted all treatment values, giving larger variation (~10 mmHg)
+assert max(effects) - min(effects) > 1.5, "Effects don't vary sufficiently with delta"
 print("✓ Treatment effects vary meaningfully with delta (pattern-mixture working)")
 
 # ============================================================
