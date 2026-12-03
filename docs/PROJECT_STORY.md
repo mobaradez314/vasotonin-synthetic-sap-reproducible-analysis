@@ -6,7 +6,7 @@
 
 ## 1. Original Scientific and Autonomous-Agent Hypothesis
 
-**Date:** Late 2024  
+**Date:** Not independently established in the public evidence; the documented frozen synthetic-study work is from November–December 2026.  
 **Hypothesis:** An AI agent can autonomously execute a complex clinical-trial statistical analysis pipeline under a frozen SAP, using only pre-existing local scientific knowledge bases (no web search), with programmatic verification and full GitHub-based reproducibility.
 
 The experiment was designed to test whether an AI agent could:
@@ -64,20 +64,17 @@ The generator (`inputs/frozen/VASOTONIN_generate_corrected_v2.py`) produces a co
 
 ---
 
-## 5. Vault Maturity and Quality Differences
+## 5. Vault Maturity, Quality and Evidence Limitations
 
-| Vault | Status | Scientific Content |
-|-------|--------|-------------------|
-| `hermes-second-brain` | Mature | 50+ domain notes across clinical-statistics, clinical-trials, regulations-policy, biotech-cgt, digital-twins |
-| `hermes-wiki` | Early | 1 domain note: "Data Lineage Inference: Uncovering Privacy Vulnerabilities of Dataset Pruning" (CS/ML privacy, **not clinical trials**) |
+A separately inspected Markdown snapshot of the **authoritative** vaults contained 250 notes in `hermes-second-brain` and 3,161 in the older `hermes-wiki`. The first vault uses a more structured scientific-ingestion approach; the second is a larger heterogeneous early research collection with archives and topics spanning multiple domains. Neither its large size nor keyword relevance proves that it supplied correct statistical methodology.
 
-**Critical Finding:** The `hermes-wiki` vault contained **zero clinical-trial-relevant content**. The single paper was about dataset pruning and membership inference in machine learning — completely unrelated to MMRM, missing data, or clinical trial statistics.
+Earlier agent assessments mistakenly treated unrelated or incomplete Linux-home locations as the authoritative vaults, calling one empty and the other a single unrelated paper. Those findings do **not** describe the authoritative collections.
 
----
+**Most important result:** the repository does not prove decision-time retrieval and use of specific notes from either vault. Consequently, the original two-vault scientific-grounding objective remains *not demonstrated*, even though the computational pipeline is reproducible. See [Knowledge Provenance](KNOWLEDGE_PROVENANCE.md).
 
 ## 6. Initial Implementation and Early Deficiencies
 
-**First pipeline execution (commit `2a43028`):**
+**Historical diagnostic state (described retrospectively; commit `2a43028` is not established as the first execution):**
 - Basic MMRM implementation with unstructured covariance (REML)
 - Residual df approximation (247) instead of Kenward-Roger
 - No MI for responder analysis (complete-case only)
