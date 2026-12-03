@@ -35,7 +35,6 @@
     "expected_sites": 12,
     "expected_visits": [2, 4, 8, 12]
   },
-  "source_directory": "/mnt/c/Users/Marc-Olivier Baradez/Documents/Fake vasotonin clinical trial",
   "integrity_verified": true,
   "verification_timestamp": "2026-11-23T16:15:00Z"
 }
