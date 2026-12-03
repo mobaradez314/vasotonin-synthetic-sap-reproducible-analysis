@@ -157,12 +157,13 @@ Earlier agent assessments mistakenly treated unrelated or incomplete Linux-home 
 
 ## 10. Eventual Successful GitHub Actions Run
 
-**Run #47177740751** (commit `976241aab89af53b6292ec8c2f416acda833a35e`)
+**Run #47208350433** (commit `d99bf6480f7c8aa5bbebe700d6861723c3a294b2`)
 
 | Job | Status | Duration |
 |-----|--------|----------|
 | verify | ✅ SUCCESS | ~6 min 32 sec |
-| release-gate | ✅ SUCCESS | ~2 min 41 sec |
+| documentation-checks | ✅ SUCCESS | ~29 sec |
+| release-gate | ✅ SUCCESS | ~3 min 43 sec |
 
 **Key fixes that enabled success:**
 1. CI workflow order: analysis → verification → release-gate

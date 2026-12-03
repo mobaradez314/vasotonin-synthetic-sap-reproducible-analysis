@@ -33,10 +33,10 @@ ACTIVE_DOCS = [
     "docs/analysis-plan-extraction.md",
 ]
 
-CURRENT_CI_RUN = 47177740751
-CURRENT_RELEASE_CANDIDATE = "976241aab89af53b6292ec8c2f416acda833a35e"
+CURRENT_CI_RUN = 47208350433
+CURRENT_RELEASE_CANDIDATE = "d99bf6480f7c8aa5bbebe700d6861723c3a294b2"
 SCIENTIFIC_FREEZE = "4e0dac71b967b2b82967bddeeb255b486216b084"
-OBSOLETE_COMMITS = ['4fc5d008', '3dc01605', '2f0fa9c4', 'e5b50d43']
+OBSOLETE_COMMITS = ['4fc5d008', '3dc01605', '2f0fa9c4', 'e5b50d43', '976241aa']
 
 def check_frozen_hashes():
     """Verify frozen input SHA256 hashes match actual files."""
@@ -295,8 +295,8 @@ def check_ci_run_current():
     with open(rs_path) as f:
         rs = json.load(f)
     run_id = rs['release_candidate']['github_actions_run']
-    if run_id != 47177740751:
-        return False, f"release_status.json has CI run {run_id}, expected 47177740751"
+    if run_id != CURRENT_CI_RUN:
+        return False, f"release_status.json has CI run {run_id}, expected {CURRENT_CI_RUN}"
     return True, f"CI run ID current: {run_id}"
 
 def check_release_manifest_populated():
@@ -314,6 +314,24 @@ def check_release_manifest_populated():
     if not manifest.get('files'):
         return False, "Manifest has empty files array"
     
+    # Check for duplicate paths
+    paths = [entry['path'] for entry in manifest['files']]
+    if len(paths) != len(set(paths)):
+        duplicates = [p for p in paths if paths.count(p) > 1]
+        return False, f"Manifest has duplicate paths: {set(duplicates)}"
+    
+    # Check mandatory frozen inputs are present
+    mandatory_frozen = [
+        'inputs/frozen/VASOTONIN_Statistical_Analysis_Plan_v2.docx',
+        'inputs/frozen/VASOTONIN_synthetic_corrected_v2.csv',
+        'inputs/frozen/VASOTONIN_generate_corrected_v2.py',
+    ]
+    manifest_paths = set(paths)
+    for mf in mandatory_frozen:
+        if mf not in manifest_paths:
+            return False, f"Manifest missing mandatory frozen input: {mf}"
+    
+    # Verify each entry
     for entry in manifest['files']:
         if entry.get('size_bytes', 0) <= 0:
             return False, f"Manifest entry {entry['path']} has invalid size: {entry.get('size_bytes')}"
@@ -329,7 +347,29 @@ def check_release_manifest_populated():
         else:
             return False, f"Manifest entry {entry['path']} file does not exist"
     
-    return True, f"Manifest populated: {manifest['total_files']} files, {manifest['total_bytes']} bytes, all hashes verified"
+    # Verify total counts match
+    if len(manifest['files']) != manifest.get('total_files', -1):
+        return False, f"File count mismatch: manifest total_files={manifest.get('total_files')}, actual entries={len(manifest['files'])}"
+    
+    total_bytes_calc = sum(entry.get('size_bytes', 0) for entry in manifest['files'])
+    if total_bytes_calc != manifest.get('total_bytes', -1):
+        return False, f"Byte total mismatch: manifest total_bytes={manifest.get('total_bytes')}, calculated={total_bytes_calc}"
+    
+    # Check for untracked/unsafe paths
+    for entry in manifest['files']:
+        entry_path = entry['path']
+        if entry_path.startswith('..') or entry_path.startswith('/') or '~' in entry_path:
+            return False, f"Manifest contains unsafe path: {entry_path}"
+        # Ensure it's a tracked file (git ls-files)
+        try:
+            result = subprocess.run(['git', 'ls-files', '--error-unmatch', entry_path], 
+                                  cwd=REPO_ROOT, capture_output=True, text=True)
+            if result.returncode != 0:
+                return False, f"Manifest entry {entry_path} is not a tracked git file"
+        except:
+            pass  # git not available, skip this check
+    
+    return True, f"Manifest populated: {manifest['total_files']} files, {manifest['total_bytes']} bytes, all hashes verified, mandatory frozen inputs present, no duplicates, totals verified"
 
 def check_mnar_j2r_descriptions_current():
     """Verify SCIENTIFIC_METHODS.md has current (not historical) MNAR/J2R descriptions."""
@@ -378,14 +418,14 @@ def check_release_status_metadata_current():
         rs = json.load(f)
     
     rc = rs.get('release_candidate', {})
-    if rc.get('release_preparation_commit') != "976241aab89af53b6292ec8c2f416acda833a35e":
-        return False, f"release_status.json release_preparation_commit is {rc.get('release_preparation_commit')}, expected 976241aab89af53b6292ec8c2f416acda833a35e"
-    if rc.get('ci_execution_commit') != "976241aab89af53b6292ec8c2f416acda833a35e":
-        return False, f"release_status.json ci_execution_commit is {rc.get('ci_execution_commit')}, expected 976241aab89af53b6292ec8c2f416acda833a35e"
-    if rc.get('github_actions_run') != 47177740751:
-        return False, f"release_status.json github_actions_run is {rc.get('github_actions_run')}, expected 47177740751"
+    if rc.get('release_preparation_commit') != CURRENT_RELEASE_CANDIDATE:
+        return False, f"release_status.json release_preparation_commit is {rc.get('release_preparation_commit')}, expected {CURRENT_RELEASE_CANDIDATE}"
+    if rc.get('ci_execution_commit') != CURRENT_RELEASE_CANDIDATE:
+        return False, f"release_status.json ci_execution_commit is {rc.get('ci_execution_commit')}, expected {CURRENT_RELEASE_CANDIDATE}"
+    if rc.get('github_actions_run') != CURRENT_CI_RUN:
+        return False, f"release_status.json github_actions_run is {rc.get('github_actions_run')}, expected {CURRENT_CI_RUN}"
     
-    return True, f"release_status.json references current candidate and CI run 47177740751"
+    return True, f"release_status.json references current candidate and CI run {CURRENT_CI_RUN}"
 
 def check_scientific_freeze_manifest_current():
     """Verify scientific_freeze_manifest.json has current candidate commit and CI run."""
@@ -393,12 +433,12 @@ def check_scientific_freeze_manifest_current():
     with open(sf_path) as f:
         sf = json.load(f)
     
-    if sf.get('final_candidate_commit') != "976241aab89af53b6292ec8c2f416acda833a35e":
-        return False, f"scientific_freeze_manifest.json final_candidate_commit is {sf.get('final_candidate_commit')}, expected 976241aab89af53b6292ec8c2f416acda833a35e"
-    if sf.get('github_actions_run') != "47177740751":
-        return False, f"scientific_freeze_manifest.json github_actions_run is {sf.get('github_actions_run')}, expected 47177740751"
+    if sf.get('final_candidate_commit') != CURRENT_RELEASE_CANDIDATE:
+        return False, f"scientific_freeze_manifest.json final_candidate_commit is {sf.get('final_candidate_commit')}, expected {CURRENT_RELEASE_CANDIDATE}"
+    if sf.get('github_actions_run') != str(CURRENT_CI_RUN):
+        return False, f"scientific_freeze_manifest.json github_actions_run is {sf.get('github_actions_run')}, expected {CURRENT_CI_RUN}"
     
-    return True, f"scientific_freeze_manifest.json references current candidate and CI run 47177740751"
+    return True, f"scientific_freeze_manifest.json references current candidate and CI run {CURRENT_CI_RUN}"
 
 def main():
     checks = [

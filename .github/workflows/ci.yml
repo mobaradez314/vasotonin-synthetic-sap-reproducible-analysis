@@ -2,9 +2,9 @@ name: VASOTONIN Analysis CI
 
 on:
   push:
-    branches: [ verification/fixes-50573c7, release-prep, fix/final-publication-integrity ]
+    branches: [ verification/fixes-50573c7, release-prep, fix/final-publication-integrity, main ]
   pull_request:
-    branches: [ verification/fixes-50573c7, release-prep, fix/final-publication-integrity ]
+    branches: [ verification/fixes-50573c7, release-prep, fix/final-publication-integrity, main ]
 
 jobs:
   verify:
@@ -156,7 +156,7 @@ jobs:
   release-gate:
     needs: [verify, documentation-checks]
     runs-on: ubuntu-latest
-    if: github.ref == 'refs/heads/verification/fixes-50573c7' || github.ref == 'refs/heads/release-prep' || github.ref == 'refs/heads/fix/final-publication-integrity'
+    if: github.ref == 'refs/heads/verification/fixes-50573c7' || github.ref == 'refs/heads/release-prep' || github.ref == 'refs/heads/fix/final-publication-integrity' || github.ref == 'refs/heads/main'
     steps:
     - uses: actions/checkout@v4
 

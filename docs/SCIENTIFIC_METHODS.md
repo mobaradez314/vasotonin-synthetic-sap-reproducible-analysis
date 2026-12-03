@@ -313,13 +313,24 @@ Tolerance:      PASS
 
 | Question | Priority | Suggested Approach |
 |----------|----------|-------------------|
-| How does approximate KR df compare to R mmrm/SAS? | High | Benchmark when R available |
-| What is bias of shifting all vs. missing-only in delta-adjusted? | Medium | Analytical derivation + simulation |
-| How does simplified J2R compare to full conditional longitudinal? | Medium | Implement full J2R for comparison |
-| Can vault retrieval be integrated into CI? | High | Vault API or mounted paths in CI runners |
-| Can model calls be fully logged with hashes? | High | Structured logging + prompt/response hashing |
-| Cross-platform bitwise identity? | Medium | Test on Windows, macOS, ARM64 |
+| **Full mathematical equivalence of Kenward–Roger inference** | High | Formal proof or reference implementation comparison (R mmrm/SAS) |
+| **Independent methodological validation of reference-based J2R imputation** | High | External review of conditional longitudinal imputation + HC3 variance |
+| **Investigation of alternative variance estimators for reference-based MI** | Medium | Information-anchored, bootstrap, or profile likelihood methods |
+| **Cross-platform reproducibility evaluation** | Medium | Test on Windows, macOS, ARM64 |
+| **Prospective verification of Obsidian knowledge grounding** | High | Vault API or mounted paths in CI runners with decision-time retrieval |
+| **Full model call logging with hashes** | High | Structured logging + prompt/response hashing |
+| **Bias of shifting all vs. missing-only in delta-adjusted** | Medium | Analytical derivation + simulation (completed for corrected implementation) |
+
+### Already Completed (Documented for Reference)
+
+| Item | Status | Evidence |
+|------|--------|----------|
+| Independent R `mmrm` reference comparison | ✅ Completed | `audit/independent_statistical_validation/r_mmrm_validation_results.json` |
+| Corrected MNAR pattern-mixture implementation | ✅ Completed | Shifts ONLY originally missing imputed values; 7 controlled fixtures PASS |
+| Conditional longitudinal J2R implementation | ✅ Completed | Full HC3 sandwich variance; Rubin's rules pooling |
+| HC3 variance computation for J2R | ✅ Completed | within_var=3.483, between_var=0.075, total_var=3.561 |
+| Numerical verification and CI qualification | ✅ Completed | 18 adversarial tests, 9 negative tests, 2500-rep simulation all PASS |
 
 ---
 
-*This document corresponds to the executed methods at commit `4e0dac71b967b2b82967bddeeb255b486216b084` (scientific freeze). The release-preparation candidate is `976241aab89af53b6292ec8c2f416acda833a35e`. All implementations are as coded in `src/` and `scripts/`. All deviations are documented in `docs/protocol-deviations.md` and disclosed in `README.md`.*
+*This document corresponds to the executed methods at commit `4e0dac71b967b2b82967bddeeb255b486216b084` (scientific freeze). The release-preparation candidate is `d99bf6480f7c8aa5bbebe700d6861723c3a294b2`. All implementations are as coded in `src/` and `scripts/`. All deviations are documented in `docs/protocol-deviations.md` and disclosed in `README.md`.*

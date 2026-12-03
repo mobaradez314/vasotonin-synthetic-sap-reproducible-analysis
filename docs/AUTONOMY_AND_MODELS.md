@@ -183,4 +183,4 @@ Human: Final Release Authorization
 
 ---
 
-*This document is part of the PROJECT VASOTONIN release evidence package. All claims are verifiable against the repository at commit `976241aab89af53b6292ec8c2f416acda833a35e` (release preparation) with scientific freeze at `4e0dac71b967b2b82967bddeeb255b486216b084`.*
+*This document is part of the PROJECT VASOTONIN release evidence package. All claims are verifiable against the repository at commit `d99bf6480f7c8aa5bbebe700d6861723c3a294b2` (release preparation) with scientific freeze at `4e0dac71b967b2b82967bddeeb255b486216b084`.*

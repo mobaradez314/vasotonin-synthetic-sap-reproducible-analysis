@@ -1,18 +1,49 @@
 {
   "project": "PROJECT VASOTONIN",
   "manifest_purpose": "Current release-candidate artifact inventory",
-  "source_commit": "575782a48b618e461dfe40c8867d76ef7d4c56ee",
+  "source_snapshot_commit": "d99bf6480f7c8aa5bbebe700d6861723c3a294b2",
   "scientific_freeze_commit": "4e0dac71b967b2b82967bddeeb255b486216b084",
-  "generated_at": "2026-12-03T21:25:58.316937Z",
-  "total_files": 59,
-  "total_bytes": 672888,
+  "generated_at": "2026-12-03T22:12:39.543639Z",
+  "total_files": 67,
+  "total_bytes": 1103986,
   "status": "CURRENT_RELEASE_CANDIDATE",
+  "exclusions_documented": {
+    "docs/archive": "Historical superseded reports",
+    ".git": "Git metadata",
+    "results/local_only": "Generated outputs (reproducible from frozen inputs)",
+    "results/simulation": "Generated simulation outputs",
+    "evidence": "Provenance ledgers (not release artifacts)",
+    "audit/rounds": "Historical verification rounds",
+    "audit/final_verification_report.json*": "CI-generated",
+    "audit/artifact_manifest.json": "Historical, not release-candidate",
+    "audit/claim_evidence_matrix.csv": "Updated by CI",
+    "audit/release_status.json": "Updated by CI",
+    "audit/scientific_freeze_manifest.json": "Updated by CI",
+    "audit/independent_challenge_results.json*": "CI-generated",
+    "__pycache__": "Python cache",
+    ".pytest_cache": "Pytest cache",
+    ".venv": "Virtual environment",
+    "venv": "Virtual environment",
+    "*.pyc": "Compiled Python",
+    "audit/release_candidate_manifest.json": "Exclude self"
+  },
+  "mandatory_frozen_inputs_verified": [
+    "inputs/frozen/VASOTONIN_Statistical_Analysis_Plan_v2.docx",
+    "inputs/frozen/VASOTONIN_synthetic_corrected_v2.csv",
+    "inputs/frozen/VASOTONIN_generate_corrected_v2.py"
+  ],
   "files": [
     {
       "path": "CITATION.cff",
       "size_bytes": 993,
-      "sha256": "27f7f4eb2b0568d358098bc6857f41918ab353e3080380cf8f878580dc39b4ad",
+      "sha256": "f454481dcaac279f2c5cbc2fb0f9b6c0caee13adcfc3a3bd7fa66bdceae98b3e",
       "classification": "citation_metadata"
+    },
+    {
+      "path": "Dockerfile",
+      "size_bytes": 628,
+      "sha256": "a8d6c4544d9bf8c54edcc995b2eeb2aa0bb0c43f936a55b1fa4ea537367ac056",
+      "classification": "other"
     },
     {
       "path": "LICENSE",
@@ -22,8 +53,8 @@
     },
     {
       "path": "README.md",
-      "size_bytes": 17410,
-      "sha256": "ed4b5cb4562d487c89c324136592438a68ae2ce32eac4c5045c4f60676d16a9d",
+      "size_bytes": 17434,
+      "sha256": "d144bc6dc171b700f19b15a49b47bbc2bab4667a5f2b825a1f1adc89c0f58fc2",
       "classification": "documentation"
     },
     {
@@ -36,6 +67,18 @@
       "path": "audit/INDEPENDENT_PUBLICATION_REVIEW.md",
       "size_bytes": 5531,
       "sha256": "1511943789a62f17caf46f1bd57f655625d15eb44cce713d992a332783fe9e0a",
+      "classification": "audit_evidence"
+    },
+    {
+      "path": "audit/correction-history.csv",
+      "size_bytes": 2763,
+      "sha256": "6d479155d61f496e452499ee902653616b9e82b7cf8210886d6e5fb7fa22c18f",
+      "classification": "audit_evidence"
+    },
+    {
+      "path": "audit/development_decisions.csv",
+      "size_bytes": 4543,
+      "sha256": "3538d24d6c965d8be671765fa5289d4bf5062d6e5ce2ce9e3ff337e58109f40a",
       "classification": "audit_evidence"
     },
     {
@@ -89,13 +132,13 @@
     {
       "path": "docs/ARCHITECTURE.md",
       "size_bytes": 17031,
-      "sha256": "8b58a0ab3f425cf9274c955d770e4c511dc9520aa0bb6ed4556bdf29be89ff42",
+      "sha256": "afb20951336966a2fa4b74e3f800fd563ea3e2d4fd2787b8852113f24d6c4c59",
       "classification": "documentation"
     },
     {
       "path": "docs/AUTONOMY_AND_MODELS.md",
       "size_bytes": 8626,
-      "sha256": "756b449526afb9657a312d516725db45540dd12e685b97f5448f816847285c56",
+      "sha256": "2f2453cde5966b2c69d5db0939e294e67dc7443077abe0e9d7c065462510ef1e",
       "classification": "documentation"
     },
     {
@@ -106,20 +149,20 @@
     },
     {
       "path": "docs/PROJECT_STORY.md",
-      "size_bytes": 17396,
-      "sha256": "8ca90249878feeb20723755586bdd46442bace78c356e5048e39c9fe3199a374",
+      "size_bytes": 17445,
+      "sha256": "52d689a1529fdce195c3f0c3a52bd9ebfccf6705df076ac6c10241967c4564f6",
       "classification": "documentation"
     },
     {
       "path": "docs/REPRODUCIBILITY.md",
-      "size_bytes": 12367,
-      "sha256": "e7c27f46b941d683437645b32deb41885a2ab3243bebea23c52be7a5c31f110a",
+      "size_bytes": 12401,
+      "sha256": "ac59fdc8752a28546470d79bbbff7cedcd449d1e0dc8a0be1ad934747c90a8da",
       "classification": "documentation"
     },
     {
       "path": "docs/SCIENTIFIC_METHODS.md",
-      "size_bytes": 15343,
-      "sha256": "a1b6de6580576d53be129a487cae1b75a87d6a04c175a4f864f6780fe83d52d2",
+      "size_bytes": 16431,
+      "sha256": "e38a0ad198aaff1781d3fe0b4d71e2e3d67293a4613cf9c7d5d0396cf4ca8c2c",
       "classification": "documentation"
     },
     {
@@ -159,10 +202,34 @@
       "classification": "documentation"
     },
     {
+      "path": "inputs/frozen/VASOTONIN_Statistical_Analysis_Plan_v2.docx",
+      "size_bytes": 49219,
+      "sha256": "fcc0fe23b3518b3c5591d0d2d4b50d658f7a95ac04186b335dff9a585fdbf78a",
+      "classification": "frozen_input_sap"
+    },
+    {
       "path": "inputs/frozen/VASOTONIN_generate_corrected_v2.py",
       "size_bytes": 13510,
       "sha256": "bc409122d2ffc8a5541b4e01313698084211df4246004d419cb96c14fbe85e5c",
       "classification": "frozen_input_generator"
+    },
+    {
+      "path": "inputs/frozen/VASOTONIN_synthetic_corrected_v2.csv",
+      "size_bytes": 120318,
+      "sha256": "82abced9da313661308b71d27e2c9164b06229cec45264fb19678d52beaf50fd",
+      "classification": "frozen_input_dataset"
+    },
+    {
+      "path": "inputs/frozen/VASOTONIN_synthetic_corrected_v2.csv.regen",
+      "size_bytes": 120318,
+      "sha256": "82abced9da313661308b71d27e2c9164b06229cec45264fb19678d52beaf50fd",
+      "classification": "inputs"
+    },
+    {
+      "path": "inputs/frozen/vasotonin_synthetic_corrected.csv",
+      "size_bytes": 120318,
+      "sha256": "82abced9da313661308b71d27e2c9164b06229cec45264fb19678d52beaf50fd",
+      "classification": "inputs"
     },
     {
       "path": "inputs/manifest.json",
@@ -198,7 +265,7 @@
       "path": "requirements_spec.json",
       "size_bytes": 20714,
       "sha256": "9ea8c6fb4a761d58916f35d9ec5f4766630adc603fe7ff0a60a0bc0be9113a0c",
-      "classification": "other"
+      "classification": "dependencies_detailed"
     },
     {
       "path": "results/comparison/manifest.json",
@@ -214,14 +281,14 @@
     },
     {
       "path": "scripts/documentation_consistency_check.py",
-      "size_bytes": 21025,
-      "sha256": "9ac0d92cd04ea468374920d09c0758a0e1919843bde96e7b01c528c42db3abf2",
+      "size_bytes": 23024,
+      "sha256": "7a569df56c48fc3a40877aa04211ededb9cfd04aec1ecd3ad6fba1a3a1307701",
       "classification": "scripts"
     },
     {
       "path": "scripts/documentation_negative_tests.py",
-      "size_bytes": 11873,
-      "sha256": "a31ba5c8735a79badad3ac9e330fe5fc29cf6f12d98fd5fd15a9d91f206b459a",
+      "size_bytes": 14850,
+      "sha256": "ce111677444ff47219bb03533cf0f551929a7864330808ca5050d1874f213e4f",
       "classification": "scripts"
     },
     {
@@ -232,8 +299,8 @@
     },
     {
       "path": "scripts/generate_release_manifest.py",
-      "size_bytes": 5795,
-      "sha256": "5b7b97cacc347f0dce47051d6827f768c9b6dcd0d340f0f073da9b4d4809ffb9",
+      "size_bytes": 8709,
+      "sha256": "80802041a970098a9ad87f4e47abefd42290da23cc5962443080fd0710d71e29",
       "classification": "scripts"
     },
     {
@@ -258,6 +325,12 @@
       "path": "scripts/negative_test_suite.py",
       "size_bytes": 16811,
       "sha256": "4297d91bcb5514e8db2cb4f2f24bc417ce823b83892e4bc24f742e1ad6d3053d",
+      "classification": "scripts"
+    },
+    {
+      "path": "scripts/r_validation_mmrM.R",
+      "size_bytes": 3906,
+      "sha256": "4326a54a8dd7fef9d509fddf707b4e7b7bfce515757834c29425cdcbb51bc6eb",
       "classification": "scripts"
     },
     {

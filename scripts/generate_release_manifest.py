@@ -9,7 +9,7 @@ from datetime import datetime, timezone
 
 REPO_ROOT = Path(__file__).parent.parent
 
-# Files to include in release candidate manifest
+# Files to include in release candidate manifest - use git tracked files for completeness
 INCLUDE_PATTERNS = [
     "*.md",
     "*.json",
@@ -18,41 +18,45 @@ INCLUDE_PATTERNS = [
     "*.yaml",
     "*.txt",
     "*.cff",
+    "*.docx",
+    "*.csv",
     "LICENSE",
+    "SECURITY.md",
 ]
 
-# Paths to exclude
+# Paths to exclude with rationale
 EXCLUDE_PATHS = [
-    "docs/archive",
-    ".git",
-    "results/local_only",
-    "results/simulation",
-    "evidence",
-    "audit/rounds",
-    "audit/final_verification_report.json",  # CI-generated
-    "audit/final_verification_report.json*",  # CI-generated
-    "audit/artifact_manifest.json",  # Historical, not release-candidate
-    "audit/claim_evidence_matrix.csv",  # Updated by CI
-    "audit/release_status.json",  # Updated by CI
-    "audit/scientific_freeze_manifest.json",  # Updated by CI
-    "audit/independent_challenge_results.json",  # CI-generated
-    "audit/independent_challenge_results.json*",  # CI-generated
-    "__pycache__",
-    ".pytest_cache",
-    ".venv",
-    "venv",
-    "*.pyc",
-    "audit/release_candidate_manifest.json",  # Exclude self
+    "docs/archive",                    # Historical superseded reports
+    ".git",                            # Git metadata
+    "results/local_only",              # Generated outputs (reproducible from frozen inputs)
+    "results/simulation",              # Generated simulation outputs
+    "evidence",                        # Provenance ledgers (not release artifacts)
+    "audit/rounds",                    # Historical verification rounds
+    "audit/final_verification_report.json",     # CI-generated
+    "audit/final_verification_report.json*",    # CI-generated
+    "audit/artifact_manifest.json",    # Historical, not release-candidate
+    "audit/claim_evidence_matrix.csv", # Updated by CI
+    "audit/release_status.json",       # Updated by CI
+    "audit/scientific_freeze_manifest.json",    # Updated by CI
+    "audit/independent_challenge_results.json", # CI-generated
+    "audit/independent_challenge_results.json*", # CI-generated
+    "__pycache__",                     # Python cache
+    ".pytest_cache",                   # Pytest cache
+    ".venv",                           # Virtual environment
+    "venv",                            # Virtual environment
+    "*.pyc",                           # Compiled Python
+    "audit/release_candidate_manifest.json",    # Exclude self
 ]
 
 # Classification mapping
 CLASSIFICATION = {
     "README.md": "documentation",
     "LICENSE": "license",
-    "CITATION.cff": "citation_metadata",
     "SECURITY.md": "security_policy",
+    "CITATION.cff": "citation_metadata",
     ".github/workflows/ci.yml": "ci_configuration",
     "requirements.txt": "dependencies",
+    "requirements_spec.json": "dependencies_detailed",
     "config/analysis.yaml": "analysis_configuration",
     "config/local_only.yaml": "analysis_configuration",
     "config/seeds.yaml": "analysis_configuration",
@@ -63,6 +67,13 @@ CLASSIFICATION = {
     "inputs/frozen/VASOTONIN_generate_corrected_v2.py": "frozen_input_generator",
     "inputs/manifest.json": "input_manifest",
 }
+
+# Mandatory frozen inputs that must be present
+MANDATORY_FROZEN_INPUTS = [
+    "inputs/frozen/VASOTONIN_Statistical_Analysis_Plan_v2.docx",
+    "inputs/frozen/VASOTONIN_synthetic_corrected_v2.csv",
+    "inputs/frozen/VASOTONIN_generate_corrected_v2.py",
+]
 
 def get_classification(path_str):
     """Get artifact classification."""
@@ -119,56 +130,93 @@ def get_git_commit():
     except:
         return "unknown"
 
+def get_git_tracked_files():
+    """Get all git-tracked files for comprehensive inventory."""
+    try:
+        result = subprocess.run(
+            ["git", "ls-files"],
+            cwd=REPO_ROOT, capture_output=True, text=True, check=True
+        )
+        return set(line.strip() for line in result.stdout.strip().split('\n') if line.strip())
+    except:
+        return set()
+
 def main():
-    # Collect files (use set to deduplicate)
+    # Collect files using both patterns and git-tracked files for completeness
     seen_paths = set()
     files = []
     total_bytes = 0
     
-    for pattern in INCLUDE_PATTERNS:
-        for path in REPO_ROOT.rglob(pattern):
-            if not path.is_file():
-                continue
-            if should_exclude(path):
-                continue
-            rel_path = path.relative_to(REPO_ROOT)
-            path_str = str(rel_path)
-            
-            # Deduplicate
-            if path_str in seen_paths:
-                continue
-            seen_paths.add(path_str)
-            
-            size, sha256 = get_file_info(path)
-            if size is None:
-                print(f"Warning: Could not read {path_str}: {sha256}")
-                continue
-            
-            classification = get_classification(path_str)
-            
-            files.append({
-                "path": path_str,
-                "size_bytes": size,
-                "sha256": sha256,
-                "classification": classification
-            })
-            total_bytes += size
+    # First, get all git-tracked files
+    git_files = get_git_tracked_files()
     
-    # Sort by path for reproducibility
-    files.sort(key=lambda x: x["path"])
+    # Then filter by our include patterns and exclusions
+    for path_str in sorted(git_files):
+        path = REPO_ROOT / path_str
+        if not path.is_file():
+            continue
+        if should_exclude(path):
+            continue
+        
+        # Deduplicate
+        if path_str in seen_paths:
+            continue
+        seen_paths.add(path_str)
+        
+        size, sha256 = get_file_info(path)
+        if size is None:
+            print(f"Warning: Could not read {path_str}: {sha256}")
+            continue
+        
+        classification = get_classification(path_str)
+        
+        files.append({
+            "path": path_str,
+            "size_bytes": size,
+            "sha256": sha256,
+            "classification": classification
+        })
+        total_bytes += size
     
-    # Get current commit
+    # Verify mandatory frozen inputs are present
+    missing_frozen = [f for f in MANDATORY_FROZEN_INPUTS if f not in seen_paths]
+    if missing_frozen:
+        print(f"ERROR: Missing mandatory frozen inputs: {missing_frozen}")
+        return 1
+    
+    # Get current commit (source snapshot, not self-referential future commit)
     current_commit = get_git_commit()
     
     manifest = {
         "project": "PROJECT VASOTONIN",
         "manifest_purpose": "Current release-candidate artifact inventory",
-        "source_commit": current_commit,
+        "source_snapshot_commit": current_commit,  # Snapshot commit, not self-referential
         "scientific_freeze_commit": "4e0dac71b967b2b82967bddeeb255b486216b084",
         "generated_at": datetime.now(timezone.utc).isoformat().replace("+00:00", "Z"),
         "total_files": len(files),
         "total_bytes": total_bytes,
         "status": "CURRENT_RELEASE_CANDIDATE",
+        "exclusions_documented": {
+            "docs/archive": "Historical superseded reports",
+            ".git": "Git metadata",
+            "results/local_only": "Generated outputs (reproducible from frozen inputs)",
+            "results/simulation": "Generated simulation outputs",
+            "evidence": "Provenance ledgers (not release artifacts)",
+            "audit/rounds": "Historical verification rounds",
+            "audit/final_verification_report.json*": "CI-generated",
+            "audit/artifact_manifest.json": "Historical, not release-candidate",
+            "audit/claim_evidence_matrix.csv": "Updated by CI",
+            "audit/release_status.json": "Updated by CI",
+            "audit/scientific_freeze_manifest.json": "Updated by CI",
+            "audit/independent_challenge_results.json*": "CI-generated",
+            "__pycache__": "Python cache",
+            ".pytest_cache": "Pytest cache",
+            ".venv": "Virtual environment",
+            "venv": "Virtual environment",
+            "*.pyc": "Compiled Python",
+            "audit/release_candidate_manifest.json": "Exclude self"
+        },
+        "mandatory_frozen_inputs_verified": MANDATORY_FROZEN_INPUTS,
         "files": files
     }
     
@@ -180,7 +228,10 @@ def main():
     print(f"Generated manifest: {manifest_path}")
     print(f"Total files: {len(files)}")
     print(f"Total bytes: {total_bytes}")
-    print(f"Source commit: {current_commit}")
+    print(f"Source snapshot commit: {current_commit}")
+    print(f"Mandatory frozen inputs verified: {len(MANDATORY_FROZEN_INPUTS)}")
+    return 0
 
 if __name__ == "__main__":
-    main()
+    import sys
+    sys.exit(main())

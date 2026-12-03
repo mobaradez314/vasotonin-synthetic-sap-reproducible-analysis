@@ -1,12 +1,13 @@
 {
   "scientific_freeze_date": "2026-12-03",
   "repository": "mobaradez314/vasotonin-synthetic-sap-reproducible-analysis",
-  "final_candidate_commit": "976241aab89af53b6292ec8c2f416acda833a35e",
+  "final_candidate_commit": "d99bf6480f7c8aa5bbebe700d6861723c3a294b2",
   "branch": "fix/final-publication-integrity",
-  "github_actions_run": "47177740751",
+  "github_actions_run": "47208350433",
   "github_actions_conclusion": "success",
   "jobs": {
     "verify": "SUCCESS",
+    "documentation-checks": "SUCCESS",
     "release-gate": "SUCCESS"
   },
   "immutable_r11_checkpoint": "50573c73f261323e055582e28aa81196b7bc8346",
@@ -167,9 +168,9 @@
   "infographic_data_contract": {
     "project_title": "PROJECT VASOTONIN: Autonomous Clinical Trial Intelligence",
     "subtitle": "An independently inspectable experiment in autonomous statistical analysis, scientific verification and reproducible research using entirely synthetic clinical-trial data.",
-    "candidate_commit": "976241aab89af53b6292ec8c2f416acda833a35e",
+    "candidate_commit": "d99bf6480f7c8aa5bbebe700d6861723c3a294b2",
     "branch": "fix/final-publication-integrity",
-    "github_actions_run": "47177740751",
+    "github_actions_run": "47208350433",
     "primary_result": {
       "endpoint": "Week 12 SBP change from baseline",
       "estimate_mmHg": -3.389,

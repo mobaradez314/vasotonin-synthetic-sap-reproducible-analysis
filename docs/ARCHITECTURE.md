@@ -52,7 +52,7 @@ graph TB
     subgraph "EVIDENCE & RELEASE"
         AUD[audit/\nMatrices, Status, Decisions]
         EVD[evidence/\nProvenance Ledgers]
-        CI[GitHub Actions CI\nRun #47177740751]
+        CI[GitHub Actions CI\nRun #47208350433]
         REL[Release Gate\nrelease-gate job]
     end
 
@@ -439,7 +439,7 @@ jobs:
       - Fail if final_disposition != "QUALIFIED"
 ```
 
-**Successful Run:** #47177740751 (commit `976241aab89af53b6292ec8c2f416acda833a35e`)
+**Successful Run:** #47208350433 (commit `d99bf6480f7c8aa5bbebe700d6861723c3a294b2`)
 
 ---
 
@@ -475,4 +475,4 @@ jobs:
 
 ---
 
-*This architecture document corresponds to the executed system at commit `976241aab89af53b6292ec8c2f416acda833a35e` (release preparation) with scientific freeze at `4e0dac71b967b2b82967bddeeb255b486216b084`. All components, dependencies, and verification controls are as implemented.*
+*This architecture document corresponds to the executed system at commit `d99bf6480f7c8aa5bbebe700d6861723c3a294b2` (release preparation) with scientific freeze at `4e0dac71b967b2b82967bddeeb255b486216b084`. All components, dependencies, and verification controls are as implemented.*
