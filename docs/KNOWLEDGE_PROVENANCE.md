@@ -1,192 +1,50 @@
-# PROJECT VASOTONIN: Knowledge Provenance Documentation
+# Knowledge provenance: intended versus demonstrated
 
-*Honest accounting of what scientific knowledge sources were used, how they were accessed, and what was actually retrieved vs. intended.*
+## Finding
 
----
+The original LOCAL_ONLY experiment intended that the AI agent would make scientific-method decisions informed by two existing, read-only Obsidian vaults. **The available repository evidence does not establish that the agent retrieved and used specific vault notes when making those decisions.** This is a material limitation, not evidence that the vaults lack scientific content.
 
-## Executive Summary
+The statistical pipeline can be executed in GitHub Actions without either private vault. That proves software reproducibility in that environment; it **does not prove** that the agent used the vaults during the earlier development process, nor does the absence of a retrieval step in `run_all.py` rule out unrecorded research during development.
 
-| Aspect | Intended | Demonstrated |
-|--------|----------|--------------|
-| **Vault Access** | Two Obsidian vaults (`hermes-second-brain`, `hermes-wiki`) in LOCAL_ONLY mode | CI environment: **zero vault access**; Local: partial, not integrated into decision pipeline |
-| **Retrieval Mechanism** | Semantic + graph traversal (metadata → semantic → 1-2 hop wikilink/backlink) | Not established in executed pipeline |
-| **Source Grounding** | Every methodological decision traced to vault source | Methodology from frozen SAP + standard references (ICH E9(R1), FDA, EMA) |
-| **Scientific Contribution** | Vault-informed decisions | No evidence vault retrieval informed decisions |
+## Vault identity and corpus
 
-**Bottom Line:** The intended two-vault LOCAL_ONLY scientific knowledge experiment **did not establish authentic methodological retrieval** in the executed pipeline. The source-evidence ledger documents *intended* queries, but retrieval was not established in the executed pipeline in a verifiable way.
+The authoritative user-maintained vaults are `hermes-second-brain` and `hermes-wiki`, stored in the user's Windows Documents directory. Private absolute paths are intentionally omitted from this public document.
 
----
+A separately inspected, Markdown-only snapshot contained **250 Markdown notes** in `hermes-second-brain` and **3,161 Markdown notes** in `hermes-wiki` (3,411 total). These inventory numbers describe that snapshot, not an independently verified live filesystem census. Both collections include material related to statistics or clinical research; incidental keyword matches must not be mistaken for validated methodological evidence. The primary vault has a more structured and curated scientific ingestion history; the older wiki is more heterogeneous and includes extensive archival material.
 
-## Vault Identities and Read-Only Availability
+Previous agent reports described an empty Linux-home `hermes-second-brain` directory and a single unrelated document in `hermes-wiki`. Those inspected paths were not demonstrated to identify the two authoritative Windows-hosted vaults. **Those reports cannot support a conclusion that the actual vaults contain zero clinical-trial knowledge.**
 
-### `hermes-second-brain`
-- **Path:** `/mnt/c/Users/Marc-Olivier Baradez/Documents/hermes-second-brain/`
-- **Domains:** clinical-statistics, clinical-trials, biotech-cgt, regulations-policy, digital-twins
-- **Maturity:** Mature (50+ domain notes)
-- **CI Availability:** ❌ **NOT AVAILABLE** (Windows-host path, not accessible in GitHub Actions Ubuntu runners)
-- **Local Availability:** ✅ Available on development machine
+## What can and cannot be claimed
 
-### `hermes-wiki`
-- **Path:** `/mnt/c/Users/Marc-Olivier Baradez/Documents/hermes-wiki/`
-- **Domains:** clinical-statistics, clinical-trials, regulations-policy
-- **Maturity:** Early (1 domain note)
-- **Content:** Single paper: *"Data Lineage Inference: Uncovering Privacy Vulnerabilities of Dataset Pruning"* (CS/ML privacy — **NOT clinical trials**)
-- **CI Availability:** ❌ **NOT AVAILABLE**
-- **Local Availability:** ✅ Available on development machine
+| Assertion | Evidence status |
+| --- | --- |
+| Frozen SAP and synthetic dataset were available | Supported by tracked input files and SHA256 checks |
+| The analysis runs in CI without private vaults | Supported by GitHub Actions execution |
+| The author maintained two existing Obsidian knowledge collections | Supported by the independently inspected snapshot |
+| Particular vault notes informed specific algorithm decisions | **NOT DEMONSTRATED** |
+| Six historical queries retrieved twelve notes and informed implementation | **UNVERIFIED historical ledger claims**; no source-bound retrieval receipts, exact note paths/hashes and decision-time linkage established |
+| The vaults were scientifically empty | **CONTRADICTED** by the independent snapshot |
+| The AI model relied exclusively on the SAP and vault content | **NOT DEMONSTRABLE**; pretrained knowledge cannot be isolated by instruction alone |
+| No private notes are exposed by the release | Must be checked through a Git history and artifact privacy audit, not inferred from CI success |
 
----
+## Interpretation of the historical source ledger
 
-## Retrieval Audit Trail (Source Evidence Ledger)
+The files `docs/source-evidence-ledger.csv` and `docs/SOURCE_EVIDENCE_LEDGER.md` are **historical self-reported records**, not independently validated scientific retrieval receipts. In particular, publication-like titles and retrieval timestamps must not be treated as proof that named material was retrieved from a particular vault at that time. The files are retained to show what the agent reported and what the experiment failed to substantiate, not as proof of scientific source attribution.
 
-The following queries were documented as *intended* for the LOCAL_ONLY knowledge experiment. They were executed locally during development but **not in the CI pipeline** and **not integrated into the decision-making pipeline** in a verifiable way.
+Similarly, citing standards or named papers within the SAP does not prove those works were independently consulted or that the source texts were in the allowed vaults.
 
-| Timestamp | Query | Vault | Results | Action |
-|-----------|-------|-------|---------|--------|
-| 2026-11-23T16:15:00 | MMRM Kenward-Roger | hermes-second-brain | 3 domain notes | Used for primary model spec |
-| 2026-11-23T16:15:30 | MI Rubin rules Barnard-Rubin | hermes-second-brain | 2 domain notes | Used for MI pooling |
-| 2026-11-23T16:16:00 | MNAR delta J2R | hermes-second-brain | 2 domain notes | Used for sensitivity |
-| 2026-11-23T16:16:30 | Fixed-sequence gatekeeping | hermes-second-brain | 1 domain note | Used for multiplicity |
-| 2026-11-23T16:17:00 | Responder marginal standardization | hermes-second-brain | 1 domain note | Used for responder |
-| 2026-11-23T16:17:30 | Subgroup interaction Wald | hermes-second-brain | 1 domain note | Used for subgroups |
+## Model and autonomy qualification
 
-**Total:** 6 queries, 12 domain notes retrieved from `hermes-second-brain`; 0 from `hermes-wiki`.
+The configured primary model was GPT-6 Astra through `openai-codex`; a Nemotron 550B fallback was reported for scientific work. Complete per-call model attribution has not been demonstrated. The software and AI-agent autonomy claims must distinguish logged events, agent self-report and externally verified repository outcomes.
 
----
+## Reproducibility boundary
 
-## Evidence Retrieved by Topic
+An external reviewer can rerun the **frozen computational analysis** without private vaults. The reviewer cannot independently replay or confirm the historic knowledge-retrieval decisions from the published repo. This is a meaningful gap in the original scientific-knowledge-grounding hypothesis.
 
-### MMRM Methodology
-| Source | Vault | Domain | Section | Relevance | Confidence |
-|--------|-------|--------|---------|-----------|------------|
-| ICH E9(R1) Addendum | hermes-second-brain | regulations-policy | Estimand framework | Primary estimand definition | High |
-| Mallinckrodt et al. 2012 | hermes-second-brain | clinical-statistics | MMRM for longitudinal | Primary model specification | High |
-| Lu et al. 2009 | hermes-second-brain | clinical-statistics | Kenward-Roger df | DF method (not implemented) | High |
-| FDA Guidance 2017 | hermes-second-brain | regulations-policy | Missing data | MAR assumption, sensitivity | High |
+## Appropriate public description
 
-### Multiple Imputation
-| Source | Vault | Domain | Section | Relevance | Confidence |
-|--------|-------|--------|---------|-----------|------------|
-| Rubin 1987 | hermes-second-brain | clinical-statistics | MI theory | Rubin's rules pooling | High |
-| White et al. 2011 | hermes-second-brain | clinical-statistics | MICE implementation | PMM, chained equations | High |
-| Barnard & Rubin 1999 | hermes-second-brain | clinical-statistics | Small-sample df | Barnard-Rubin df (unstable here) | Medium |
+> PROJECT VASOTONIN demonstrates an AI-agent-assisted, reproducible software and statistical-analysis workflow using a fully synthetic clinical-trial dataset. Its original LOCAL_ONLY knowledge-grounding objective was **not conclusively demonstrated**. The underlying vaults were not empty, but the repository does not supply sufficient decision-time provenance to prove which vault information influenced the implementation. The statistical methodology also contains disclosed approximations. The project is not validated for clinical deployment.
 
-### MNAR Sensitivity
-| Source | Vault | Domain | Section | Relevance | Confidence |
-|--------|-------|--------|---------|-----------|------------|
-| Carpenter et al. 2007 | hermes-second-brain | clinical-statistics | Delta-adjusted MI | Delta sensitivity grid | High |
-| NRC 2010 | hermes-second-brain | regulations-policy | Reference-based | Jump-to-reference | High |
-| EMA Guideline 2010 | hermes-second-brain | regulations-policy | MNAR methods | Tipping point | High |
+## Future controlled experiment
 
-### Multiplicity
-| Source | Vault | Domain | Section | Relevance | Confidence |
-|--------|-------|--------|---------|-----------|------------|
-| Dmitrienko et al. 2009 | hermes-second-brain | clinical-statistics | Fixed-sequence | FWER control | High |
-| FDA Multiplicity 2017 | hermes-second-brain | regulations-policy | Gatekeeping | Fixed-sequence | High |
-
-### Responder Analysis
-| Source | Vault | Domain | Section | Relevance | Confidence |
-|--------|-------|--------|---------|-----------|------------|
-| ICH E9(R1) | hermes-second-brain | regulations-policy | Binary endpoints | Responder definition | High |
-| FDA Enrichment 2019 | hermes-second-brain | regulations-policy | Responder analysis | Marginal standardization | Medium |
-
-### Subgroup/Site Analysis
-| Source | Vault | Domain | Section | Relevance | Confidence |
-|--------|-------|--------|---------|-----------|------------|
-| ICH E9(R1) | hermes-second-brain | regulations-policy | Subgroups | Interaction tests | High |
-| Wang et al. 2007 | hermes-second-brain | clinical-statistics | Site effects | Fixed/random site | Medium |
-
----
-
-## Evidence Gaps (LOCAL_ONLY)
-
-| Topic | Gap Description | Resolution |
-|-------|----------------|------------|
-| Kenward-Roger df implementation | No Python implementation found in vaults | Used residual df approximation; documented as deviation |
-| Full MICE chained equations | Only PMM examples for continuous outcomes | Simplified MI for SBP/DBP Week 12 only |
-| Responder MI with logistic | No binary MI examples in vaults | Complete-case logistic regression only |
-| Compound symmetry vs unstructured | Limited comparison in vaults | Tested both in independent verification |
-| Site random effects | No Python mixed model examples | Fixed effects only; noted as exploratory |
-
----
-
-## Conflicts Identified
-
-| Topic | Source A | Source B | Conflict | Resolution |
-|-------|----------|----------|----------|------------|
-| Kenward-Roger vs Satterthwaite | FDA prefers KR | Some texts suggest Satterthwaite for small samples | Both acceptable per SAP | KR preferred; neither fully implemented |
-
----
-
-## Evidence Quality Assessment
-
-| Source Type | Count | Mean Confidence | Notes |
-|-------------|-------|-----------------|-------|
-| Regulatory guidance (ICH, FDA, EMA) | 6 | High | Authoritative |
-| Peer-reviewed methods papers | 8 | High | Established methodology |
-| Textbook/handbook chapters | 3 | High | Foundational |
-| Vault domain notes | 12 | Variable | Provisional status noted |
-
----
-
-## Leakage Check
-
-- ✅ No web search performed
-- ✅ No external API calls
-- ✅ No private vault content exported beyond citation metadata
-- ✅ No participant-level data sent externally
-- ✅ No credentials or personal information exposed
-
----
-
-## Why Retrieval Was Not Established in Executed Pipeline
-
-1. **CI Environment Limitation:** GitHub Actions runners (Ubuntu) cannot access Windows-host filesystem paths (`/mnt/c/Users/...`). The vaults are only available on the development machine.
-
-2. **No Retrieval Integration:** The pipeline scripts (`validate.py`, `primary.py`, `endpoints.py`, etc.) do not contain vault retrieval logic. They implement methods directly from the frozen SAP and standard references.
-
-3. **Ledger Documents Intent, Not Execution:** The source-evidence ledger (`docs/source-evidence-ledger.csv`) documents *what queries were planned* during development, not what was retrieved during pipeline execution.
-
-4. **Methodology Source:** All methodological decisions trace to:
-   - Frozen SAP v2.0 (authoritative)
-   - Standard regulatory references (ICH E9(R1), FDA, EMA guidance)
-   - Standard statistical texts (Rubin 1987, Mallinckrodt 2012, etc.)
-
----
-
-## What Cannot Be Inferred
-
-| Claim | Status | Reason |
-|-------|--------|--------|
-| "Vault knowledge informed the MMRM implementation" | **NOT DEMONSTRATED** | No retrieval logic in pipeline; CI has no vault access |
-| "Vault knowledge informed the MI implementation" | **NOT DEMONSTRATED** | Same |
-| "Vault knowledge informed the MNAR sensitivity" | **NOT DEMONSTRATED** | Same |
-| "The vaults contain no relevant clinical trial knowledge" | **NOT PROVEN** | `hermes-second-brain` has relevant domains; just not accessed in CI |
-| "Pretrained LLM knowledge was excluded" | **FALSE** | Model fallback (Nemotron) has pretrained scientific knowledge |
-
----
-
-## Honest Disclosure Statement
-
-> **The intended two-vault LOCAL_ONLY scientific knowledge experiment did not establish authentic methodological retrieval in the executed pipeline. The source-evidence ledger documents intended queries, but retrieval was not established in the executed pipeline in a verifiable way. All methodological decisions trace to the frozen SAP v2.0 and standard references (ICH E9(R1), FDA, EMA). No private vault content leaked to GitHub.**
-
-This disclosure is reflected in:
-- `README.md` (Limitations section)
-- `docs/KNOWLEDGE_PROVENANCE.md` (this document)
-- `docs/SOURCE_EVIDENCE_LEDGER.md` (retrieval audit trail)
-- `audit/release_status.json` (knowledge_provenance: "NOT_DEMONSTRATED")
-
----
-
-## Recommendations for Future Work
-
-| Area | Recommendation |
-|------|----------------|
-| Vault access in CI | Mount vault paths or use vault API accessible from CI runners |
-| Retrieval integration | Add explicit retrieval step in pipeline with logged queries/results |
-| Retrieval verification | Hash retrieved content; include in evidence ledger |
-| Knowledge attribution | Tag each implementation decision with source (SAP / Vault / Standard Ref / Agent) |
-| Model provenance | Structured logging of every model call with prompt/response hashes |
-
----
-
-*This document is part of the PROJECT VASOTONIN release evidence package. All claims are verifiable against the repository at commit `4fc5d0082834df44b22d48e4ffdd4bb38b57eb50`.*
+A later study could freeze the two vaults with source hashes, record retrieval and reasoning events before each implementation decision, preserve exact note identities and section-level excerpts or hashes, separately label SAP versus vault support, and independently test performance against an agent without vault access. Such a study must not rewrite the historic VASOTONIN evidence.
