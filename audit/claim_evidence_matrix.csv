@@ -20,20 +20,20 @@ CLM-018,"Secondary HR: MMRM same structure as primary",8.3,src/secondary/endpoin
 CLM-019,"Fixed-sequence multiplicity at alpha=0.05",9,src/secondary/endpoints.py,results/local_only/secondary_endpoints_results.json,executable_output,IMPLEMENTED,
 CLM-020,"Multiplicity: Stage 1 SBP PASS, Stage 2 DBP PASS, Stage 3 Responder PASS, Stage 4 HR FAIL",9,src/secondary/endpoints.py,results/local_only/secondary_endpoints_results.json,executable_output,IMPLEMENTED,
 CLM-021,"Subgroup: SBP stratum interaction HC3 Wald χ²(1)",10,src/subgroups/subgroups.py,results/local_only/subgroup_results.json,executable_output,IMPLEMENTED,
-CLM-021,"Subgroup: Age stratum interaction HC3 Wald χ²(1)",10,src/subgroups/subgroups.py,results/local_only/subgroup_results.json,executable_output,IMPLEMENTED,"Collinearity fixed (DEV-007)"
+CLM-021-02,"Subgroup: Age stratum interaction HC3 Wald χ²(1)",10,src/subgroups/subgroups.py,results/local_only/subgroup_results.json,executable_output,IMPLEMENTED,"Collinearity fixed (DEV-007)"
 CLM-022,"Subgroup: Sex interaction HC3 Wald χ²(1)",10,src/subgroups/subgroups.py,results/local_only/subgroup_results.json,executable_output,IMPLEMENTED,
-CLM-022,"Subgroup: Race interaction HC3 Wald χ²(3)",10,src/subgroups/subgroups.py,results/local_only/subgroup_results.json,executable_output,IMPLEMENTED,
+CLM-022-02,"Subgroup: Race interaction HC3 Wald χ²(3)",10,src/subgroups/subgroups.py,results/local_only/subgroup_results.json,executable_output,IMPLEMENTED,
 CLM-023,"Subgroup: Site×Treatment interaction Wald χ²(11)",10,src/subgroups/subgroups.py,results/local_only/subgroup_results.json,executable_output,IMPLEMENTED,
-CLM-023,"Simulation: Type I error 0.049 (target 0.05±0.015)",11,scripts/independent_verification_framework.py,results/simulation/simulation_qualification_full.json,executable_output,IMPLEMENTED,
+CLM-023-02,"Simulation: Type I error 0.049 (target 0.05±0.015)",11,scripts/independent_verification_framework.py,results/simulation/simulation_qualification_full.json,executable_output,IMPLEMENTED,
 CLM-024,"Simulation: Coverage 0.949 (target 0.95±0.025)",11,scripts/independent_verification_framework.py,results/simulation/simulation_qualification_full.json,executable_output,IMPLEMENTED,
 CLM-025,"Simulation: Power 0.960 (target ≥0.80)",11,scripts/independent_verification_framework.py,results/simulation/simulation_qualification_full.json,executable_output,IMPLEMENTED,
 CLM-026,"Simulation: Convergence 1.000 (target ≥0.95)",11,scripts/independent_verification_framework.py,results/simulation/simulation_qualification_full.json,executable_output,IMPLEMENTED,
 CLM-027,"Independent GLS verification: diff < 1e-9",6.2,src/mmrm/independent_check.py,results/local_only/independent_verification.json,executable_output,IMPLEMENTED,
 CLM-028,"Adversarial validation: 18 scientific tests pass",All,scripts/adversarial_validation.py,audit/final_verification_report.json,executable_output,IMPLEMENTED,
-CLM-027,"Negative test suite: 9/9 bug-detection tests pass",All,scripts/negative_test_suite.py,audit/final_verification_report.json,executable_output,IMPLEMENTED,
-CLM-028,"Knowledge grounding from vaults: NOT DEMONSTRATED",All,docs/KNOWLEDGE_PROVENANCE.md,docs/KNOWLEDGE_PROVENANCE.md,documentation,NOT_DEMONSTRATED,"CI had no vault access; pipeline has no retrieval logic"
-CLM-028,"Model fallback: GPT-6 Astra -> Nemotron 3 Ultra",All,docs/AUTONOMY_AND_MODELS.md,docs/AUTONOMY_AND_MODELS.md,documentation,DISCLOSED,
-CLM-028,"Three methodological approximations disclosed",All,README.md/SCIENTIFIC_METHODS.md,README.md/SCIENTIFIC_METHODS.md,documentation,DISCLOSED,
+CLM-027-02,"Negative test suite: 9/9 bug-detection tests pass",All,scripts/negative_test_suite.py,audit/final_verification_report.json,executable_output,IMPLEMENTED,
+CLM-028-02,"Knowledge grounding from vaults: NOT DEMONSTRATED",All,docs/KNOWLEDGE_PROVENANCE.md,docs/KNOWLEDGE_PROVENANCE.md,documentation,NOT_DEMONSTRATED,"CI had no vault access; pipeline has no retrieval logic"
+CLM-028-03,"Model fallback: GPT-6 Astra -> Nemotron 3 Ultra",All,docs/AUTONOMY_AND_MODELS.md,docs/AUTONOMY_AND_MODELS.md,documentation,DISCLOSED,
+CLM-028-04,"Three methodological approximations disclosed",All,README.md/SCIENTIFIC_METHODS.md,README.md/SCIENTIFIC_METHODS.md,documentation,DISCLOSED,
 CLM-029,"Generator reproducibility: SEED=20261123 byte-identical",All,inputs/frozen/VASOTONIN_generate_corrected_v2.py,scripts/verify_outputs.py,executable_output,IMPLEMENTED,
 CLM-030,"Clean-clone reproducibility verified",All,docs/REPRODUCIBILITY.md,GitHub Actions Run #46659656231,ci_log,IMPLEMENTED,
 CLM-031,"GitHub Actions CI pass: Run #46659656231",All,.github/workflows/ci.yml,GitHub Actions Run #46659656231,ci_log,IMPLEMENTED,
