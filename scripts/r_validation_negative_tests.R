@@ -163,32 +163,40 @@ run_test("Unexpected coefficient added", function() {
   if (result$pass) stop("Should have failed")
 })
 
-# Test 6: Missing reference file - uses disposable fixture
+# Test 6: Missing reference file - invokes production load_reference function
 run_test("Reference file absent", function() {
   # Create a temporary directory for test fixtures
   tmp_dir <- tempfile("rval_test_")
   dir.create(tmp_dir, recursive = TRUE)
   on.exit(unlink(tmp_dir, recursive = TRUE), add = TRUE)
   
-  # Create a minimal fake reference file in temp dir
-  fake_ref_path <- file.path(tmp_dir, "fake_reference.json")
-  write_json(list(), fake_ref_path)
-  
-  # Now test with a NONEXISTENT path (simulates missing reference)
+  # Test with a NONEXISTENT path inside isolated temp dir
   nonexistent_path <- file.path(tmp_dir, "nonexistent_reference.json")
   
   # Verify the file truly doesn't exist
   if (file.exists(nonexistent_path)) stop("Test fixture setup failed: file unexpectedly exists")
   
-  # This should fail with missing reference - invoke the real validation logic
-  # We test the reference loading path by attempting to load the nonexistent file
-  if (file.exists(nonexistent_path)) {
-    stop("Reference file should not exist")
-  }
+  # Invoke the production reference-loading validator with nonexistent path
+  # This should fail with missing reference error and quit(status=1)
+  # We need to call it in a way that captures the quit
+  result <- tryCatch({
+    # Source the helper and call load_reference with our nonexistent path
+    load_reference(nonexistent_path)
+    FALSE  # Should not reach here
+  }, error = function(e) {
+    # quit() throws an error that we can catch
+    # Check that it's the expected missing-reference error
+    msg <- e$message
+    if (grepl("Reference file not found", msg)) {
+      cat("  Production validator correctly detected missing reference\n")
+      TRUE
+    } else {
+      cat(sprintf("  UNEXPECTED ERROR TYPE: %s\n", msg))
+      FALSE
+    }
+  })
   
-  # The actual validation script checks file.exists(ref_path) and quits with status 1
-  # We verify this behavior by checking the condition directly
-  cat("  Reference file correctly missing (nonexistent path)\n")
+  if (!result) stop("Should have detected missing reference")
 })
 
 # Test 7: Non-finite comparison value

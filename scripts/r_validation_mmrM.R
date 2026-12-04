@@ -218,16 +218,16 @@ cat("=== Results saved to r_mmrm_validation.json ===\n")
 
 source("scripts/r_validation_helpers.R", local = FALSE)
 
-# Load reference results for comparison
-ref_path <- "audit/independent_statistical_validation/r_mmrm_validation_results.json"
-if (!file.exists(ref_path)) {
-  cat(sprintf("\nFAIL: Reference file not found: %s\n", ref_path))
+# Load reference results for comparison using shared function
+ref <- tryCatch({
+  load_reference()
+}, error = function(e) {
+  cat(sprintf("\nFAIL: %s\n", e$message))
   quit(status = 1)
-}
+})
 
-ref <- read_json(ref_path)
 cat("\n=== COMPARISON WITH REFERENCE RESULTS ===\n")
-cat(sprintf("Reference file: %s\n", ref_path))
+cat(sprintf("Reference file: %s\n", "audit/independent_statistical_validation/r_mmrm_validation_results.json"))
 
 # Track all validation results
 all_validations <- list()

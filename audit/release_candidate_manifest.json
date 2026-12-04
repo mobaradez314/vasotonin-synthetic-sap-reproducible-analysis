@@ -5,7 +5,7 @@
   "scientific_freeze_commit": "4e0dac71b967b2b82967bddeeb255b486216b084",
   "generated_at": "2026-12-04T10:32:08.430181Z",
   "total_files": 70,
-  "total_bytes": 1143749,
+  "total_bytes": 1144443,
   "status": "CURRENT_RELEASE_CANDIDATE",
   "exclusions_documented": {
     "docs/archive": "Historical superseded reports",
@@ -335,8 +335,8 @@
     },
     {
       "path": "scripts/r_validation_mmrM.R",
-      "size_bytes": 11721,
-      "sha256": "ffa09897c8dc68e3b55eb0cc778671ff23df7aa5fca968b71808f2f048a46546",
+      "size_bytes": 11703,
+      "sha256": "d0b72b05dc595136b5f7b319ef6df4adf935799fac67d0cfd8f1c18b9e82b7e2",
       "classification": "scripts"
     },
     {
@@ -443,14 +443,14 @@
     },
     {
       "path": "scripts/r_validation_helpers.R",
-      "size_bytes": 8539,
-      "sha256": "45c8e737a483c4be0275b3239893565047531fd7fb59873c127f4a5d8210d3fb",
+      "size_bytes": 9042,
+      "sha256": "28cf2a8b3316416bdbed7c2d73e6eaf8d7d44712026ebd5bcc9c42c5a57364d3",
       "classification": "scripts"
     },
     {
       "path": "scripts/r_validation_negative_tests.R",
-      "size_bytes": 8932,
-      "sha256": "16a7310d5dad2e692a09c903b57d84675848382579fe7d7ef392d5ca5454a95e",
+      "size_bytes": 9141,
+      "sha256": "ee7113dee0c4831fa150a3809a5979c08f39eed1cd6e8a026056954f9eb20d71",
       "classification": "scripts"
     }
   ]

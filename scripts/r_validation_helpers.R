@@ -194,7 +194,7 @@ test_helper_import_isolation <- function() {
   # We allow command-line args (args, lib_path, i) from calling scripts
   expected_objects <- c("TOL_EST", "TOL_SE", "TOL_DF", "TOL_P", "TOL_COV_ABS", "TOL_COV_REL",
                         "TOL_FIXEF_ABS", "TOL_FIXEF_REL",
-                        "compare_matrices", "compare_fixed_effects", "test_helper_import_isolation",
+                        "compare_matrices", "compare_fixed_effects", "load_reference", "test_helper_import_isolation",
                         "args", "lib_path", "i")  # args from calling script
   actual_objects <- ls(envir = .GlobalEnv)
   unexpected <- setdiff(actual_objects, expected_objects)
@@ -206,4 +206,16 @@ test_helper_import_isolation <- function() {
   }
   cat("Helper import isolation verified: no analysis side effects\n")
   return(TRUE)
+}
+
+# Load reference results with missing-reference validation
+# Returns: parsed JSON reference object
+# On missing/invalid reference: stops with error (catchable by tryCatch)
+load_reference <- function(ref_path = "audit/independent_statistical_validation/r_mmrm_validation_results.json") {
+  if (!file.exists(ref_path)) {
+    stop(sprintf("Reference file not found: %s", ref_path))
+  }
+  ref <- read_json(ref_path)
+  cat(sprintf("Reference file loaded: %s\n", ref_path))
+  return(ref)
 }
