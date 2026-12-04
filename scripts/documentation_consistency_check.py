@@ -482,11 +482,11 @@ def check_python_vs_r_comparison():
     
     # Check for correct Python vs R Full KR differences
     # The report should NOT claim ~1e-11 differences for Python vs R Full KR
-    if '2.86×10⁻¹¹' in content and 'Python vs R Full KR' in content:
-        # Check if this is in the Python vs R section (not R vs R)
-        # The 1e-11 values should ONLY be in the R vs R section
-        py_vs_r_section = content.split('### 3.1 Python')[1].split('### 3.')[0] if '### 3.1 Python' in content else ''
-        if '2.86×10⁻¹¹' in py_vs_r_section:
+    # Look in the Python approx KR vs R Full KR section
+    if '### 3.1 Python' in content:
+        # Get the section between 3.1 and 3.2
+        section_31 = content.split('### 3.1 Python')[1].split('### 3.2')[0] if '### 3.2' in content else content.split('### 3.1 Python')[1]
+        if '2.86×10⁻¹¹' in section_31:
             return False, "Python vs R Full KR section incorrectly claims ~1e-11 differences (should be ~0.43% SE, ~4.2% DF)"
     
     # Check for correct Python estimate/SE/DF values (handle Unicode minus)
@@ -520,14 +520,18 @@ def check_r_vs_reference_separately():
         return False, "VASOTONIN_FINAL_SCIENTIFIC_REPORT.md not found"
     content = report_path.read_text()
     
-    # Check that R vs R reference section exists and claims ~1e-11 differences
-    if 'R Computation vs Archived R Reference' not in content and 'R computation vs R reference' not in content:
-        return False, "Report missing separate R vs R reference reproducibility section"
+    # Check that R vs R reference section exists (look for section header)
+    has_section_header = '### 3.3 R Computation vs Archived R Reference' in content or '### 3.3 R computation vs R reference' in content
+    if not has_section_header:
+        return False, "Report missing separate R vs R reference reproducibility section header"
     
     # The ~1e-11 differences should ONLY appear in the R vs R section
-    r_vs_r_section = content.split('R Computation vs Archived R Reference')[1].split('### 3.')[0] if 'R Computation vs Archived R Reference' in content else ''
-    if not r_vs_r_section:
-        r_vs_r_section = content.split('R computation vs R reference')[1].split('### 3.')[0] if 'R computation vs R reference' in content else ''
+    if '### 3.3 R' in content:
+        r_vs_r_section = content.split('### 3.3 R')[1].split('### 3.4')[0] if '### 3.4' in content else content.split('### 3.3 R')[1]
+    elif 'R Computation vs Archived R Reference' in content:
+        r_vs_r_section = content.split('R Computation vs Archived R Reference')[1].split('### 3.')[0] if '### 3.' in content.split('R Computation vs Archived R Reference')[1] else content.split('R Computation vs Archived R Reference')[1]
+    else:
+        r_vs_r_section = content.split('R computation vs R reference')[1].split('### 3.')[0] if '### 3.' in content.split('R computation vs R reference')[1] else content.split('R computation vs R reference')[1]
     
     if r_vs_r_section and '< 1×10⁻¹⁰' not in r_vs_r_section and '< 5×10⁻¹¹' not in r_vs_r_section:
         return False, "R vs R reference section missing ~1e-11 difference claims"
