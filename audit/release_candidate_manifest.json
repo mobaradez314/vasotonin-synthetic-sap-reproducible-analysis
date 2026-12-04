@@ -5,7 +5,7 @@
   "scientific_freeze_commit": "4e0dac71b967b2b82967bddeeb255b486216b084",
   "generated_at": "2026-12-04T10:32:08.430181Z",
   "total_files": 65,
-  "total_bytes": 1121359,
+  "total_bytes": 1121434,
   "status": "CURRENT_RELEASE_CANDIDATE",
   "exclusions_documented": {
     "docs/archive": "Historical superseded reports",
@@ -269,8 +269,8 @@
     },
     {
       "path": "scripts/documentation_negative_tests.py",
-      "size_bytes": 22963,
-      "sha256": "f14829c753ecf4c0c0a55bd3552e7f7a0818fc1c19ef790e57c4519d30b659d8",
+      "size_bytes": 23038,
+      "sha256": "3b366d8e995ee3e54f8d71f5e08dabedf6353fc9fdc582b9bea04a5f7e47de94",
       "classification": "scripts"
     },
     {
