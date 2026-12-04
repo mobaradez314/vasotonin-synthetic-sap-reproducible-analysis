@@ -259,10 +259,13 @@ def fixture_premature_citation(worktree):
     """Add premature date-released to CITATION.cff"""
     def modify(content):
         if 'date-released' not in content:
-            # Replace the current commit with itself plus date-released
+            # Add date-released after commit line
             return content.replace(
-                'commit: "46818200437e05503ba171cea1e417a5d925a8e3"',
-                'commit: "46818200437e05503ba171cea1e417a5d925a8e3"\ndate-released: "2026-12-03"'
+                'commit: "',
+                'commit: "\ndate-released: "2026-12-03"\ncommit: "'
+            ).replace(
+                'date-released: "2026-12-03"\ncommit: "\ndate-released: "2026-12-03"\ncommit: "',
+                'date-released: "2026-12-03"\ncommit: "'
             )
         return content
     worktree.modify_file('CITATION.cff', modify)
@@ -302,7 +305,7 @@ def fixture_old_candidate_in_scientific_freeze(worktree):
 def fixture_mislabelled_python_vs_r(worktree):
     """Inject mislabelled Python vs R comparison (claims 1e-11 diffs for Python vs R Full KR)"""
     def modify(content):
-        # Replace the Python vs R Full KR differences with the R vs R reproducibility values
+        # Find the Python vs R Full KR differences table and replace with 1e-11 values
         old = """**Differences (Python approx KR vs R Full KR):**
 | Parameter | Python | R Full KR | Absolute Difference | Relative Difference |
 |---|---|---|---|---|
@@ -337,9 +340,10 @@ def fixture_invalid_mnar_delta_row(worktree):
 def fixture_retired_cross_mode_in_readme(worktree):
     """Inject retired cross-mode equivalence claim as current in README"""
     def modify(content):
+        # Add cross-mode claim in the qualification table
         return content.replace(
-            'Negative Test Suite | ✅ PASS | 8/8 detect invalid implementations',
-            'Cross-Mode Equivalence | ✅ PASS | 8/8 outputs byte-identical\nNegative Test Suite | ✅ PASS | 8/8 detect invalid implementations'
+            '| Release Veto Gates | ✅ PASS | 3/3 gates passed |',
+            '| Cross-Mode Equivalence | ✅ PASS | 8/8 outputs byte-identical |\n| Release Veto Gates | ✅ PASS | 3/3 gates passed |'
         )
     worktree.modify_file('README.md', modify)
 
@@ -365,10 +369,7 @@ def fixture_missing_authoritative_report_link(worktree):
             '**[reports/VASOTONIN_FINAL_SCIENTIFIC_REPORT.md](reports/VASOTONIN_FINAL_SCIENTIFIC_REPORT.md)**',
             ''
         ).replace(
-            'Authoritative Final Report',
-            ''
-        ).replace(
-            'VASOTONIN_FINAL_SCIENTIFIC_REPORT.md',
+            'reports/VASOTONIN_FINAL_SCIENTIFIC_REPORT.md',
             ''
         )
     worktree.modify_file('README.md', modify)
@@ -377,7 +378,7 @@ def fixture_missing_authoritative_report_link(worktree):
 def fixture_merged_r_vs_r_into_python_vs_r(worktree):
     """Merge R vs R reference into Python vs R section (conflating the two)"""
     def modify(content):
-        # Remove the separate R vs R reference section
+        # Remove the R vs R reference section entirely
         old = """### 3.3 R Computation vs Archived R Reference (Reproducibility)
 
 This comparison evaluates the numerical reproducibility of the R `mmrm` package execution against the frozen archived reference results (`audit/independent_statistical_validation/r_mmrm_validation_results.json`, SHA256: `c059c27ff18d0dd9ca7763b442ccbdcf94aacebc7ea979f9d7e57ae0552bd0d2`).
@@ -391,8 +392,10 @@ This comparison evaluates the numerical reproducibility of the R `mmrm` package 
 | KR Fixed Effects | 25 coeffs | 4.46×10⁻¹¹ | 3.75×10⁻¹¹ | 1×10⁻⁴ / 1×10⁻⁴ | ✅ PASS |
 | Satterthwaite Fixed Effects | 25 coeffs | 4.46×10⁻¹¹ | 3.75×10⁻¹¹ | 1×10⁻⁴ / 1×10⁻⁴ | ✅ PASS |
 
-**Interpretation:** The R `mmrm` package produces bitwise-reproducible results against the frozen reference. All differences are at floating-point precision (~10⁻¹¹), confirming the R validation is numerically stable and reproducible. This is a **within-R reproducibility comparison** and should not be conflated with the **Python-vs-R methodological comparison** in Section 3.1."""
-        new = """"""
+**Interpretation:** The R `mmrm` package produces bitwise-reproducible results against the frozen reference. All differences are at floating-point precision (~10⁻¹¹), confirming the R validation is numerically stable and reproducible. This is a **within-R reproducibility comparison** and should not be conflated with the **Python-vs-R methodological comparison** in Section 3.1.
+
+### 3.4 Summary"""
+        new = """### 3.4 Summary"""
         return content.replace(old, new)
     worktree.modify_file('reports/VASOTONIN_FINAL_SCIENTIFIC_REPORT.md', modify)
 
