@@ -114,6 +114,71 @@ jobs:
           audit/
         retention-days: 30
 
+  r-validation:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+    - uses: actions/checkout@v4
+
+    - name: Set up R
+      uses: r-lib/actions/setup-r@v2
+      with:
+        r-version: '4.3.3'
+        use-public-rspm: true
+
+    - name: Install system dependencies
+      run: |
+        sudo apt-get update -qq
+        sudo apt-get install -y -qq libcurl4-openssl-dev libxml2-dev libssl-dev libfontconfig1-dev libharfbuzz-dev libfribidi-dev libfreetype6-dev libpng-dev libtiff5-dev libjpeg-dev
+
+    - name: Cache R packages
+      uses: actions/cache@v4
+      with:
+        path: |
+          ~/R/library
+          ~/.local/share/renv/cache
+        key: ${{ runner.os }}-r-${{ hashFiles('renv.lock') }}
+        restore-keys: |
+          ${{ runner.os }}-r-
+
+    - name: Install R dependencies
+      run: |
+        Rscript -e "
+          if (!requireNamespace('renv', quietly = TRUE)) {
+            install.packages('renv', repos = 'https://cloud.r-project.org')
+          }
+          renv::restore(prompt = FALSE)
+        "
+
+    - name: Verify frozen inputs
+      run: |
+        python -c "
+        import hashlib
+        from pathlib import Path
+        expected = {
+            'inputs/frozen/VASOTONIN_Statistical_Analysis_Plan_v2.docx': 'fcc0fe23b3518b3c5591d0d2d4b50d658f7a95ac04186b335dff9a585fdbf78a',
+            'inputs/frozen/VASOTONIN_synthetic_corrected_v2.csv': '82abced9da313661308b71d27e2c9164b06229cec45264fb19678d52beaf50fd',
+            'inputs/frozen/VASOTONIN_generate_corrected_v2.py': 'bc409122d2ffc8a5541b4e01313698084211df4246004d419cb96c14fbe85e5c'
+        }
+        for path, expected_hash in expected.items():
+            actual = hashlib.sha256(Path(path).read_bytes()).hexdigest()
+            assert actual == expected_hash, f'{path}: expected {expected_hash}, got {actual}'
+        print('All frozen inputs verified')
+        "
+
+    - name: Run R MMRM validation
+      run: |
+        Rscript scripts/r_validation_mmrM.R
+
+    - name: Upload R validation results
+      uses: actions/upload-artifact@v4
+      with:
+        name: r-validation-results
+        path: |
+          results/local_only/r_mmrm_validation.rds
+          results/local_only/r_mmrm_validation.json
+        retention-days: 30
+
   documentation-checks:
     runs-on: ubuntu-latest
     timeout-minutes: 60

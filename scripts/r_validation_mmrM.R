@@ -9,10 +9,6 @@
 # in a project-specific library (e.g., via renv), set R_LIBS_USER or
 # use --library-path to specify the library location.
 
-suppressPackageStartupMessages({
-  library(jsonlite)
-})
-
 # Parse command line arguments
 args <- commandArgs(trailingOnly = TRUE)
 lib_path <- NULL
@@ -31,6 +27,10 @@ if (!is.null(lib_path)) {
 }
 
 # Load required packages
+suppressPackageStartupMessages({
+  library(jsonlite)
+})
+
 required_packages <- c("mmrm", "dplyr", "tidyr", "readr", "emmeans")
 for (pkg in required_packages) {
   suppressPackageStartupMessages(library(pkg, character.only = TRUE))

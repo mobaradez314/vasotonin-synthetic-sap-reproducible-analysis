@@ -14,56 +14,120 @@
       "Version": "3.8.0",
       "Source": "Repository",
       "Repository": "CRAN",
-      "Hash": "c6c4a0c0c8e0b8b4f5a9c5a8b8c8f0a1"
+      "Hash": "a16b50e41ddbbf2bac236572e3e68c4ef9c76b88faf5cf840c79524c49000b06",
+      "Requirements": []
     },
     "dplyr": {
       "Package": "dplyr",
       "Version": "1.2.1",
       "Source": "Repository",
       "Repository": "CRAN",
-      "Hash": "a1b2c3d4e5f6a7b8c9d0e1f2a3b4c5d6"
+      "Hash": "18d66fe2f24cda8b619c177326d39dd015229ab99695fa67d3fa31e4569390e0",
+      "Requirements": []
     },
     "emmeans": {
       "Package": "emmeans",
       "Version": "2.0.5",
       "Source": "Repository",
       "Repository": "CRAN",
-      "Hash": "b2c3d4e5f6a7b8c9d0e1f2a3b4c5d6e7"
+      "Hash": "9d10dfee77a30f2bf711582a0dffb207ce198e1a988c2d7c83378053e99255ac",
+      "Requirements": [
+        "estimability",
+        "mvtnorm",
+        "numDeriv",
+        "rlang"
+      ]
+    },
+    "estimability": {
+      "Package": "estimability",
+      "Version": "2.0.0",
+      "Source": "Repository",
+      "Repository": "CRAN",
+      "Hash": "4db3ed64e7a1b7234aed72ccc2c02590377b2234edb4ba282eefffb850838a66",
+      "Requirements": []
+    },
+    "jsonlite": {
+      "Package": "jsonlite",
+      "Version": "2.0.0",
+      "Source": "Repository",
+      "Repository": "CRAN",
+      "Hash": "75eb910c82b350ec33f094779da0f87bff154c232e4ae39c9896a9b89f3ac82d",
+      "Requirements": []
     },
     "mmrm": {
       "Package": "mmrm",
       "Version": "0.3.19",
       "Source": "Repository",
       "Repository": "CRAN",
-      "Hash": "c3d4e5f6a7b8c9d0e1f2a3b4c5d6e7f8"
+      "Hash": "98a3f6cae3005257e349609e16968b7fd7a6f18d1d890bcc268b79b315111523",
+      "Requirements": [
+        "TMB",
+        "emmeans"
+      ]
+    },
+    "mvtnorm": {
+      "Package": "mvtnorm",
+      "Version": "1.5-0",
+      "Source": "Repository",
+      "Repository": "CRAN",
+      "Hash": "f3848f7d85ddfbe2f53687ac0232e943812236f80901a99098496d644c8604d0",
+      "Requirements": []
+    },
+    "numDeriv": {
+      "Package": "numDeriv",
+      "Version": "2016.8-1.1",
+      "Source": "Repository",
+      "Repository": "CRAN",
+      "Hash": "d8c4d19ff9aeb31b0c628bd4a16378e51c1c9a3813b525469a31fe89af00b345",
+      "Requirements": []
     },
     "readr": {
       "Package": "readr",
       "Version": "2.2.0",
       "Source": "Repository",
       "Repository": "CRAN",
-      "Hash": "d4e5f6a7b8c9d0e1f2a3b4c5d6e7f8a9"
+      "Hash": "8025d797c183e12ad5ebe4af891dbcb5a8e9bd53aa4765006eb25a07f9a9f473",
+      "Requirements": []
+    },
+    "renv": {
+      "Package": "renv",
+      "Version": "1.3.1",
+      "Source": "Repository",
+      "Repository": "CRAN",
+      "Hash": "e16281908ddf0ed6f8f6f8ad3f2cc4788af6de04c1ab223517aa1cc9acb30731",
+      "Requirements": []
+    },
+    "rlang": {
+      "Package": "rlang",
+      "Version": "1.3.0",
+      "Source": "Repository",
+      "Repository": "CRAN",
+      "Hash": "80aa537d49e72265f443a15e8936128af583caa5e572086518b503cbf064279c",
+      "Requirements": []
     },
     "tidyr": {
       "Package": "tidyr",
       "Version": "1.3.2",
       "Source": "Repository",
       "Repository": "CRAN",
-      "Hash": "e5f6a7b8c9d0e1f2a3b4c5d6e7f8a9b0"
+      "Hash": "04c0e6daf0af682af73763a42c027d7171761cdbdbf9ff7a77a0e421343d665a",
+      "Requirements": []
     },
     "TMB": {
       "Package": "TMB",
       "Version": "1.9.25",
       "Source": "Repository",
       "Repository": "CRAN",
-      "Hash": "f6a7b8c9d0e1f2a3b4c5d6e7f8a9b0c1"
+      "Hash": "cf9663b29949cd5eaccb32e11900c9e07caec7d6ac4f17cfd938317dc33acff2",
+      "Requirements": []
     },
     "vctrs": {
       "Package": "vctrs",
       "Version": "0.7.3",
       "Source": "Repository",
       "Repository": "CRAN",
-      "Hash": "a7b8c9d0e1f2a3b4c5d6e7f8a9b0c1d2"
+      "Hash": "b45078413e06ac624dddb7221a3a43908b405c8abec09822cb86638d30b0435b",
+      "Requirements": []
     }
   }
 }

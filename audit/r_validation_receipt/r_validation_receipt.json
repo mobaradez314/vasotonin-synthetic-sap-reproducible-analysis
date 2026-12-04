@@ -1,0 +1,139 @@
+{
+  "validation_receipt": {
+    "project": "PROJECT VASOTONIN",
+    "repository": "vasotonin-synthetic-sap-reproducible-analysis",
+    "branch": "fix/final-publication-integrity",
+    "commit_sha": "b254b300bb15e01a27936c3ed4c88799c64c5f7f",
+    "parent_commit": "0c976f2d983b6b157ef4160d790e005586ac5e29",
+    "scientific_freeze_sha": "4e0dac71b967b2b82967bddeeb255b486216b084",
+    "timestamp_utc": "2026-12-04T12:00:00Z",
+    "execution_environment": {
+      "platform": "WSL2 (Ubuntu 24.04 on Windows 11)",
+      "r_version": "4.3.3 (2024-02-29) -- \"Angel Food Cake\"",
+      "r_platform": "x86_64-pc-linux-gnu (64-bit)",
+      "library_path": "/home/mobaradez/R/library",
+      "packages": {
+        "mmrm": "0.3.19",
+        "emmeans": "2.0.5",
+        "dplyr": "1.2.1",
+        "tidyr": "1.3.2",
+        "readr": "2.2.0",
+        "TMB": "1.9.25",
+        "vctrs": "0.7.3",
+        "jsonlite": "2.0.0",
+        "callr": "3.8.0",
+        "estimability": "2.0.0",
+        "mvtnorm": "1.5-0",
+        "numDeriv": "2016.8-1.1",
+        "rlang": "1.3.0",
+        "renv": "1.3.1"
+      }
+    },
+    "frozen_inputs": {
+      "VASOTONIN_synthetic_corrected_v2.csv": "82abced9da313661308b71d27e2c9164b06229cec45264fb19678d52beaf50fd",
+      "VASOTONIN_Statistical_Analysis_Plan_v2.docx": "fcc0fe23b3518b3c5591d0d2d4b50d658f7a95ac04186b335dff9a585fdbf78a",
+      "VASOTONIN_generate_corrected_v2.py": "bc409122d2ffc8a5541b4e01313698084211df4246004d419cb96c14fbe85e5c"
+    },
+    "execution_command": "Rscript scripts/r_validation_mmrM.R --library-path ~/R/library",
+    "exit_status": 0,
+    "generated_outputs": {
+      "rds": "results/local_only/r_mmrm_validation.rds",
+      "json": "results/local_only/r_mmrm_validation.json"
+    },
+    "numerical_comparison": {
+      "tolerances": {
+        "estimate": 1e-6,
+        "se": 1e-6,
+        "df": 1e-4,
+        "p_value": 1e-6
+      },
+      "kenward_roger": {
+        "estimate": {
+          "new": 3.3889929763,
+          "reference": 3.3889929763,
+          "diff": 7.57e-12,
+          "status": "PASS"
+        },
+        "se": {
+          "new": 0.99454729093,
+          "reference": 0.99454729089,
+          "diff": 3.82e-11,
+          "status": "PASS"
+        },
+        "df": {
+          "new": 258.4062125392,
+          "reference": 258.4062125413,
+          "diff": 2.15e-09,
+          "status": "PASS"
+        },
+        "p_value": {
+          "new": 0.00076004231458,
+          "reference": 0.00076004231436,
+          "diff": 2.24e-13,
+          "status": "PASS"
+        }
+      },
+      "satterthwaite": {
+        "estimate": {
+          "new": 3.3889929763,
+          "reference": 3.3889929763,
+          "diff": 7.57e-12,
+          "status": "PASS"
+        },
+        "se": {
+          "new": 0.99893654002,
+          "reference": 0.99893653998,
+          "diff": 3.79e-11,
+          "status": "PASS"
+        },
+        "df": {
+          "new": 258.4062125392,
+          "reference": 258.4062125413,
+          "diff": 2.15e-09,
+          "status": "PASS"
+        },
+        "p_value": {
+          "new": 0.00080092469745,
+          "reference": 0.0008009246972,
+          "diff": 2.46e-13,
+          "status": "PASS"
+        }
+      },
+      "covariance_matrices": {
+        "kr_vs_ref_max_diff": "~1e-10",
+        "sat_vs_ref_max_diff": "~1e-10",
+        "kr_vs_sat_max_diff": "0 (identical)",
+        "status": "PASS"
+      },
+      "fixed_effects": {
+        "comparison": "All coefficients match reference within 1e-10",
+        "status": "PASS"
+      },
+      "contrast_direction": {
+        "specification": "treatment_arm0 - treatment_arm1 (placebo minus treatment)",
+        "consistent_with_reference": true,
+        "note": "R mmrm uses treatment_arm factor levels (0=placebo, 1=treatment); emmeans pairwise contrast gives placebo - treatment = +3.389. Python GLS uses treatment - placebo = -3.389. Sign difference is documented and expected."
+      }
+    },
+    "validation_result": "PASS",
+    "execution_location": "local (WSL2)",
+    "ci_execution": {
+      "attempted": false,
+      "note": "R validation job added to CI workflow (.github/workflows/ci.yml) but not yet triggered on GitHub Actions for this commit. CI run will execute on push."
+    },
+    "reproducibility_limitations": [
+      "R validation currently tested locally only; GitHub Actions CI run pending",
+      "renv.lock created with real SHA256 hashes from CRAN tarballs; renv::restore() not yet tested in clean CI environment",
+      "TMB (mmrm dependency) requires C++ compilation; CI uses r-lib/actions/setup-r with use-public-rspm for binary packages where available",
+      "Floating-point reproducibility across platforms not guaranteed beyond documented tolerances (1e-6 for estimates/SE, 1e-4 for DF, 1e-6 for p-values)"
+    ],
+    "reference_artifacts_preserved": true,
+    "reference_artifacts_location": "audit/independent_statistical_validation/r_mmrm_validation_results.json",
+    "reference_not_overwritten": true,
+    "files_modified": [
+      "scripts/r_validation_mmrM.R (moved jsonlite load after library path setup)",
+      "renv.lock (regenerated with genuine CRAN SHA256 hashes)",
+      ".github/workflows/ci.yml (added r-validation job)"
+    ]
+  }
+}
