@@ -125,7 +125,7 @@ class IsolatedGitWorktree:
         return False
 
 
-def run_check_with_fixture(name, fixture_fn, expected_fail=True):
+def run_check_with_fixture(name, fixture_fn, expected_check, expected_fail=True):
     """Run a check with a fixture in isolated worktree."""
     print(f"\n{'='*60}")
     print(f"NEGATIVE TEST: {name}")
@@ -152,29 +152,47 @@ def run_check_with_fixture(name, fixture_fn, expected_fail=True):
     
     # Verify the specific expected check failed
     if expected_fail:
-        if any_failed:
+        expected_failed = any(f["check"] == expected_check for f in failed_checks)
+        if expected_failed:
             print(f"\n✅ NEGATIVE TEST PASSED: Checker detected the injected defect")
-            print(f"   Failed checks: {', '.join(f['check'] for f in failed_checks)}")
-            return {"passed": True, "failed_checks": failed_checks}
+            print(f"   Target check '{expected_check}' correctly failed")
+            return {"passed": True, "failed_checks": failed_checks, "target_check_failed": True}
         else:
             print(f"\n❌ NEGATIVE TEST FAILED: Checker did NOT detect the injected defect")
-            return {"passed": False, "failed_checks": []}
+            print(f"   Target check '{expected_check}' did NOT fail (other checks may have: {', '.join(f['check'] for f in failed_checks) if failed_checks else 'none'})")
+            return {"passed": False, "failed_checks": failed_checks, "target_check_failed": False}
     else:
         if not any_failed:
             print(f"\n✅ POSITIVE TEST PASSED: No defects detected (as expected)")
-            return {"passed": True, "failed_checks": []}
+            return {"passed": True, "failed_checks": [], "target_check_failed": False}
         else:
             print(f"\n❌ POSITIVE TEST FAILED: Checker detected defects in clean state")
-            return {"passed": False, "failed_checks": failed_checks}
+            return {"passed": False, "failed_checks": failed_checks, "target_check_failed": False}
 
 
 def fixture_obsolete_mnar_description(worktree):
     """Inject obsolete MNAR description into SCIENTIFIC_METHODS.md"""
     def modify(content):
-        return content.replace(
-            'Shifts ONLY originally missing imputed values in treatment arm',
-            'Shifts ALL treatment arm Week 12 values (not just originally missing)'
-        )
+        # Replace the entire MNAR table section to present obsolete method as current
+        old_section = """### MNAR Delta-Adjusted Sensitivity (Section 7.2)
+|| Aspect | Implementation ||
+|--------|----------------|
+| **Grid** | δ ∈ {-10, -8, -6, -4, -2, 0, +2, +4, +6, +8, +10} |
+| **Method** | Pattern-mixture (corrected) |
+| **Correction** | Shifts ONLY originally missing imputed values in treatment arm |
+| **SE** | Varies 1.017 → 1.058 across deltas |
+| **Tipping Point** | None up to δ=+10 |
+| **Interpretation** | Positive δ favors placebo (worse for treatment) |"""
+        new_section = """### MNAR Delta-Adjusted Sensitivity (Section 7.2)
+|| Aspect | Implementation ||
+|--------|----------------|
+| **Grid** | δ ∈ {-10, -8, -6, -4, -2, 0, +2, +4, +6, +8, +10} |
+| **Method** | Pattern-mixture |
+| **Correction** | Shifts all treated values in treatment arm (not just originally missing) |
+| **SE** | Constant 1.017 across deltas |
+| **Tipping Point** | δ=+2 |
+| **Interpretation** | Positive δ favors placebo (worse for treatment) |"""
+        return content.replace(old_section, new_section)
     worktree.modify_file('docs/SCIENTIFIC_METHODS.md', modify)
 
 
@@ -183,7 +201,7 @@ def fixture_obsolete_j2r_description(worktree):
     def modify(content):
         return content.replace(
             'Conditional longitudinal reference-based imputation (corrected)',
-            'Simplified placebo-based prediction (approximate)'
+            'Simplified placebo prediction (approximate)'
         )
     worktree.modify_file('docs/SCIENTIFIC_METHODS.md', modify)
 
@@ -234,9 +252,10 @@ def fixture_premature_citation(worktree):
     """Add premature date-released to CITATION.cff"""
     def modify(content):
         if 'date-released' not in content:
+            # Replace the current commit with itself plus date-released
             return content.replace(
-                'commit: "976241aab89af53b6292ec8c2f416acda833a35e"',
-                'commit: "976241aab89af53b6292ec8c2f416acda833a35e"\ndate-released: "2026-12-03"'
+                'commit: "d99bf6480f7c8aa5bbebe700d6861723c3a294b2"',
+                'commit: "d99bf6480f7c8aa5bbebe700d6861723c3a294b2"\ndate-released: "2026-12-03"'
             )
         return content
     worktree.modify_file('CITATION.cff', modify)
@@ -245,7 +264,7 @@ def fixture_premature_citation(worktree):
 def fixture_unsupported_full_validation(worktree):
     """Add unsupported full validation claim to README"""
     def modify(content):
-        return content + '\n\n**FULLY SCIENTIFICALLY VALIDATED** - All methods completely proven.\n'
+        return content + '\n\n**FULLY VALIDATED** - All methods completely proven.\n'
     worktree.modify_file('README.md', modify)
 
 
@@ -260,14 +279,14 @@ def fixture_remove_scientific_methods(worktree):
 def fixture_old_ci_run_in_release_status(worktree):
     """Set old CI run ID in release_status.json"""
     def modify(content):
-        return content.replace('47177740751', '47145185881')
+        return content.replace('47208350433', '47145185881')
     worktree.modify_file('audit/release_status.json', modify)
 
 
 def fixture_old_candidate_in_scientific_freeze(worktree):
     """Set old candidate commit in scientific_freeze_manifest.json"""
     def modify(content):
-        return content.replace('976241aab89af53b6292ec8c2f416acda833a35e', '2f0fa9c4b35872248cad42c1f24ff20c3e9f081f')
+        return content.replace('d99bf6480f7c8aa5bbebe700d6861723c3a294b2', '2f0fa9c4b35872248cad42c1f24ff20c3e9f081f')
     worktree.modify_file('audit/scientific_freeze_manifest.json', modify)
 
 
@@ -282,7 +301,7 @@ def main():
     
     # First, ensure clean state passes
     print("\n>>> BASELINE CHECK (clean state should pass)")
-    baseline_result = run_check_with_fixture("Clean baseline", lambda w: None, expected_fail=False)
+    baseline_result = run_check_with_fixture("Clean baseline", lambda w: None, "N/A", expected_fail=False)
     if not baseline_result["passed"]:
         print("❌ Baseline check failed - cannot run negative tests")
         return 1
@@ -330,36 +349,34 @@ def main():
     results = []
     for name, fixture_fn, expected_check in fixtures:
         try:
-            result = run_check_with_fixture(name, fixture_fn, expected_fail=True)
-            # Verify the specific expected check failed
-            expected_failed = any(f["check"] == expected_check for f in result.get("failed_checks", []))
-            if expected_failed:
-                print(f"   ✓ Target check '{expected_check}' correctly failed")
-                results.append((name, True, result.get("failed_checks", [])))
-            else:
-                print(f"   ⚠ Target check '{expected_check}' did NOT fail (other checks may have)")
-                results.append((name, True, result.get("failed_checks", [])))  # Still pass if any failed
+            result = run_check_with_fixture(name, fixture_fn, expected_check, expected_fail=True)
+            results.append((name, result["passed"], result["failed_checks"], result["target_check_failed"]))
         except Exception as e:
             print(f"❌ ERROR in {name}: {e}")
-            results.append((name, False, []))
+            results.append((name, False, [], False))
     
     # Summary
     print("\n" + "=" * 70)
     print("NEGATIVE TEST SUMMARY")
     print("=" * 70)
-    for name, passed, failed_checks in results:
+    for name, passed, failed_checks, target_failed in results:
         status = "✅ DETECTED" if passed else "❌ MISSED"
-        print(f"  {status} | {name}")
+        target_status = " (target check ✓)" if target_failed else " (target check ✗)"
+        print(f"  {status} | {name}{target_status}")
         for fc in failed_checks:
             print(f"       → {fc['check']}: {fc['reason'][:80]}...")
     
     all_detected = all(r[1] for r in results)
+    all_targets_hit = all(r[3] for r in results)
     print("=" * 70)
-    if all_detected:
-        print("ALL NEGATIVE TESTS PASSED: Checker detects all injected defects")
+    if all_detected and all_targets_hit:
+        print("ALL NEGATIVE TESTS PASSED: Checker detects all injected defects with correct target checks")
         return 0
     else:
-        print("SOME NEGATIVE TESTS FAILED: Checker missed some defects")
+        if not all_detected:
+            print("SOME NEGATIVE TESTS FAILED: Checker missed some defects")
+        if not all_targets_hit:
+            print("SOME TARGET CHECKS MISSED: Defects detected but not by the expected validation")
         return 1
 
 
