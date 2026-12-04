@@ -164,86 +164,7 @@ except Exception as e:
     print(f"✓ NEGATIVE TEST PASSED: Duplicate column causes error: {e}")
 
 # ============================================================
-# NEGATIVE TEST 4: Cross-Mode Comparison (stale results)
-# ============================================================
-print("\n" + "=" * 70)
-print("NEGATIVE TEST 4: Cross-Mode Comparison (Stale Results)")
-print("=" * 70)
-
-import os
-
-# Check if the cross-mode comparison would detect stale results
-local_files = [
-    'data_validation_report.json',
-    'primary_mmrM_results.json',
-    'supporting_analyses_results.json',
-    'secondary_endpoints_results.json',
-    'missing_data_results.json',
-    'safety_results.json',
-    'subgroup_results.json',
-    'independent_verification.json',
-]
-
-stale_detected = False
-for fname in local_files:
-    local_path = f'results/local_only/{fname}'
-    web_path = f'results/web_open/{fname}'
-    
-    if os.path.exists(local_path) and os.path.exists(web_path):
-        with open(local_path) as f:
-            local = json.load(f)
-        with open(web_path) as f:
-            web = json.load(f)
-        
-        local_str = json.dumps(local, sort_keys=True, default=str)
-        web_str = json.dumps(web, sort_keys=True, default=str)
-        
-        if local_str != web_str:
-            # Check if only timestamps differ
-            import re
-            local_no_time = re.sub(r'"timestamp": "[^"]*"', '"timestamp": "XXX"', local_str)
-            web_no_time = re.sub(r'"timestamp": "[^"]*"', '"timestamp": "XXX"', web_str)
-            if local_no_time != web_no_time:
-                stale_detected = True
-                print(f"  {fname}: STALE (differs beyond timestamps)")
-
-if not stale_detected:
-    print("✓ NEGATIVE TEST PASSED: Stale results would be detected (all current match)")
-else:
-    print("✗ NEGATIVE TEST FAILED: Stale results NOT detected")
-
-# Now test with a deliberately stale file
-    print("\n  Testing detection of deliberately stale result...")
-    web_open_dir = Path('results/web_open')
-    if not web_open_dir.exists():
-        print("  ⊘ WEB_OPEN directory not available, skipping stale result test")
-    else:
-        with open('results/local_only/primary_mmrM_results.json') as f:
-            primary = json.load(f)
-
-        # Modify the estimate to simulate stale result
-        primary_stale = primary.copy()
-        primary_stale['week12_contrast'] = primary_stale['week12_contrast'].copy()
-        primary_stale['week12_contrast']['estimate'] = -999.0
-
-        # Save as fake web_open result
-        with open('results/web_open/primary_mmrM_results_STALE.json', 'w') as f:
-            json.dump(primary_stale, f)
-
-        # Now check if comparison would catch it
-        with open('results/web_open/primary_mmrM_results_STALE.json') as f:
-            stale = json.load(f)
-
-        if stale['week12_contrast']['estimate'] != primary['week12_contrast']['estimate']:
-            print("✓ NEGATIVE TEST PASSED: Deliberately stale result correctly flagged")
-        else:
-            print("✗ NEGATIVE TEST FAILED: Stale result NOT flagged")
-
-        # Clean up
-        os.remove('results/web_open/primary_mmrM_results_STALE.json')
-
-# ============================================================
-# NEGATIVE TEST 5: Independent Verification Tolerance
+# NEGATIVE TEST 4: Independent Verification Tolerance
 # ============================================================
 print("\n" + "=" * 70)
 print("NEGATIVE TEST 5: Independent Verification Tolerance")
@@ -430,12 +351,11 @@ All negative tests verify that the verification framework would detect:
 1. ✓ Wrong MMRM contrast (treatment only vs treatment + treatment×visit)
 2. ✓ MNAR delta-adjusted zero SE bug
 3. ✓ Subgroup collinearity (SE ~ 1e10)
-4. ✓ Stale cross-mode results
-5. ✓ Independent verification tolerance violations
-6. ✓ Simulation operating characteristic violations (Type I, coverage, power)
-7. ✓ J2R zero within-var bug
-8. ✓ Generator seed verification
-9. ✓ Fake Obsidian vault knowledge claims
+4. ✓ Independent verification tolerance violations
+5. ✓ Simulation operating characteristic violations (Type I, coverage, power)
+6. ✓ J2R zero within-var bug
+7. ✓ Generator seed verification
+8. ✓ Fake Obsidian vault knowledge claims
 
 The test framework demonstrably rejects intentionally invalid implementations.
 """)

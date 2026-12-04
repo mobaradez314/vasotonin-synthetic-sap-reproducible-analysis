@@ -623,36 +623,6 @@
       },
       "source_ref": "Evidence Mode Protocol",
       "tolerance": {}
-    },
-    {
-      "id": "REQ-EVID-02",
-      "sap_section": "N/A",
-      "description": "WEB_OPEN: methodological evidence from live web searches (regulatory, peer-reviewed, software docs); no vault access",
-      "type": "mandatory",
-      "verification_methods": [
-        "provenance_check"
-      ],
-      "acceptance_criteria": {
-        "mode": "WEB_OPEN",
-        "no_vault_access": true
-      },
-      "source_ref": "Evidence Mode Protocol",
-      "tolerance": {}
-    },
-    {
-      "id": "REQ-EVID-03",
-      "sap_section": "N/A",
-      "description": "Cross-mode comparison: numerical outputs identical; methodological convergence documented; evidence gaps identified",
-      "type": "mandatory",
-      "verification_methods": [
-        "integration_test"
-      ],
-      "acceptance_criteria": {
-        "numerical_identical": true,
-        "methodological_convergence": true
-      },
-      "source_ref": "Evidence Mode Protocol",
-      "tolerance": {}
     }
   ],
   "simulation_requirements": [

@@ -4,8 +4,8 @@
   "source_snapshot_commit": "0c976f2d983b6b157ef4160d790e005586ac5e29",
   "scientific_freeze_commit": "4e0dac71b967b2b82967bddeeb255b486216b084",
   "generated_at": "2026-12-04T10:32:08.430181Z",
-  "total_files": 70,
-  "total_bytes": 1144443,
+  "total_files": 65,
+  "total_bytes": 1100521,
   "status": "CURRENT_RELEASE_CANDIDATE",
   "exclusions_documented": {
     "docs/archive": "Historical superseded reports",
@@ -130,15 +130,9 @@
       "classification": "environment_specification"
     },
     {
-      "path": "config/web_open.yaml",
-      "size_bytes": 2658,
-      "sha256": "40e3660d9ef69f9f678ad4f2ce4b5a5082eeace42f486feb1f680d80b11f3347",
-      "classification": "analysis_configuration"
-    },
-    {
       "path": "docs/ARCHITECTURE.md",
-      "size_bytes": 17031,
-      "sha256": "afb20951336966a2fa4b74e3f800fd563ea3e2d4fd2787b8852113f24d6c4c59",
+      "size_bytes": 16934,
+      "sha256": "a1c51b3cf117776578b1224a019161319d89646a2135899ea50fc4205d6265c2",
       "classification": "documentation"
     },
     {
@@ -244,21 +238,9 @@
       "classification": "input_manifest"
     },
     {
-      "path": "reports/CROSS_MODE_comparison.md",
-      "size_bytes": 7582,
-      "sha256": "503a78f9870d53bf542f2d79b7ca8e86814b56d1595484a5d7aca190c38a5231",
-      "classification": "reports"
-    },
-    {
       "path": "reports/LOCAL_ONLY_final.md",
       "size_bytes": 16274,
       "sha256": "8e6bc3f465959a44962f6225818089bc40fb734ffdab139aff3febaac9b93cbc",
-      "classification": "reports"
-    },
-    {
-      "path": "reports/WEB_OPEN_final.md",
-      "size_bytes": 17474,
-      "sha256": "501cedd1707254012963f7cd8cf77af16c1fde7c8ae0adee4ac1b9cad7dc9cd7",
       "classification": "reports"
     },
     {
@@ -269,15 +251,9 @@
     },
     {
       "path": "requirements_spec.json",
-      "size_bytes": 20714,
-      "sha256": "9ea8c6fb4a761d58916f35d9ec5f4766630adc603fe7ff0a60a0bc0be9113a0c",
+      "size_bytes": 19751,
+      "sha256": "875658c32e6cdbd585e89d2c118e8e4daaaf12f8704afc01c81279e62d38fd63",
       "classification": "dependencies_detailed"
-    },
-    {
-      "path": "results/comparison/manifest.json",
-      "size_bytes": 4608,
-      "sha256": "0ef5599c637c79edeb05786900c74ca5b52bf429d8349a182c1eb743fb560c5d",
-      "classification": "results"
     },
     {
       "path": "scripts/adversarial_validation.py",
@@ -299,8 +275,8 @@
     },
     {
       "path": "scripts/fast_verification.py",
-      "size_bytes": 17111,
-      "sha256": "8cd98d750d972caf7ead56330b0a801f6f558c6524acd02c1b71ed1188d627d1",
+      "size_bytes": 14282,
+      "sha256": "e09ab2e4001808324f057522835f6c17757d32ad036d82161b017272591577dd",
       "classification": "scripts"
     },
     {
@@ -311,8 +287,8 @@
     },
     {
       "path": "scripts/independent_challenge.py",
-      "size_bytes": 11064,
-      "sha256": "67794b299d9f8e187c971b28f58b2103d5373644498c85bee99e917767cc8733",
+      "size_bytes": 11712,
+      "sha256": "180a43f7046a3965511f14b5cae19179f9a15dde4f4b28ee0cd52dd3fa7cb16a",
       "classification": "scripts"
     },
     {
@@ -329,8 +305,8 @@
     },
     {
       "path": "scripts/negative_test_suite.py",
-      "size_bytes": 16811,
-      "sha256": "4297d91bcb5514e8db2cb4f2f24bc417ce823b83892e4bc24f742e1ad6d3053d",
+      "size_bytes": 13701,
+      "sha256": "03e574a92bcec7506992b0297c43d781b3dbb347deb946e0c88c2dc20cc11deb",
       "classification": "scripts"
     },
     {
@@ -349,12 +325,6 @@
       "path": "scripts/run_all.py",
       "size_bytes": 3121,
       "sha256": "f3b7a3d67247ee1455063c3cec7ce6a8550de35a54ba862a2ce2d7cb4c26611f",
-      "classification": "scripts"
-    },
-    {
-      "path": "scripts/run_web_open.py",
-      "size_bytes": 3658,
-      "sha256": "4dbebff7432f352fdf461c8415381c43e5caecf0c0302f393b8f288ac08f5480",
       "classification": "scripts"
     },
     {
@@ -383,8 +353,8 @@
     },
     {
       "path": "scripts/verify_outputs.py",
-      "size_bytes": 7359,
-      "sha256": "e7d1dded7230db8dc46485869840fc1a916b51d072b97c06d2580a092e9a1d97",
+      "size_bytes": 5768,
+      "sha256": "ddfd3ce76ddcbdfa9ff3603d7a87d0af5ab9a0eadbef9412c3809cecf5968a97",
       "classification": "scripts"
     },
     {

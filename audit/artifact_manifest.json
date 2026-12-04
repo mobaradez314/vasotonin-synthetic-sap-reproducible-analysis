@@ -326,19 +326,9 @@
       "sha256": "de04486af2ef2c127287f7306b043ab98b89398620be9d8ae0766f011496e17c"
     },
     {
-      "path": "reports/CROSS_MODE_comparison.md",
-      "size": 7582,
-      "sha256": "503a78f9870d53bf542f2d79b7ca8e86814b56d1595484a5d7aca190c38a5231"
-    },
-    {
       "path": "reports/LOCAL_ONLY_final.md",
       "size": 16274,
       "sha256": "8e6bc3f465959a44962f6225818089bc40fb734ffdab139aff3febaac9b93cbc"
-    },
-    {
-      "path": "reports/WEB_OPEN_final.md",
-      "size": 17474,
-      "sha256": "501cedd1707254012963f7cd8cf77af16c1fde7c8ae0adee4ac1b9cad7dc9cd7"
     },
     {
       "path": "requirements.txt",

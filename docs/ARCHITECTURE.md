@@ -322,12 +322,11 @@ Tolerance:      PASS
 |------|--------|-------------|
 | 1. Frozen Input Integrity | 3 SHA256 hashes match | Block release |
 | 2. Output File Verification | 8 files exist + required keys | Block release |
-| 3. Cross-Mode Comparison | 8 files byte-identical (if WEB_OPEN exists) | Block release |
-| 4. Evidence Provenance | Both ledgers exist | Block release |
+| 3. Evidence Provenance | LOCAL_ONLY ledger exists | Block release |
 
 ### 10.2 Fast Verification Controller (`scripts/fast_verification.py`)
-- 7 tests per cycle, 2 consecutive cycles required
-- Tests: Data validation, Primary MMRM, IV, Secondary, Missing Data, Cross-mode, Evidence
+- 6 tests per cycle, 2 consecutive cycles required
+- Tests: Data validation, Primary MMRM, IV, Secondary, Missing Data, Evidence
 - Cycles stored in `audit/rounds/R{NN}/manifest.json`
 - Final report: `audit/final_verification_report.json`
 

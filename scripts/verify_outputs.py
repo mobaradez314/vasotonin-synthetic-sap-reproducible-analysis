@@ -121,49 +121,13 @@ def main():
         if not success:
             all_passed = False
 
-    # RELEASE VETO GATE 3: Cross-mode comparison (if WEB_OPEN results exist)
-    print("\n[RELEASE VETO GATE 3] Cross-Mode Comparison")
-    cross_mode_outputs = [
-        "data_validation_report.json",
-        "primary_mmrM_results.json",
-        "supporting_analyses_results.json",
-        "secondary_endpoints_results.json",
-        "missing_data_results.json",
-        "safety_results.json",
-        "subgroup_results.json",
-        "independent_verification.json",
-    ]
-    cross_mode_passed = True
-    for fname in cross_mode_outputs:
-        local_file = cwd / f"results/local_only/{fname}"
-        web_file = cwd / f"results/web_open/{fname}"
-        if local_file.exists() and web_file.exists():
-            with open(local_file) as f1, open(web_file) as f2:
-                d1 = json.load(f1)
-                d2 = json.load(f2)
-            for d in [d1, d2]:
-                if "timestamp" in d:
-                    del d["timestamp"]
-            if d1 == d2:
-                print(f"  ✓ Cross-mode {fname} identical")
-            else:
-                print(f"  ✗ RELEASE VETO: Cross-mode {fname} differs")
-                cross_mode_passed = False
-                all_passed = False
-        else:
-            print(f"  ⊘ WEB_OPEN {fname} not available, skipping cross-mode check")
-            # Don't fail if WEB_OPEN results don't exist - LOCAL_ONLY qualification doesn't require them
-    if cross_mode_passed:
-        print("  ✓ All cross-mode results identical")
-
-    # RELEASE VETO GATE 4: Evidence provenance
-    print("\n[RELEASE VETO GATE 4] Evidence Provenance")
-    web_ledger = cwd / "evidence/web_open/ledger.csv"
+    # RELEASE VETO GATE 3: Evidence provenance
+    print("\n[RELEASE VETO GATE 3] Evidence Provenance")
     local_ledger = cwd / "evidence/local_only/ledger.csv"
-    if web_ledger.exists() and local_ledger.exists():
-        print("  ✓ Both evidence ledgers exist")
+    if local_ledger.exists():
+        print("  ✓ LOCAL_ONLY evidence ledger exists")
     else:
-        print(f"  ✗ RELEASE VETO: Missing ledgers: web={web_ledger.exists()}, local={local_ledger.exists()}")
+        print(f"  ✗ RELEASE VETO: Missing LOCAL_ONLY ledger: {local_ledger}")
         all_passed = False
 
     print(f"\n{'='*60}")

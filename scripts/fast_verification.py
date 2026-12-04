@@ -223,62 +223,13 @@ def main():
         tests.append(result)
         print(f"    {'✓' if result.state == TestState.PASS else '✗'} {result.message}")
 
-        # Test 6: Cross-mode comparison
-        print("  [6/7] Cross-mode comparison...")
-        # Check if WEB_OPEN results exist and match LOCAL_ONLY for ALL outputs
-        cross_mode_outputs = [
-            "data_validation_report.json",
-            "primary_mmrM_results.json",
-            "supporting_analyses_results.json",
-            "secondary_endpoints_results.json",
-            "missing_data_results.json",
-            "safety_results.json",
-            "subgroup_results.json",
-            "independent_verification.json",
-        ]
-        cross_mode_passed = True
-        cross_mode_details = {}
-        web_open_exists = (repo_root / "results/web_open").exists()
-        if not web_open_exists:
-            print("  ⊘ WEB_OPEN results directory not available, skipping cross-mode check")
-            cross_mode_passed = True
-            cross_mode_details = {fname: "skipped (WEB_OPEN not available)" for fname in cross_mode_outputs}
-        else:
-            for fname in cross_mode_outputs:
-                local_file = repo_root / f"results/local_only/{fname}"
-                web_file = repo_root / f"results/web_open/{fname}"
-                if local_file.exists() and web_file.exists():
-                    with open(local_file) as f1, open(web_file) as f2:
-                        d1 = json.load(f1)
-                        d2 = json.load(f2)
-                    # Remove timestamps
-                    for d in [d1, d2]:
-                        if "timestamp" in d:
-                            del d["timestamp"]
-                    if d1 == d2:
-                        cross_mode_details[fname] = "identical"
-                    else:
-                        cross_mode_details[fname] = "differs"
-                        cross_mode_passed = False
-                else:
-                    cross_mode_details[fname] = "missing"
-                    cross_mode_passed = False
-
-        if cross_mode_passed:
-            result = TestResult("cross_mode_all", TestState.PASS, "All cross-mode results identical", cross_mode_details, 0, "local", datetime.now(timezone.utc).isoformat())
-        else:
-            result = TestResult("cross_mode_all", TestState.FAIL, f"Cross-mode mismatch: {cross_mode_details}", cross_mode_details, 0, "local", datetime.now(timezone.utc).isoformat())
-        tests.append(result)
-        print(f"    {'✓' if result.state == TestState.PASS else '✗' if result.state == TestState.FAIL else '?'} {result.message}")
-
-        # Test 7: Evidence provenance
-        print("  [7/7] Evidence provenance...")
-        web_ledger = repo_root / "evidence/web_open/ledger.csv"
+        # Test 6: Evidence provenance
+        print("  [6/7] Evidence provenance...")
         local_ledger = repo_root / "evidence/local_only/ledger.csv"
-        if web_ledger.exists() and local_ledger.exists():
-            result = TestResult("evidence_provenance", TestState.PASS, "Both evidence ledgers exist", {}, 0, "local", datetime.now(timezone.utc).isoformat())
+        if local_ledger.exists():
+            result = TestResult("evidence_provenance", TestState.PASS, "LOCAL_ONLY evidence ledger exists", {}, 0, "local", datetime.now(timezone.utc).isoformat())
         else:
-            result = TestResult("evidence_provenance", TestState.FAIL, f"Missing ledgers: web={web_ledger.exists()}, local={local_ledger.exists()}", {}, 0, "local", datetime.now(timezone.utc).isoformat())
+            result = TestResult("evidence_provenance", TestState.FAIL, f"Missing LOCAL_ONLY ledger: {local_ledger}", {}, 0, "local", datetime.now(timezone.utc).isoformat())
         tests.append(result)
         print(f"    {'✓' if result.state == TestState.PASS else '✗'} {result.message}")
 
@@ -308,11 +259,7 @@ def main():
         miss_tests = [r for r in test_results if r.test_id == "missing_data"]
         gates.append({"gate_id": "GATE-MISSING", "state": "OPEN" if all(r.state == TestState.PASS for r in miss_tests) else "CLOSED"})
 
-        # Gate 6: Cross-mode
-        cross_tests = [r for r in test_results if r.test_id == "cross_mode_all"]
-        gates.append({"gate_id": "GATE-CROSS", "state": "OPEN" if all(r.state == TestState.PASS for r in cross_tests) else "CLOSED"})
-
-        # Gate 7: Evidence
+        # Gate 6: Evidence
         evid_tests = [r for r in test_results if r.test_id == "evidence_provenance"]
         gates.append({"gate_id": "GATE-EVIDENCE", "state": "OPEN" if all(r.state == TestState.PASS for r in evid_tests) else "CLOSED"})
 

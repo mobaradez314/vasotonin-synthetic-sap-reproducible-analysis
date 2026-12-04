@@ -84,32 +84,12 @@ jobs:
       run: |
         PYTHONPATH=src python scripts/documentation_consistency_check.py
 
-    - name: Check cross-mode comparison (if WEB_OPEN results exist)
-      run: |
-        if [ -d "results/web_open" ]; then
-          PYTHONPATH=src python -c "
-          import json
-          from pathlib import Path
-          for f in ['primary_mmrM_results.json', 'secondary_endpoints_results.json', 'missing_data_results.json', 'independent_verification.json']:
-              with open(f'results/local_only/{f}') as f1, open(f'results/web_open/{f}') as f2:
-                  d1 = json.load(f1)
-                  d2 = json.load(f2)
-                  for d in [d1, d2]:
-                      if 'timestamp' in d: del d['timestamp']
-                  assert d1 == d2, f'{f} differs between modes'
-          print('Cross-mode comparison: IDENTICAL')
-          "
-        else
-          echo "WEB_OPEN results not available, skipping cross-mode check"
-        fi
-
     - name: Upload results as artifacts
       uses: actions/upload-artifact@v4
       with:
         name: analysis-results
         path: |
           results/local_only/
-          results/web_open/
           reports/
           audit/
         retention-days: 30
