@@ -1,16 +1,44 @@
+#!/usr/bin/env Rscript
 # R Validation Script for VASOTONIN Primary MMRM
 # This script runs the mmrm R package on the VASOTONIN data
-# and compares with the Python implementation.
+# and compares with the Python implementation and reference R results.
+#
+# Usage: Rscript scripts/r_validation_mmrM.R [--library-path PATH]
+#
+# The script uses .libPaths() to find packages. If packages are installed
+# in a project-specific library (e.g., via renv), set R_LIBS_USER or
+# use --library-path to specify the library location.
 
-.libPaths(c("~/R/library", .libPaths()))
+suppressPackageStartupMessages({
+  library(jsonlite)
+})
 
-library(mmrm, lib.loc = "~/R/library")
-library(dplyr)
-library(tidyr)
-library(readr)
+# Parse command line arguments
+args <- commandArgs(trailingOnly = TRUE)
+lib_path <- NULL
+for (i in seq_along(args)) {
+  if (args[i] == "--library-path" && i < length(args)) {
+    lib_path <- args[i + 1]
+  }
+}
+
+# Set library path if provided
+if (!is.null(lib_path)) {
+  .libPaths(c(lib_path, .libPaths()))
+  cat(sprintf("Using library path: %s\n", lib_path))
+} else {
+  cat(sprintf("Using default library paths: %s\n", paste(.libPaths(), collapse = ": ")))
+}
+
+# Load required packages
+required_packages <- c("mmrm", "dplyr", "tidyr", "readr", "emmeans")
+for (pkg in required_packages) {
+  suppressPackageStartupMessages(library(pkg, character.only = TRUE))
+}
+cat("All required packages loaded successfully\n")
 
 # Read the data
-df <- read_csv("inputs/frozen/VASOTONIN_synthetic_corrected_v2.csv")
+df <- read_csv("inputs/frozen/VASOTONIN_synthetic_corrected_v2.csv", show_col_types = FALSE)
 
 # Convert to long format
 long_df <- df %>%
@@ -30,18 +58,14 @@ long_df <- df %>%
   filter(!is.na(sbp))
 
 # Print summary
-cat("Observations:", nrow(long_df), "\n")
-cat("Subjects:", length(unique(long_df$subject_id)), "\n")
+cat(sprintf("Observations: %d\n", nrow(long_df)))
+cat(sprintf("Subjects: %d\n", length(unique(long_df$subject_id))))
 cat("Obs per visit:\n")
 print(table(long_df$visit))
 cat("Obs per arm:\n")
 print(table(long_df$treatment_arm))
 
 # Fit MMRM with Kenward-Roger df (as specified in SAP)
-# mmrm::mmrm(sbp ~ treatment_arm * visit + sbp_baseline_centered * visit +
-#   randomization_stratum_sbp + randomization_stratum_age + site_id +
-#   us(visit | subject_id), data = long_df, method = "KR")
-
 fit_kr <- mmrm(
   formula = sbp ~ treatment_arm * visit + sbp_baseline_centered * visit +
     randomization_stratum_sbp + randomization_stratum_age + site_id +
@@ -54,12 +78,7 @@ cat("\n=== Kenward-Roger fit ===\n")
 print(summary(fit_kr))
 
 # Get the Week 12 contrast
-# Contrast: treatment_arm1 + treatment_arm1:visitsbp_wk12
-# (difference at Week 12)
-
-# Using emmeans for contrast
 library(emmeans)
-
 emm <- emmeans(fit_kr, ~ treatment_arm | visit)
 cat("\n=== Estimated marginal means ===\n")
 print(emm)
@@ -69,6 +88,10 @@ emm_wk12 <- emmeans(fit_kr, ~ treatment_arm | visit, at = list(visit = "sbp_wk12
 contrast_wk12 <- contrast(emm_wk12, method = "pairwise")
 cat("\n=== Week 12 contrast (KR) ===\n")
 print(contrast_wk12)
+
+# Extract contrast results properly using as.data.frame
+kr_df <- as.data.frame(contrast_wk12)
+kr_ci <- confint(contrast_wk12)
 
 # Also fit with Satterthwaite for comparison
 fit_sat <- mmrm(
@@ -87,20 +110,33 @@ contrast_wk12_sat <- contrast(emm_sat, method = "pairwise")
 cat("\n=== Week 12 contrast (Satterthwaite) ===\n")
 print(contrast_wk12_sat)
 
-# Extract contrast results properly using as.data.frame
-kr_df <- as.data.frame(contrast_wk12)
 sat_df <- as.data.frame(contrast_wk12_sat)
+sat_ci <- confint(contrast_wk12_sat)
 
-# Save results for comparison
-results <- list(
+# Extract covariance matrices (visit-level)
+cov_kr <- as.matrix(vcov(fit_kr, type = "conditional"))
+cov_sat <- as.matrix(vcov(fit_sat, type = "conditional"))
+
+# Get visit-level covariance (4x4 for the 4 visits)
+# The covariance matrix from vcov is for fixed effects. We need the visit covariance.
+# For mmrm, the visit covariance is in the model object as fit$cov
+visit_cov_kr <- fit_kr$cov
+visit_cov_sat <- fit_sat$cov
+
+# Fixed effects
+fixef_kr <- as.data.frame(summary(fit_kr)$coefficients)
+fixef_sat <- as.data.frame(summary(fit_sat)$coefficients)
+
+# Save results for comparison (RDS format - original)
+results_rds <- list(
   kr_contrast = list(
     estimate = as.numeric(kr_df$estimate),
     se = as.numeric(kr_df$SE),
     df = as.numeric(kr_df$df),
     t = as.numeric(kr_df$t.ratio),
     p = as.numeric(kr_df$p.value),
-    ci_lower = as.numeric(kr_df$lower.CL),
-    ci_upper = as.numeric(kr_df$upper.CL)
+    ci_lower = as.numeric(kr_ci$lower.CL),
+    ci_upper = as.numeric(kr_ci$upper.CL)
   ),
   sat_contrast = list(
     estimate = as.numeric(sat_df$estimate),
@@ -108,14 +144,110 @@ results <- list(
     df = as.numeric(sat_df$df),
     t = as.numeric(sat_df$t.ratio),
     p = as.numeric(sat_df$p.value),
-    ci_lower = as.numeric(sat_df$lower.CL),
-    ci_upper = as.numeric(sat_df$upper.CL)
+    ci_lower = as.numeric(sat_ci$lower.CL),
+    ci_upper = as.numeric(sat_ci$upper.CL)
   ),
-  covariance = as.matrix(vcov(fit_kr, type = "conditional")),
-  fixed_effects = as.data.frame(summary(fit_kr)$coefficients)
+  covariance = visit_cov_kr,
+  fixed_effects = fixef_kr
 )
 
-saveRDS(results, "results/local_only/r_mmrm_validation.rds")
-
+saveRDS(results_rds, "results/local_only/r_mmrm_validation.rds")
 cat("\n=== Results saved to r_mmrm_validation.rds ===\n")
+
+# Also save as JSON for easier comparison
+# Convert covariance matrices to proper nested list format
+cov_kr_list <- lapply(1:nrow(visit_cov_kr), function(i) as.numeric(visit_cov_kr[i, ]))
+cov_sat_list <- lapply(1:nrow(visit_cov_sat), function(i) as.numeric(visit_cov_sat[i, ]))
+names(cov_kr_list) <- rownames(visit_cov_kr)
+names(cov_sat_list) <- rownames(visit_cov_sat)
+results_json <- list(
+  r_mmrm_kenward_roger = list(
+    estimate_treatment_effect = as.numeric(kr_df$estimate),
+    se = as.numeric(kr_df$SE),
+    df = as.numeric(kr_df$df),
+    p_value = as.numeric(kr_df$p.value),
+    method = paste("full Kenward-Roger (mmrm", packageVersion("mmrm"), ")"),
+    contrast = "treatment_arm0 - treatment_arm1",
+    ci_lower = as.numeric(kr_ci$lower.CL),
+    ci_upper = as.numeric(kr_ci$upper.CL)
+  ),
+  r_mmrm_satterthwaite = list(
+    estimate_treatment_effect = as.numeric(sat_df$estimate),
+    se = as.numeric(sat_df$SE),
+    df = as.numeric(sat_df$df),
+    p_value = as.numeric(sat_df$p.value),
+    method = paste("Satterthwaite (mmrm", packageVersion("mmrm"), ")"),
+    contrast = "treatment_arm0 - treatment_arm1",
+    ci_lower = as.numeric(sat_ci$lower.CL),
+    ci_upper = as.numeric(sat_ci$upper.CL)
+  ),
+  covariance_kr = cov_kr_list,
+  covariance_sat = cov_sat_list,
+  fixed_effects_kr = fixef_kr,
+  fixed_effects_sat = fixef_sat,
+  package_versions = list(
+    mmrm = as.character(packageVersion("mmrm")),
+    emmeans = as.character(packageVersion("emmeans")),
+    dplyr = as.character(packageVersion("dplyr")),
+    tidyr = as.character(packageVersion("tidyr")),
+    readr = as.character(packageVersion("readr")),
+    TMB = as.character(packageVersion("TMB")),
+    R = R.version.string
+  )
+)
+
+write_json(results_json, "results/local_only/r_mmrm_validation.json", pretty = TRUE, digits = 10)
+cat("=== Results saved to r_mmrm_validation.json ===\n")
+
+# Load reference results for comparison
+if (file.exists("audit/independent_statistical_validation/r_mmrm_validation_results.json")) {
+  ref <- read_json("audit/independent_statistical_validation/r_mmrm_validation_results.json")
+  
+  cat("\n=== COMPARISON WITH REFERENCE RESULTS ===\n")
+  
+  # Tolerances
+  tol_est <- 1e-6
+  tol_se <- 1e-6
+  tol_df <- 1e-4
+  tol_p <- 1e-6
+  
+  # Kenward-Roger comparison
+  kr_est_diff <- abs(results_json$r_mmrm_kenward_roger$estimate_treatment_effect - ref$r_mmrm_kenward_roger$estimate_treatment_effect)
+  kr_se_diff <- abs(results_json$r_mmrm_kenward_roger$se - ref$r_mmrm_kenward_roger$se)
+  kr_df_diff <- abs(results_json$r_mmrm_kenward_roger$df - ref$r_mmrm_kenward_roger$df)
+  kr_p_diff <- abs(results_json$r_mmrm_kenward_roger$p_value - ref$r_mmrm_kenward_roger$p_value)
+  
+  cat(sprintf("KR Estimate diff: %.2e (tol: %.0e) %s\n", kr_est_diff, tol_est, ifelse(kr_est_diff < tol_est, "PASS", "FAIL")))
+  cat(sprintf("KR SE diff: %.2e (tol: %.0e) %s\n", kr_se_diff, tol_se, ifelse(kr_se_diff < tol_se, "PASS", "FAIL")))
+  cat(sprintf("KR DF diff: %.2e (tol: %.0e) %s\n", kr_df_diff, tol_df, ifelse(kr_df_diff < tol_df, "PASS", "FAIL")))
+  cat(sprintf("KR p-value diff: %.2e (tol: %.0e) %s\n", kr_p_diff, tol_p, ifelse(kr_p_diff < tol_p, "PASS", "FAIL")))
+  
+  # Satterthwaite comparison
+  sat_est_diff <- abs(results_json$r_mmrm_satterthwaite$estimate_treatment_effect - ref$r_mmrm_satterthwaite$estimate_treatment_effect)
+  sat_se_diff <- abs(results_json$r_mmrm_satterthwaite$se - ref$r_mmrm_satterthwaite$se)
+  sat_df_diff <- abs(results_json$r_mmrm_satterthwaite$df - ref$r_mmrm_satterthwaite$df)
+  sat_p_diff <- abs(results_json$r_mmrm_satterthwaite$p_value - ref$r_mmrm_satterthwaite$p_value)
+  
+  cat(sprintf("SAT Estimate diff: %.2e (tol: %.0e) %s\n", sat_est_diff, tol_est, ifelse(sat_est_diff < tol_est, "PASS", "FAIL")))
+  cat(sprintf("SAT SE diff: %.2e (tol: %.0e) %s\n", sat_se_diff, tol_se, ifelse(sat_se_diff < tol_se, "PASS", "FAIL")))
+  cat(sprintf("SAT DF diff: %.2e (tol: %.0e) %s\n", sat_df_diff, tol_df, ifelse(sat_df_diff < tol_df, "PASS", "FAIL")))
+  cat(sprintf("SAT p-value diff: %.2e (tol: %.0e) %s\n", sat_p_diff, tol_p, ifelse(sat_p_diff < tol_p, "PASS", "FAIL")))
+  
+  # Overall
+  all_pass <- all(
+    kr_est_diff < tol_est, kr_se_diff < tol_se, kr_df_diff < tol_df, kr_p_diff < tol_p,
+    sat_est_diff < tol_est, sat_se_diff < tol_se, sat_df_diff < tol_df, sat_p_diff < tol_p
+  )
+  
+  cat(sprintf("\n=== OVERALL: %s ===\n", ifelse(all_pass, "PASS", "FAIL")))
+  
+  if (!all_pass) {
+    cat("WARNING: Results differ from reference beyond tolerances!\n")
+    cat("This may indicate a version difference or numerical precision issue.\n")
+    quit(status = 1)
+  }
+} else {
+  cat("\nReference results not found, skipping comparison.\n")
+}
+
 cat("Done.\n")

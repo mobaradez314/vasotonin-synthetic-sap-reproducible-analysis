@@ -94,11 +94,9 @@ git rev-list --objects --all | git cat-file --batch-check='%(objecttype) %(objec
 
 | Finding | Severity | Location | Resolution |
 |---------|----------|----------|------------|
-| OpenRouter API key reference in config | **LOW** (reference only) | `config/web_open.yaml` | Config contains `api_key: "OPENROUTER_API_KEY"` as env var placeholder; no actual key present |
-| Microsoft Graph API reference | **LOW** (reference only) | `config/web_open.yaml` | Contains `client_id` and `tenant_id` as placeholders |
 | GitHub token in CI | **NONE** | `.github/workflows/ci.yml` | Uses `${{ secrets.GITHUB_TOKEN }}` (GitHub-provided, auto-rotated) |
 
-**Assessment:** No actual credentials, API keys, tokens, or private keys found in any tracked files. All references are to environment variables or GitHub-provided secrets.
+**Assessment:** No actual credentials, API keys, tokens, or private keys found in any tracked files. No OpenRouter or Microsoft Graph API configuration present in tracked config files.
 
 ### 4.2 Sensitive Environment Files
 
@@ -112,10 +110,10 @@ git rev-list --objects --all | git cat-file --batch-check='%(objecttype) %(objec
 
 | Finding | Severity | Location | Resolution |
 |---------|----------|----------|------------|
-| Windows user path in historical docs | **MEDIUM** (historical) | `docs/ARCHITECTURE.md` (historical), `docs/KNOWLEDGE_PROVENANCE.md` | Paths reference `/mnt/c/Users/Marc-Olivier Baradez/` for vault locations; these are mount points for WSL access to Windows vaults, not sensitive data themselves |
-| Windows user path in config | **LOW** | `config/web_open.yaml` | Contains `vault_path: "/mnt/c/Users/Marc-Olivier Baradez/Documents/hermes-second-brain"` - this is a mount point reference, not a secret |
+| Tilde-expanded home paths in config | **LOW** | `config/local_only.yaml` | Contains `path: "~/hermes-second-brain/"` and `path: "~/hermes-wiki/"` - these are tilde-expanded home directory references for local vault access, not sensitive data |
+| Vault references in analysis config | **LOW** | `config/analysis.yaml` | References vault IDs `"hermes-second-brain"` and `"hermes-wiki"` without paths |
 
-**Assessment:** No sensitive personal data (PII, PHI, financial data) exposed. The Windows user path is a WSL mount point reference for vault access and does not contain credentials.
+**Assessment:** No sensitive personal data (PII, PHI, financial data) exposed. The config files use tilde-expanded home directory references (`~/`) for local vault access, not full Windows user paths. No `/mnt/c/Users/...` paths found in tracked config or documentation files.
 
 ### 4.4 Obsidian Vault Content
 
@@ -177,11 +175,10 @@ All historical branches (`verification/fixes-50573c7`, `audit/public-release-cor
 
 | Pattern | File | Investigation | Result |
 |---------|------|---------------|--------|
-| `api_key` | `config/web_open.yaml` | Placeholder `OPENROUTER_API_KEY` (env var) | ✅ False positive |
 | `password` | `docs/*.md` | Only in "password-protected" context descriptions | ✅ False positive |
 | `secret` | `docs/ARCHITECTURE.md` | "secret scanning" in security section | ✅ False positive |
 | `token` | `.github/workflows/ci.yml` | `${{ secrets.GITHUB_TOKEN }}` (GitHub-provided) | ✅ False positive |
-| Private path | `config/web_open.yaml` | WSL mount point, not secret | ✅ False positive |
+| Private path | `config/local_only.yaml` | Tilde-expanded home path (`~/`), not full Windows path | ✅ False positive |
 
 ---
 
@@ -190,8 +187,6 @@ All historical branches (`verification/fixes-50573c7`, `audit/public-release-cor
 | Concern | Description | Owner Decision Required |
 |---------|-------------|------------------------|
 | **Legal clearance for synthetic clinical data** | While the data is author-generated synthetic, some jurisdictions may have specific regulations about clinical trial data formats | Legal review recommended before public release |
-| **Microsoft Graph API integration** | `config/web_open.yaml` references Microsoft Graph API for email/calendar; if enabled, requires Azure app registration | Owner must confirm if this integration should remain in public repo |
-| **OpenRouter API usage** | Config references OpenRouter; if enabled, requires API key | Owner must confirm if this integration should remain in public repo |
 | **R mmrm validation artifacts** | `audit/independent_statistical_validation/` contains R output files; verify no proprietary R package output | Verify R mmrm 0.3.19 output is redistributable |
 
 ---
@@ -205,10 +200,9 @@ All historical branches (`verification/fixes-50573c7`, `audit/public-release-cor
 ## 8. Required Owner Decisions
 
 1. **Legal review** of synthetic clinical trial data redistribution in target jurisdictions
-2. **Confirmation** whether Microsoft Graph API and OpenRouter configurations should remain in public repo (currently disabled/placeholder)
-3. **Verification** that R mmrm 0.3.19 validation outputs are redistributable
-4. **Approval** to change repository visibility from private to public
-5. **Approval** to create `main` branch, merge, tag release, and publish GitHub Release
+2. **Verification** that R mmrm 0.3.19 validation outputs are redistributable
+3. **Approval** to change repository visibility from private to public
+4. **Approval** to create `main` branch, merge, tag release, and publish GitHub Release
 
 ---
 
@@ -216,8 +210,8 @@ All historical branches (`verification/fixes-50573c7`, `audit/public-release-cor
 
 | Category | Status |
 |----------|--------|
-| Credentials/API tokens | ✅ Clean (placeholders only) |
-| Private paths/PII | ✅ Clean (WSL mount references only) |
+| Credentials/API tokens | ✅ Clean (none found in tracked files) |
+| Private paths/PII | ✅ Clean (tilde-expanded home refs only) |
 | Obsidian vault content | ✅ Not in repo |
 | Execution transcripts | ✅ Not in repo |
 | Binary artifacts | ✅ Excluded via .gitignore |

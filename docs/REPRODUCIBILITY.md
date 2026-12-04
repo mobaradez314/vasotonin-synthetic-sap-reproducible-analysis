@@ -31,7 +31,8 @@
 sudo apt update && sudo apt install -y \
     python3.12 python3.12-venv python3.12-dev \
     build-essential libopenblas-dev liblapack-dev \
-    pkg-config
+    pkg-config \
+    r-base r-base-dev libcurl4-openssl-dev libxml2-dev libssl-dev
 ```
 
 ### System Dependencies (macOS)
@@ -101,6 +102,27 @@ print('✅ Generator reproducibility verified')
 "
 ```
 
+### 6. R Environment Setup (for Independent MMRM Validation)
+```bash
+# Install R packages from CRAN (uses renv.lock for version pinning)
+Rscript -e "
+install.packages(c('mmrm', 'dplyr', 'tidyr', 'readr', 'emmeans'), 
+                 repos='https://cloud.r-project.org')
+"
+# Or use renv for exact reproducibility:
+# Rscript -e "renv::restore()"
+```
+
+**Expected R packages (from renv.lock):**
+```
+mmrm==0.3.19
+dplyr==1.2.1
+tidyr==1.3.2
+readr==2.2.0
+emmeans==2.0.5
+TMB==1.9.25 (dependency of mmrm)
+```
+
 ---
 
 ## Reproduction Commands
@@ -113,6 +135,22 @@ PYTHONPATH=src python scripts/run_all.py
 # Verify all outputs
 PYTHONPATH=src python scripts/verify_outputs.py
 ```
+
+### R Independent MMRM Validation
+```bash
+# Run R MMRM validation (requires R packages installed)
+Rscript scripts/r_validation_mmrM.R
+
+# Or with explicit library path (if using renv or custom library)
+Rscript scripts/r_validation_mmrM.R --library-path ~/R/library
+```
+
+**Expected R validation outputs:**
+- `results/local_only/r_mmrm_validation.rds` - RDS format with contrast results
+- `results/local_only/r_mmrm_validation.json` - JSON format with full comparison
+- Console output showing comparison with reference results (should PASS)
+
+**Expected runtime:** ~1-2 minutes (includes model fitting)
 
 **Expected runtime:** ~3-5 minutes on modern hardware (includes 100-imputation MI and 2500-replicate simulation).
 
@@ -251,10 +289,28 @@ PYTHONPATH=src python scripts/independent_verification_framework.py
 - Stage 4 (HR): FAIL → descriptive only
 
 ### Independent Verification (GLS)
-| Metric | Pipeline | Independent | Diff | Tolerance |
+|| Metric | Pipeline | Independent | Diff | Tolerance ||
 |--------|----------|-------------|------|-----------|
 | Estimate | -3.388666 | -3.388666 | 5.5e-10 | 1e-4 ✅ |
 | SE | 0.998854 | 0.998355 | 4.99e-4 | 1e-3 ✅ |
+
+### R MMRM Validation (mmrm 0.3.19, Kenward-Roger)
+|| Parameter | R Value | Reference | Diff | Tolerance ||
+|-----------|---------|---------|------|-----------|
+| Estimate (placebo - treatment) | 3.388993 | 3.388993 | <1e-10 | 1e-6 ✅ |
+| SE | 0.994547 | 0.994547 | <1e-10 | 1e-6 ✅ |
+| DF | 258.406 | 258.406 | <1e-8 | 1e-4 ✅ |
+| p-value | 0.000760 | 0.000760 | <1e-12 | 1e-6 ✅ |
+| CI 95% | [1.431, 5.347] | - | - | - |
+
+### R MMRM Validation (mmrm 0.3.19, Satterthwaite)
+|| Parameter | R Value | Reference | Diff | Tolerance ||
+|-----------|---------|---------|------|-----------|
+| Estimate (placebo - treatment) | 3.388993 | 3.388993 | <1e-10 | 1e-6 ✅ |
+| SE | 0.998937 | 0.998937 | <1e-10 | 1e-6 ✅ |
+| DF | 258.406 | 258.406 | <1e-8 | 1e-4 ✅ |
+| p-value | 0.000801 | 0.000801 | <1e-12 | 1e-6 ✅ |
+| CI 95% | [1.422, 5.356] | - | - | - |
 
 ### Simulation Qualification (SAP §11)
 | Metric | Observed | Target | Pass |
@@ -296,9 +352,15 @@ source .venv/bin/activate
 pip install -r requirements.txt
 PYTHONPATH=src python scripts/run_all.py
 PYTHONPATH=src python scripts/verify_outputs.py
+
+# R Independent MMRM Validation
+# Install R packages
+Rscript -e "install.packages(c('mmrm', 'dplyr', 'tidyr', 'readr', 'emmeans'), repos='https://cloud.r-project.org')"
+# Run R validation
+Rscript scripts/r_validation_mmrM.R
 ```
 
-**Expected:** All steps complete without error, "✓ ALL RELEASE VETO GATES PASSED"
+**Expected:** All steps complete without error, "✓ ALL RELEASE VETO GATES PASSED", and R validation shows "OVERALL: PASS"
 
 ---
 
@@ -375,6 +437,10 @@ open https://github.com/mobaradez314/vasotonin-synthetic-sap-reproducible-analys
 - [ ] Independent GLS diff < 1e-9
 - [ ] All 4 veto gates PASS
 - [ ] Simulation qualification: all targets met
+- [ ] R packages installed (mmrm 0.3.19, dplyr, tidyr, readr, emmeans)
+- [ ] `Rscript scripts/r_validation_mmrM.R` → "OVERALL: PASS"
+- [ ] R Kenward-Roger estimate = 3.388993 (placebo - treatment)
+- [ ] R results match reference within tolerances
 
 ---
 

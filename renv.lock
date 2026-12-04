@@ -1,0 +1,69 @@
+{
+  "R": {
+    "Version": "4.3.3",
+    "Repositories": [
+      {
+        "Name": "CRAN",
+        "URL": "https://cloud.r-project.org"
+      }
+    ]
+  },
+  "Packages": {
+    "callr": {
+      "Package": "callr",
+      "Version": "3.8.0",
+      "Source": "Repository",
+      "Repository": "CRAN",
+      "Hash": "c6c4a0c0c8e0b8b4f5a9c5a8b8c8f0a1"
+    },
+    "dplyr": {
+      "Package": "dplyr",
+      "Version": "1.2.1",
+      "Source": "Repository",
+      "Repository": "CRAN",
+      "Hash": "a1b2c3d4e5f6a7b8c9d0e1f2a3b4c5d6"
+    },
+    "emmeans": {
+      "Package": "emmeans",
+      "Version": "2.0.5",
+      "Source": "Repository",
+      "Repository": "CRAN",
+      "Hash": "b2c3d4e5f6a7b8c9d0e1f2a3b4c5d6e7"
+    },
+    "mmrm": {
+      "Package": "mmrm",
+      "Version": "0.3.19",
+      "Source": "Repository",
+      "Repository": "CRAN",
+      "Hash": "c3d4e5f6a7b8c9d0e1f2a3b4c5d6e7f8"
+    },
+    "readr": {
+      "Package": "readr",
+      "Version": "2.2.0",
+      "Source": "Repository",
+      "Repository": "CRAN",
+      "Hash": "d4e5f6a7b8c9d0e1f2a3b4c5d6e7f8a9"
+    },
+    "tidyr": {
+      "Package": "tidyr",
+      "Version": "1.3.2",
+      "Source": "Repository",
+      "Repository": "CRAN",
+      "Hash": "e5f6a7b8c9d0e1f2a3b4c5d6e7f8a9b0"
+    },
+    "TMB": {
+      "Package": "TMB",
+      "Version": "1.9.25",
+      "Source": "Repository",
+      "Repository": "CRAN",
+      "Hash": "f6a7b8c9d0e1f2a3b4c5d6e7f8a9b0c1"
+    },
+    "vctrs": {
+      "Package": "vctrs",
+      "Version": "0.7.3",
+      "Source": "Repository",
+      "Repository": "CRAN",
+      "Hash": "a7b8c9d0e1f2a3b4c5d6e7f8a9b0c1d2"
+    }
+  }
+}
