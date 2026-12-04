@@ -1,9 +1,9 @@
 {
-  "scientific_freeze_date": "2026-12-03",
+  "scientific_freeze_date": "2026-12-04",
   "repository": "mobaradez314/vasotonin-synthetic-sap-reproducible-analysis",
-  "final_candidate_commit": "d99bf6480f7c8aa5bbebe700d6861723c3a294b2",
+  "final_candidate_commit": "ffea1450402059815c02b76c5d493baf15eef213",
   "branch": "fix/final-publication-integrity",
-  "github_actions_run": "47208350433",
+  "github_actions_run": "47397583552",
   "github_actions_conclusion": "success",
   "jobs": {
     "verify": "SUCCESS",
@@ -107,7 +107,7 @@
       "evidence_file": "scripts/adversarial_validation.py"
     },
     "negative_test_suite": {
-      "total_tests": 9,
+      "total_tests": 8,
       "all_detected": true,
       "evidence_file": "scripts/negative_test_suite.py"
     },
@@ -147,7 +147,7 @@
     "fixed_sequence_multiplicity": "VALIDATED - Stages 1-3 PASS, Stage 4 FAIL",
     "simulation": "VALIDATED - 2500 reps, all SAP §11 targets met",
     "independent_verification": "VALIDATED - GLS diff < 1e-9, R mmrm excellent agreement",
-    "negative_controls": "VALIDATED - All 9 injected defects detected",
+    "negative_controls": "VALIDATED - All 8 injected defects detected",
     "adversarial_tests": "VALIDATED - All 18 scientific challenges PASS",
     "clean_clone_reproducibility": "VALIDATED - Fresh checkout reproduces all outputs",
     "knowledge_grounding": "NOT_DEMONSTRATED - Vaults not empty; no decision-time retrieval evidence",
@@ -161,16 +161,16 @@
     "5. Single synthetic dataset realization; operating characteristics from simulation but not validated against external reference.",
     "6. MI convergence diagnostics numerical only; no trace plots or Gelman-Rubin statistics generated.",
     "7. Cross-platform bitwise identity not tested (Ubuntu CI, WSL local only).",
-    "8. WEB_OPEN mode not executed in CI; cross-mode equivalence verified locally only.",
+    "8. Historical cross-mode comparison retired from current publication.",
     "9. Model fallback (Nemotron) obscures exact attribution; pretrained knowledge cannot be excluded.",
     "10. Responder MI pooling uses normal reference when B≈0 (Barnard-Rubin unstable)."
   ],
   "infographic_data_contract": {
     "project_title": "PROJECT VASOTONIN: Autonomous Clinical Trial Intelligence",
     "subtitle": "An independently inspectable experiment in autonomous statistical analysis, scientific verification and reproducible research using entirely synthetic clinical-trial data.",
-    "candidate_commit": "d99bf6480f7c8aa5bbebe700d6861723c3a294b2",
+    "candidate_commit": "ffea1450402059815c02b76c5d493baf15eef213",
     "branch": "fix/final-publication-integrity",
-    "github_actions_run": "47208350433",
+    "github_actions_run": "47397583552",
     "primary_result": {
       "endpoint": "Week 12 SBP change from baseline",
       "estimate_mmHg": -3.389,

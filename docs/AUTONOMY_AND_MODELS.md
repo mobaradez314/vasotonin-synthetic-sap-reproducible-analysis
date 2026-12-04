@@ -21,7 +21,7 @@ The AI agent (referred to as "**AI agent**" in public materials; technically the
 
 ### Testing and Self-Correction
 - Designed and implemented adversarial validation (18 scientific tests)
-- Designed and implemented negative test suite (9 bug-detection tests)
+- Designed and implemented negative test suite (8 bug-detection tests)
 - Implemented independent verification framework (separate GLS + simulation)
 - Iteratively fixed bugs discovered by own tests (15 failed CI runs before success)
 
@@ -133,7 +133,7 @@ The AI agent operated under the following human-provided constraints:
 |-------|------------|----------|
 | "AI agent can implement complex statistical pipeline" | ✅ YES | All `src/` modules written by agent |
 | "AI agent can self-correct through testing" | ✅ YES | 15 CI failures → fixes → eventual pass |
-| "AI agent can design adversarial tests" | ✅ YES | 18 adversarial + 9 negative tests designed by agent |
+| "AI agent can design adversarial tests" | ✅ YES | 18 adversarial + 8 negative tests designed by agent |
 | "AI agent can manage GitHub CI/CD" | ✅ YES | Agent fixed 15 CI failures, achieved pass |
 | "AI agent reasons from private knowledge bases" | ❌ NO | Vault retrieval not demonstrated in pipeline |
 | "AI agent excludes pretrained knowledge" | ❌ NO | Model fallback + pretrained knowledge present |
@@ -183,4 +183,4 @@ Human: Final Release Authorization
 
 ---
 
-*This document is part of the PROJECT VASOTONIN release evidence package. All claims are verifiable against the repository at commit `d99bf6480f7c8aa5bbebe700d6861723c3a294b2` (release preparation) with scientific freeze at `4e0dac71b967b2b82967bddeeb255b486216b084`.*
+*This document is part of the PROJECT VASOTONIN release evidence package. All claims are verifiable against the repository at commit `ffea1450402059815c02b76c5d493baf15eef213` (verified publication candidate) with scientific freeze at `4e0dac71b967b2b82967bddeeb255b486216b084`.*

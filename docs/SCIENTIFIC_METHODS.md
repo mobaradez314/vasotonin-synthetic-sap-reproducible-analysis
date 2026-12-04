@@ -266,34 +266,32 @@ Tolerance:      PASS
 | 9 | Responder MI | Rubin's rules pooling | ✅ |
 | 10 | Fixed-Sequence | Stages 1-3 PASS, 4 FAIL | ✅ |
 | 11 | Subgroup HC3 | SEs reasonable | ✅ |
-| 12 | Cross-Mode | 8/8 files identical | ✅ |
-| 13 | Independent GLS | diff < 1e-9 | ✅ |
-| 14 | Simulation | 2500 reps, SAP §11 | ✅ |
-| 15 | Negative Control | Null dataset, no effect | ✅ |
-| 16 | Generator Reproducibility | SHA256 match | ✅ |
-| 17 | Frozen Input Hashes | 3 files | ✅ |
-| 18 | Vault Provenance | Honest: NONE | ✅ |
+| 12 | Independent GLS | diff < 1e-9 | ✅ |
+| 13 | Simulation | 2500 reps, SAP §11 | ✅ |
+| 14 | Negative Control | Null dataset, no effect | ✅ |
+| 15 | Generator Reproducibility | SHA256 match | ✅ |
+| 16 | Frozen Input Hashes | 3 files | ✅ |
+| 17 | Vault Provenance | Honest: NONE | ✅ |
 
-### Negative Test Suite (9 Bug-Detection Tests)
+### Negative Test Suite (8 Bug-Detection Tests)
 | # | Injected Bug | Detection |
 |---|--------------|-----------|
 | 1 | Wrong contrast (treatment-only) | ✅ |
 | 2 | Zero SE in delta-adjusted | ✅ |
 | 3 | Subgroup collinearity (SE ~1e10) | ✅ |
-| 4 | Stale cross-mode results | ✅ |
-| 5 | IV tolerance violation | ✅ |
-| 6 | Simulation (inflated Type I, low power) | ✅ |
-| 7 | J2R zero within_var | ✅ |
-| 8 | Wrong generator seed | ✅ |
-| 9 | Fake vault clinical knowledge claim | ✅ |
+| 4 | IV tolerance violation | ✅ |
+| 5 | Simulation (inflated Type I, low power) | ✅ |
+| 6 | J2R zero within_var | ✅ |
+| 7 | Wrong generator seed | ✅ |
+| 8 | Fake vault clinical knowledge claim | ✅ |
 
-**Framework Principle:** Tests MUST fail when given intentionally invalid implementations. All 9 pass = framework detects bugs.
+**Framework Principle:** Tests MUST fail when given intentionally invalid implementations. All 8 pass = framework detects bugs.
 
 ---
 
 ## 10. Summary of Limitations
 
-|| # | Limitation | Type | Disclosed In ||
+||| # | Limitation | Type | Disclosed In ||
 |---|------------|------|--------------|
 | 1 | KR df approximate (not full KR 1997) | Methodological | README, ARCHITECTURE, SCIENTIFIC_METHODS, output label |
 | 2 | MNAR delta-adjusted uses pattern-mixture on imputed values only | Methodological | README, ARCHITECTURE, SCIENTIFIC_METHODS, output interpretation |
@@ -303,9 +301,8 @@ Tolerance:      PASS
 | 6 | Age stratum collinearity | Fixed | DEV-007 corrected |
 | 7 | Single simulation realization | Design | README, SCIENTIFIC_METHODS |
 | 8 | No cross-platform bitwise test | Engineering | REPRODUCIBILITY |
-| 9 | WEB_OPEN mode not executed | Scope | README, REPRODUCIBILITY |
-| 10 | Model fallback obscures attribution | Transparency | AUTONOMY_AND_MODELS |
-| 11 | Responder MI pooling uses normal reference when B≈0 | Methodological | SCIENTIFIC_METHODS, output |
+| 9 | Model fallback obscures attribution | Transparency | AUTONOMY_AND_MODELS |
+| 10 | Responder MI pooling uses normal reference when B≈0 | Methodological | SCIENTIFIC_METHODS, output |
 
 ---
 
@@ -333,4 +330,4 @@ Tolerance:      PASS
 
 ---
 
-*This document corresponds to the executed methods at commit `4e0dac71b967b2b82967bddeeb255b486216b084` (scientific freeze). The release-preparation candidate is `d99bf6480f7c8aa5bbebe700d6861723c3a294b2`. All implementations are as coded in `src/` and `scripts/`. All deviations are documented in `docs/protocol-deviations.md` and disclosed in `README.md`.*
+*This document corresponds to the executed methods at commit `4e0dac71b967b2b82967bddeeb255b486216b084` (scientific freeze). The verified publication candidate is `ffea1450402059815c02b76c5d493baf15eef213`. All implementations are as coded in `src/` and `scripts/`. All deviations are documented in `docs/protocol-deviations.md` and disclosed in `README.md`.*

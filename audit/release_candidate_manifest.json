@@ -5,7 +5,7 @@
   "scientific_freeze_commit": "4e0dac71b967b2b82967bddeeb255b486216b084",
   "generated_at": "2026-12-04T10:32:08.430181Z",
   "total_files": 65,
-  "total_bytes": 1100521,
+  "total_bytes": 1100864,
   "status": "CURRENT_RELEASE_CANDIDATE",
   "exclusions_documented": {
     "docs/archive": "Historical superseded reports",
@@ -131,14 +131,14 @@
     },
     {
       "path": "docs/ARCHITECTURE.md",
-      "size_bytes": 16934,
-      "sha256": "a1c51b3cf117776578b1224a019161319d89646a2135899ea50fc4205d6265c2",
+      "size_bytes": 16332,
+      "sha256": "5c05f85b0588b39c6bc2dea1a6c420d1d7d0bf33848632475b45fc2b1f8a487b",
       "classification": "documentation"
     },
     {
       "path": "docs/AUTONOMY_AND_MODELS.md",
-      "size_bytes": 8626,
-      "sha256": "2f2453cde5966b2c69d5db0939e294e67dc7443077abe0e9d7c065462510ef1e",
+      "size_bytes": 8637,
+      "sha256": "e1a74e8f1a5e418f2bba9f4081ddf46b3bfd10aa99149d6bdf8473ca27dfade0",
       "classification": "documentation"
     },
     {
@@ -149,20 +149,20 @@
     },
     {
       "path": "docs/PROJECT_STORY.md",
-      "size_bytes": 17445,
-      "sha256": "52d689a1529fdce195c3f0c3a52bd9ebfccf6705df076ac6c10241967c4564f6",
+      "size_bytes": 17277,
+      "sha256": "d37982b65bded6e0f29c7b760b1921d63ea0f8a4c44bd820d34e085389ee134b",
       "classification": "documentation"
     },
     {
       "path": "docs/REPRODUCIBILITY.md",
       "size_bytes": 14942,
-      "sha256": "ee58311dd32810843a1bb592d051599c90a1e1a9d84f8aed7981b83ce3aa1b67",
+      "sha256": "97823de65df27b88763b4b758d5d6addeac57afc0ad5a516213c785aab145868",
       "classification": "documentation"
     },
     {
       "path": "docs/SCIENTIFIC_METHODS.md",
-      "size_bytes": 16431,
-      "sha256": "e38a0ad198aaff1781d3fe0b4d71e2e3d67293a4613cf9c7d5d0396cf4ca8c2c",
+      "size_bytes": 16276,
+      "sha256": "d86332b92b4e95d5d3713dd363a74908e04390241395e878c65e4e71b0866829",
       "classification": "documentation"
     },
     {
@@ -191,14 +191,14 @@
     },
     {
       "path": "docs/protocol-deviations.md",
-      "size_bytes": 3453,
-      "sha256": "0b50a49e2da9c95b3ead34268a65662e53286f8d06ac680641bf6500025a4baf",
+      "size_bytes": 4955,
+      "sha256": "824f1346a7c1695fdbf79986f699a96fe6769e92c58c8415160b75c31d43180c",
       "classification": "documentation"
     },
     {
       "path": "docs/study-limitations.md",
-      "size_bytes": 6313,
-      "sha256": "4280eb419fa85c15c3307e187b7a26b1cc88d58cd4ba166fa5ebc960050cd7e3",
+      "size_bytes": 6068,
+      "sha256": "1881406a7ce3091eb6b0228b06424092759b1cedb072623b4bc83d24d3745443",
       "classification": "documentation"
     },
     {
@@ -264,7 +264,7 @@
     {
       "path": "scripts/documentation_consistency_check.py",
       "size_bytes": 23024,
-      "sha256": "7a569df56c48fc3a40877aa04211ededb9cfd04aec1ecd3ad6fba1a3a1307701",
+      "sha256": "337ac83acc87a54bde44834b55ca4171f79aa1ca1238e5a24a36a58a12d59825",
       "classification": "scripts"
     },
     {

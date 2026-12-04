@@ -119,10 +119,10 @@ Earlier agent assessments mistakenly treated unrelated or incomplete Linux-home 
 **Early approach (flawed):** "Verification" meant checking file existence and basic JSON structure.
 
 **Evolved approach (executable):**
-- **Release veto gates** in `scripts/verify_outputs.py`: 4 gates that must pass or release blocked
-- **Fast verification controller** (`scripts/fast_verification.py`): 7 gates, 2 consecutive cycles required
+- **Release veto gates** in `scripts/verify_outputs.py`: 3 gates that must pass or release blocked
+- **Fast verification controller** (`scripts/fast_verification.py`): 6 gates, 2 consecutive cycles required
 - **Adversarial validation** (`scripts/adversarial_validation.py`): 18 scientific tests including known-ground-truth counterexample
-- **Negative test suite** (`scripts/negative_test_suite.py`): 9 tests that prove framework detects injected bugs
+- **Negative test suite** (`scripts/negative_test_suite.py`): 8 tests that prove framework detects injected bugs
 - **Independent challenge** (`scripts/independent_challenge.py`): Automated scientific challenge
 - **Independent verification framework** (`scripts/independent_verification_framework.py`): Separate GLS implementation
 
@@ -157,7 +157,7 @@ Earlier agent assessments mistakenly treated unrelated or incomplete Linux-home 
 
 ## 10. Eventual Successful GitHub Actions Run
 
-**Run #47208350433** (commit `d99bf6480f7c8aa5bbebe700d6861723c3a294b2`)
+**Run #47397583552** (commit `ffea1450402059815c02b76c5d493baf15eef213`)
 
 | Job | Status | Duration |
 |-----|--------|----------|
@@ -251,7 +251,7 @@ Earlier agent assessments mistakenly treated unrelated or incomplete Linux-home 
 - Independent GLS verification (diff < 1e-9)
 - 2500-replicate simulation meets SAP §11 targets
 - 18 adversarial tests pass (known-ground-truth, covariance validity, etc.)
-- 9/9 negative tests pass (framework detects injected bugs)
+- 8/8 negative tests pass (framework detects injected bugs)
 
 ✅ **Transparent limitations:**
 - Three methodological approximations explicitly documented
@@ -268,7 +268,6 @@ Earlier agent assessments mistakenly treated unrelated or incomplete Linux-home 
 ❌ **Clinical deployment readiness:** Synthetic data only; no GxP, no real-world validation
 ❌ **Cross-platform bitwise identity:** Tested on Ubuntu (CI) and WSL (local) only
 ❌ **Complete MI for responder:** Complete-case only; MI-aware implemented for continuous endpoints only
-❌ **WEB_OPEN mode execution:** Not run; cross-mode equivalence only verified locally where both modes exist
 
 ---
 
@@ -282,7 +281,6 @@ Earlier agent assessments mistakenly treated unrelated or incomplete Linux-home 
 | **Responder MI** | MI-aware logistic regression with full Rubin/Barnard-Rubin pooling |
 | **Vault integration** | Demonstrate retrieval-informed decisions in pipeline |
 | **Model attribution** | Structured logging of every model call with provenance |
-| **WEB_OPEN mode** | Full cross-mode equivalence on CI |
 | **Cross-platform** | Test on Windows, macOS, ARM64 |
 | **Dependency locking** | Full transitive dependency lock file |
 

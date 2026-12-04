@@ -1,7 +1,7 @@
 claim_id,claim,sap_section,implementation,evidence_artifact,evidence_type,status,notes
 CLM-001,"Primary endpoint is Week 12 SBP change from baseline",6.1,src/mmrm/primary.py,results/local_only/primary_mmrM_results.json,executable_output,IMPLEMENTED,
 CLM-002,"MMRM uses REML estimation with unstructured covariance",6.2,src/mmrm/primary.py,results/local_only/primary_mmrM_results.json,executable_output,IMPLEMENTED,
-CLM-003,"Kenward-Roger degrees of freedom implemented",6.2,src/mmrm/primary.py,results/local_only/primary_mmrM_results.json,executable_output,PARTIAL,"Approximate: simplified Satterthwaite on adjusted variance; labeled 'kenward-roger (approximate)'"
+CLM-003,"Kenward-Roger degrees of freedom implemented (approximate)",6.2,src/mmrm/primary.py,results/local_only/primary_mmrM_results.json,executable_output,PARTIAL,"Approximate: simplified Satterthwaite on adjusted variance; labeled 'kenward-roger (approximate)'"
 CLM-004,"Covariance fallback to heterogeneous AR(1) if unstructured fails",6.3,src/mmrm/primary.py,scripts/independent_challenge.py,executable_output,IMPLEMENTED,"Not triggered; unstructured converged in 41 iterations"
 CLM-005,"Treatment contrast = Treatment + Treatment×Visit₁₂",6.2,src/mmrm/primary.py,scripts/adversarial_validation.py,executable_output,IMPLEMENTED,
 CLM-006,"Supporting: Complete-case ANCOVA with baseline SBP",6.4,src/secondary/supporting.py,results/local_only/supporting_analyses_results.json,executable_output,IMPLEMENTED,
@@ -30,19 +30,19 @@ CLM-028,"Simulation: Power 0.960 (target ≥0.80)",11,scripts/independent_verifi
 CLM-029,"Simulation: Convergence 1.000 (target ≥0.95)",11,scripts/independent_verification_framework.py,results/simulation/simulation_qualification_full.json,executable_output,IMPLEMENTED,
 CLM-030,"Independent GLS verification: diff < 1e-9",6.2,src/mmrm/independent_check.py,results/local_only/independent_verification.json,executable_output,IMPLEMENTED,
 CLM-031,"Adversarial validation: 18 scientific tests pass",All,scripts/adversarial_validation.py,audit/final_verification_report.json,executable_output,IMPLEMENTED,
-CLM-032,"Negative test suite: 9/9 bug-detection tests pass",All,scripts/negative_test_suite.py,audit/final_verification_report.json,executable_output,IMPLEMENTED,
+CLM-032,"Negative test suite: 8/8 bug-detection tests pass",All,scripts/negative_test_suite.py,audit/final_verification_report.json,executable_output,IMPLEMENTED,
 CLM-033,"Knowledge grounding from vaults: NOT DEMONSTRATED",All,docs/KNOWLEDGE_PROVENANCE.md,docs/KNOWLEDGE_PROVENANCE.md,documentation,NOT_DEMONSTRATED,"CI had no vault access; pipeline has no retrieval logic"
 CLM-034,"Model fallback: GPT-6 Astra -> Nemotron 3 Ultra",All,docs/AUTONOMY_AND_MODELS.md,docs/AUTONOMY_AND_MODELS.md,documentation,DISCLOSED,
 CLM-035,"Three methodological approximations disclosed",All,README.md/SCIENTIFIC_METHODS.md,README.md/SCIENTIFIC_METHODS.md,documentation,DISCLOSED,
 CLM-036,"Generator reproducibility: SEED=20261123 byte-identical",All,inputs/frozen/VASOTONIN_generate_corrected_v2.py,scripts/verify_outputs.py,executable_output,IMPLEMENTED,
-CLM-037,"Clean-clone reproducibility verified",All,docs/REPRODUCIBILITY.md,GitHub Actions Run #47145185881,ci_log,IMPLEMENTED,
-CLM-038,"GitHub Actions CI pass: Run #47145185881",All,.github/workflows/ci.yml,GitHub Actions Run #47145185881,ci_log,IMPLEMENTED,
-CLM-039,"Release veto gates: 4/4 PASS",All,scripts/verify_outputs.py,audit/final_verification_report.json,executable_output,IMPLEMENTED,
-CLM-040,"Fast verification: 2 consecutive cycles, 7/7 gates OPEN",All,scripts/fast_verification.py,audit/final_verification_report.json,executable_output,IMPLEMENTED,
-CLM-041,"Negative test suite: 9/9 bug-detection tests pass",All,scripts/negative_test_suite.py,audit/final_verification_report.json,executable_output,IMPLEMENTED,
+CLM-037,"Clean-clone reproducibility verified",All,docs/REPRODUCIBILITY.md,GitHub Actions Run #47397583552,ci_log,IMPLEMENTED,
+CLM-038,"GitHub Actions CI pass: Run #47397583552",All,.github/workflows/ci.yml,GitHub Actions Run #47397583552,ci_log,IMPLEMENTED,
+CLM-039,"Release veto gates: 3/3 PASS",All,scripts/verify_outputs.py,audit/final_verification_report.json,executable_output,IMPLEMENTED,
+CLM-040,"Fast verification: 2 consecutive cycles, 6/6 gates OPEN",All,scripts/fast_verification.py,audit/final_verification_report.json,executable_output,IMPLEMENTED,
+CLM-041,"Negative test suite: 8/8 bug-detection tests pass",All,scripts/negative_test_suite.py,audit/final_verification_report.json,executable_output,IMPLEMENTED,
 CLM-042,"Independent challenge: PASSED (0 critical, 1 low)",All,scripts/independent_challenge.py,audit/independent_challenge_results.json,executable_output,IMPLEMENTED,
 CLM-043,"Simulation qualification: all SAP §11 targets met",11,scripts/independent_verification_framework.py,results/simulation/simulation_qualification_full.json,executable_output,IMPLEMENTED,
 CLM-044,"Negative control: null dataset shows no spurious effect",All,scripts/adversarial_validation.py,executable_output,IMPLEMENTED,
 CLM-045,"Generator reproducibility: SHA256 match",All,inputs/frozen/VASOTONIN_generate_corrected_v2.py,scripts/verify_outputs.py,executable_output,IMPLEMENTED,
 CLM-046,"Frozen inputs SHA256 verified on every run",All,scripts/verify_outputs.py,executable_output,IMPLEMENTED,
-CLM-047,"Cross-mode equivalence: 8/8 files byte-identical",All,scripts/verify_outputs.py,executable_output,IMPLEMENTED,"WEB_OPEN skipped in CI"
+CLM-047,"Historical cross-mode equivalence retired from current publication",All,scripts/verify_outputs.py,executable_output,RETIRED,"WEB_OPEN comparison removed; LOCAL_ONLY publication mode only"

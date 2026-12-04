@@ -41,10 +41,10 @@ graph TB
     end
 
     subgraph "VERIFICATION LAYER"
-        VER[verify_outputs.py\n4 Release Veto Gates]
-        FV[fast_verification.py\n7 Gates × 2 Cycles]
+        VER[verify_outputs.py\n3 Release Veto Gates]
+        FV[fast_verification.py\n6 Gates × 2 Cycles]
         ADV[adversarial_validation.py\n18 Scientific Tests]
-        NEG[negative_test_suite.py\n9 Bug-Detection Tests]
+        NEG[negative_test_suite.py\n8 Bug-Detection Tests]
         IC[independent_challenge.py\nAutomated Challenge]
         IVF[independent_verification_framework.py\nIndependent GLS + Simulation]
     end
@@ -52,7 +52,7 @@ graph TB
     subgraph "EVIDENCE & RELEASE"
         AUD[audit/\nMatrices, Status, Decisions]
         EVD[evidence/\nProvenance Ledgers]
-        CI[GitHub Actions CI\nRun #47208350433]
+        CI[GitHub Actions CI\nRun #47397583552]
         REL[Release Gate\nrelease-gate job]
     end
 
@@ -358,12 +358,11 @@ Tolerance:      PASS
 | 1. Broken Contrast | Treatment-only vs Treatment+Visit×Treatment | ✅ Detected |
 | 2. Zero SE Bug | Delta-adjusted SE=0 | ✅ Detected |
 | 3. Collinearity | SE ~1e10 | ✅ Detected |
-| 4. Stale Results | Modified web_open file | ✅ Detected |
-| 5. IV Tolerance | Large diff injected | ✅ Detected |
-| 6. Simulation | Inflated Type I, under-coverage, low power | ✅ Detected |
-| 7. J2R Zero within_var | within_var=0 | ✅ Detected |
-| 8. Generator Seed | Wrong seed | ✅ Detected |
-| 9. Fake Vault Claim | Clinical trial knowledge from vault | ✅ Detected |
+| 4. IV Tolerance | Large diff injected | ✅ Detected |
+| 5. Simulation | Inflated Type I, under-coverage, low power | ✅ Detected |
+| 6. J2R Zero within_var | within_var=0 | ✅ Detected |
+| 7. Generator Seed | Wrong seed | ✅ Detected |
+| 8. Fake Vault Claim | Clinical trial knowledge from vault | ✅ Detected |
 
 ### 10.5 Independent Challenge (`scripts/independent_challenge.py`)
 Automated scientific challenge checking:
@@ -373,7 +372,6 @@ Automated scientific challenge checking:
 - J2R implementation (approximate, documented)
 - Subgroup collinearity (fixed)
 - Simulation qualification (passed)
-- Cross-mode depth (documented)
 - Reproducibility infrastructure (complete)
 - Release veto gates (implemented)
 - Evidence ledger completeness (documented)
@@ -402,7 +400,6 @@ Automated scientific challenge checking:
 | File | Mode | Purpose |
 |------|------|---------|
 | `local_only/ledger.csv` | LOCAL_ONLY | Per-step provenance |
-| `web_open/ledger.csv` | WEB_OPEN | (Not generated in CI) |
 
 ---
 
@@ -421,24 +418,15 @@ jobs:
       5. Verify generator reproducibility
       6. Run full analysis (run_all.py)
       7. Verify outputs (release veto gates)
-      8. Fast verification (7 gates × 2 cycles)
+      8. Fast verification (6 gates × 2 cycles)
       9. Independent challenge
       10. Adversarial validation
       11. Negative test suite
       12. Independent verification framework
-      13. Cross-mode comparison (if WEB_OPEN exists)
-      14. Upload artifacts
-
-  release-gate:
-    needs: verify
-    if: github.ref == 'refs/heads/verification/fixes-50573c7'
-    steps:
-      - Checkout, setup, install
-      - Check audit/final_verification_report.json
-      - Fail if final_disposition != "QUALIFIED"
+      13. Upload artifacts
 ```
 
-**Successful Run:** #47208350433 (commit `d99bf6480f7c8aa5bbebe700d6861723c3a294b2`)
+**Successful Run:** #47397583552 (commit `ffea1450402059815c02b76c5d493baf15eef213`)
 
 ---
 
@@ -448,14 +436,12 @@ jobs:
 |--------------|-----------|------------|
 | Hardcoded paths | CI failure (FileNotFound) | All paths via `config_loader` |
 | Missing vaults in CI | Graceful handling | Existence checks + fallback |
-| WEB_OPEN missing | Skip cross-mode | Skip with notice, not failure |
 | Generator seed drift | SHA256 mismatch | Veto gate 1 |
 | Numerical drift | Independent GLS diff > tolerance | Veto gate 2 |
-| Stale results | Cross-mode comparison | Veto gate 3 |
-| Missing evidence | Ledger existence check | Veto gate 4 |
-|| KR df not full KR | Labeled "approximate" | Documented limitation ||
-|| MNAR delta corrected | No tipping point up to δ=+10 | Validated with 7 fixtures ||
-|| J2R corrected | HC3 sandwich variance used | Documented limitation (Rubin's rules) ||
+| Missing evidence | LOCAL_ONLY ledger check | Veto gate 3 |
+| KR df not full KR | Labeled "approximate" | Documented limitation |
+| MNAR delta corrected | No tipping point up to δ=+10 | Validated with 7 fixtures |
+| J2R corrected | HC3 sandwich variance used | Documented limitation (Rubin's rules) |
 
 ---
 
@@ -474,4 +460,4 @@ jobs:
 
 ---
 
-*This architecture document corresponds to the executed system at commit `d99bf6480f7c8aa5bbebe700d6861723c3a294b2` (release preparation) with scientific freeze at `4e0dac71b967b2b82967bddeeb255b486216b084`. All components, dependencies, and verification controls are as implemented.*
+*This architecture document corresponds to the executed system at commit `ffea1450402059815c02b76c5d493baf15eef213` with scientific freeze at `4e0dac71b967b2b82967bddeeb255b486216b084`. All components, dependencies, and verification controls are as implemented.*

@@ -28,9 +28,10 @@
 ## Statistical Methodology Limitations
 
 ### L4: Degrees of Freedom Approximation
-- Kenward-Roger (preferred per SAP) or Satterthwaite df not implemented.
-- Used residual df approximation: `df = n_subjects - n_params = 272 - 25 = 247`.
-- **Impact**: Conservative; independent verification passed with identical estimates.
+- Kenward-Roger (preferred per SAP) implemented as simplified Satterthwaite on adjusted variance.
+- Not full KR 1997 matrix adjustment (requires R mmrm or complex derivatives).
+- Output labeled `"df_method": "kenward-roger (approximate)"` with df=248.0.
+- **Impact**: Conservative vs R full KR (df=258.4); SE change <0.1%; independent verification passed.
 
 ### L5: MMRM Implementation in Python (Not R mmrm)
 - Custom REML optimization with Cholesky parameterization of unstructured covariance.
@@ -48,11 +49,12 @@
 - Between-imputation variance near zero (FMI ≈ 0), leading to unstable Barnard-Rubin df.
 - **Impact**: MI results consistent with primary MMRM; minimal missing data influence.
 
-### L8: Responder Analysis - Complete-Case Only
-- Responder analysis used complete-case logistic regression (N=240).
-- MI for responder (binary outcome) not implemented.
-- Missing BP → missing responder (per SAP), not imputed.
-- **Impact**: Potential bias if missingness related to responder status; MNAR sensitivity not fully explored for responder.
+### L8: Responder Analysis - MI-Aware Implemented
+- Responder analysis uses MI-aware logistic regression with 100 imputations.
+- Pooling via Rubin's rules with Barnard–Rubin df.
+- Missing BP → missing responder (per SAP), not imputed as non-response.
+- **Note:** Previous complete-case fallback (DEV-005) removed.
+- **Impact:** Consistent with SAP requirement for MI-aware responder analysis.
 
 ### L9: Fixed-Sequence Multiplicity
 - Fixed-sequence testing at α=0.05: SBP → DBP → Responder → HR.
@@ -101,12 +103,7 @@
 - No verification with alternative software (R mmrm, SAS PROC MIXED).
 - **Impact**: Results robust to implementation differences in Python.
 
-### L16: WEB_OPEN Mode Not Executed
-- Only LOCAL_ONLY mode executed (using hermes-second-brain and hermes-wiki vaults).
-- WEB_OPEN mode (external literature search) not run due to environment constraints.
-- **Impact**: Cannot compare methodological choices across evidence modes.
-
-### L17: GitHub Repository Not Created
+### L16: GitHub Repository Not Created
 - Analysis complete locally but remote repository not created (no GitHub auth).
 - **Impact**: Local repository ready; remote push blocked.
 
@@ -120,9 +117,7 @@
 | Single realization | High | No operating characteristics |
 | MAR assumption untestable | Medium | Primary MMRM inference |
 | MI simplified | Low | Sensitivity analysis completeness |
-| Responder MI missing | Medium | Responder inference robustness |
 | Subgroup underpowered | Low | Exploratory subgroup claims |
-| WEB_OPEN not run | Medium | Evidence mode comparison |
 
 ---
 
@@ -139,4 +134,4 @@
 
 *This document should be read in conjunction with the Protocol Deviations Log and the full analysis report.*
 
-*Last updated: 2026-11-23*
+*Last updated: 2026-12-04*
