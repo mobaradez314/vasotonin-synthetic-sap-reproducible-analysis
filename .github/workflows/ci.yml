@@ -170,6 +170,10 @@ jobs:
       run: |
         Rscript scripts/r_validation_mmrM.R
 
+    - name: Run R validation negative tests
+      run: |
+        Rscript scripts/r_validation_negative_tests.R
+
     - name: Upload R validation results
       uses: actions/upload-artifact@v4
       with:
