@@ -5,7 +5,7 @@
   "scientific_freeze_commit": "4e0dac71b967b2b82967bddeeb255b486216b084",
   "generated_at": "2026-12-04T10:32:08.430181Z",
   "total_files": 65,
-  "total_bytes": 1100864,
+  "total_bytes": 1121359,
   "status": "CURRENT_RELEASE_CANDIDATE",
   "exclusions_documented": {
     "docs/archive": "Historical superseded reports",
@@ -53,8 +53,8 @@
     },
     {
       "path": "README.md",
-      "size_bytes": 17434,
-      "sha256": "d144bc6dc171b700f19b15a49b47bbc2bab4667a5f2b825a1f1adc89c0f58fc2",
+      "size_bytes": 18721,
+      "sha256": "26ff18c1a4fe18dd280115669a26ce3d47702aa986623c69b13ce550663a291f",
       "classification": "documentation"
     },
     {
@@ -263,14 +263,14 @@
     },
     {
       "path": "scripts/documentation_consistency_check.py",
-      "size_bytes": 23024,
-      "sha256": "35df37b7bf3c46ddf74e9a68b6da676c4e23f0e50f16522d9a90a8d75989e3ac",
+      "size_bytes": 35418,
+      "sha256": "a3ee7d45c7625ab1afb4ab9814a5883d87cc4ba6e369c765d4ac0d795951f3ce",
       "classification": "scripts"
     },
     {
       "path": "scripts/documentation_negative_tests.py",
-      "size_bytes": 16149,
-      "sha256": "4063c925d7b535aa1a003a2ccc638e0bdccd3fade1f6d02c55948febc71aad6f",
+      "size_bytes": 22963,
+      "sha256": "f14829c753ecf4c0c0a55bd3552e7f7a0818fc1c19ef790e57c4519d30b659d8",
       "classification": "scripts"
     },
     {

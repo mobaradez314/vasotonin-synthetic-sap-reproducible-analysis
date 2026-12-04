@@ -90,6 +90,13 @@ class IsolatedGitWorktree:
             ("No premature release claims", checker.check_no_premature_publication_claims),
             ("Release status metadata current", checker.check_release_status_metadata_current),
             ("Scientific freeze manifest current", checker.check_scientific_freeze_manifest_current),
+            # NEW CHECKS FOR TASK D
+            ("Python vs R comparison correct", checker.check_python_vs_r_comparison),
+            ("R vs R reference separate", checker.check_r_vs_reference_separately),
+            ("MNAR delta grid complete", checker.check_mnar_delta_grid),
+            ("README test counts correct", checker.check_readme_test_counts),
+            ("No retired cross-mode claims", checker.check_no_retired_cross_mode_claims),
+            ("Authoritative report link valid", checker.check_authoritative_report_link),
         ]
         
         results = {}
@@ -254,8 +261,8 @@ def fixture_premature_citation(worktree):
         if 'date-released' not in content:
             # Replace the current commit with itself plus date-released
             return content.replace(
-                'commit: "d99bf6480f7c8aa5bbebe700d6861723c3a294b2"',
-                'commit: "d99bf6480f7c8aa5bbebe700d6861723c3a294b2"\ndate-released: "2026-12-03"'
+                'commit: "46818200437e05503ba171cea1e417a5d925a8e3"',
+                'commit: "46818200437e05503ba171cea1e417a5d925a8e3"\ndate-released: "2026-12-03"'
             )
         return content
     worktree.modify_file('CITATION.cff', modify)
@@ -279,15 +286,115 @@ def fixture_remove_scientific_methods(worktree):
 def fixture_old_ci_run_in_release_status(worktree):
     """Set old CI run ID in release_status.json"""
     def modify(content):
-        return content.replace('47410218004', '47145185881')
+        return content.replace('47421195578', '47145185881')
     worktree.modify_file('audit/release_status.json', modify)
 
 
 def fixture_old_candidate_in_scientific_freeze(worktree):
     """Set old candidate commit in scientific_freeze_manifest.json"""
     def modify(content):
-        return content.replace('7582b852c10860baca3d975f0fbe75aad469286e', 'd99bf6480f7c8aa5bbebe700d6861723c3a294b2')
+        return content.replace('46818200437e05503ba171cea1e417a5d925a8e3', 'd99bf6480f7c8aa5bbebe700d6861723c3a294b2')
     worktree.modify_file('audit/scientific_freeze_manifest.json', modify)
+
+
+# NEW FIXTURES FOR TASK D
+
+def fixture_mislabelled_python_vs_r(worktree):
+    """Inject mislabelled Python vs R comparison (claims 1e-11 diffs for Python vs R Full KR)"""
+    def modify(content):
+        # Replace the Python vs R Full KR differences with the R vs R reproducibility values
+        old = """**Differences (Python approx KR vs R Full KR):**
+| Parameter | Python | R Full KR | Absolute Difference | Relative Difference |
+|---|---|---|---|---|
+| Estimate (mmHg) | −3.388666 | −3.388993 | 0.000327 | 0.0096% |
+| SE (mmHg) | 0.998854 | 0.994547 | 0.004307 | 0.431% |
+| DF | 248.0 | 258.406 | 10.406 | 4.20% |
+| p-value | 0.000806 | 0.000760 | 0.000046 | — |"""
+        new = """**Differences (Python approx KR vs R Full KR):**
+| Parameter | Python | R Full KR | Absolute Difference | Relative Difference |
+|---|---|---|---|---|
+| Estimate (mmHg) | −3.388666 | −3.388993 | 2.86×10⁻¹¹ | 0.000001% |
+| SE (mmHg) | 0.998854 | 0.994547 | 2.84×10⁻¹² | 0.0000003% |
+| DF | 248.0 | 258.406 | 3.64×10⁻¹² | 0.000001% |
+| p-value | 0.000806 | 0.000760 | 2.91×10⁻¹⁵ | — |"""
+        return content.replace(old, new)
+    worktree.modify_file('reports/VASOTONIN_FINAL_SCIENTIFIC_REPORT.md', modify)
+
+
+def fixture_invalid_mnar_delta_row(worktree):
+    """Inject invalid MNAR delta row (δ = -5, which is not in the prespecified grid)"""
+    def modify(content):
+        # Add an invalid δ=-5 row to the MNAR table
+        old = """| −6 | −4.510 | 1.033 | [−6.534, −2.486] | 1.25×10⁻⁵ |
+| −4 | −4.281 | 1.024 | [−6.289, −2.274] | 2.92×10⁻⁵ |"""
+        new = """| −6 | −4.510 | 1.033 | [−6.534, −2.486] | 1.25×10⁻⁵ |
+| −5 | −4.395 | 1.029 | [−6.412, −2.379] | 2.12×10⁻⁵ |
+| −4 | −4.281 | 1.024 | [−6.289, −2.274] | 2.92×10⁻⁵ |"""
+        return content.replace(old, new)
+    worktree.modify_file('reports/VASOTONIN_FINAL_SCIENTIFIC_REPORT.md', modify)
+
+
+def fixture_retired_cross_mode_in_readme(worktree):
+    """Inject retired cross-mode equivalence claim as current in README"""
+    def modify(content):
+        return content.replace(
+            'Negative Test Suite | ✅ PASS | 8/8 detect invalid implementations',
+            'Cross-Mode Equivalence | ✅ PASS | 8/8 outputs byte-identical\nNegative Test Suite | ✅ PASS | 8/8 detect invalid implementations'
+        )
+    worktree.modify_file('README.md', modify)
+
+
+def fixture_obsolete_readme_test_counts(worktree):
+    """Inject obsolete test counts in README (9/9 instead of 8/8)"""
+    def modify(content):
+        return content.replace(
+            'Negative Test Suite | ✅ PASS | 8/8 detect invalid implementations',
+            'Negative Test Suite | ✅ PASS | 9/9 detect invalid implementations'
+        ).replace(
+            '10/10',
+            '10/10 (was 9/9 historically)'  # Keep R count but add confusing note
+        )
+    worktree.modify_file('README.md', modify)
+
+
+def fixture_missing_authoritative_report_link(worktree):
+    """Remove the authoritative final report link from README"""
+    def modify(content):
+        # Remove the link to the authoritative final report
+        return content.replace(
+            '**[reports/VASOTONIN_FINAL_SCIENTIFIC_REPORT.md](reports/VASOTONIN_FINAL_SCIENTIFIC_REPORT.md)**',
+            ''
+        ).replace(
+            'Authoritative Final Report',
+            ''
+        ).replace(
+            'VASOTONIN_FINAL_SCIENTIFIC_REPORT.md',
+            ''
+        )
+    worktree.modify_file('README.md', modify)
+
+
+def fixture_merged_r_vs_r_into_python_vs_r(worktree):
+    """Merge R vs R reference into Python vs R section (conflating the two)"""
+    def modify(content):
+        # Remove the separate R vs R reference section
+        old = """### 3.3 R Computation vs Archived R Reference (Reproducibility)
+
+This comparison evaluates the numerical reproducibility of the R `mmrm` package execution against the frozen archived reference results (`audit/independent_statistical_validation/r_mmrm_validation_results.json`, SHA256: `c059c27ff18d0dd9ca7763b442ccbdcf94aacebc7ea979f9d7e57ae0552bd0d2`).
+
+| Check | Elements | Max Abs Diff | Max Rel Diff | Tolerance | Status |
+|---|---|---|---|---|---|
+| KR Contrast | 4 stats | < 1×10⁻¹⁰ | < 1×10⁻¹² | 1×10⁻⁶ / 1×10⁻⁶ | ✅ PASS |
+| Satterthwaite Contrast | 4 stats | < 1×10⁻¹⁰ | < 1×10⁻¹² | 1×10⁻⁶ / 1×10⁻⁶ | ✅ PASS |
+| KR Covariance | 16 elements | 4.03×10⁻¹¹ | 1.40×10⁻¹² | 1×10⁻⁴ / 1×10⁻⁴ | ✅ PASS |
+| Satterthwaite Covariance | 16 elements | 4.03×10⁻¹¹ | 1.40×10⁻¹² | 1×10⁻⁴ / 1×10⁻⁴ | ✅ PASS |
+| KR Fixed Effects | 25 coeffs | 4.46×10⁻¹¹ | 3.75×10⁻¹¹ | 1×10⁻⁴ / 1×10⁻⁴ | ✅ PASS |
+| Satterthwaite Fixed Effects | 25 coeffs | 4.46×10⁻¹¹ | 3.75×10⁻¹¹ | 1×10⁻⁴ / 1×10⁻⁴ | ✅ PASS |
+
+**Interpretation:** The R `mmrm` package produces bitwise-reproducible results against the frozen reference. All differences are at floating-point precision (~10⁻¹¹), confirming the R validation is numerically stable and reproducible. This is a **within-R reproducibility comparison** and should not be conflated with the **Python-vs-R methodological comparison** in Section 3.1."""
+        new = """"""
+        return content.replace(old, new)
+    worktree.modify_file('reports/VASOTONIN_FINAL_SCIENTIFIC_REPORT.md', modify)
 
 
 def main():
@@ -344,6 +451,25 @@ def main():
         ("Old candidate in scientific_freeze_manifest.json", 
          fixture_old_candidate_in_scientific_freeze, 
          "Scientific freeze manifest current"),
+        # NEW FIXTURES FOR TASK D
+        ("Mislabelled Python vs R comparison (1e-11 diffs)", 
+         fixture_mislabelled_python_vs_r, 
+         "Python vs R comparison correct"),
+        ("Invalid MNAR delta row (δ=-5 not in grid)", 
+         fixture_invalid_mnar_delta_row, 
+         "MNAR delta grid complete"),
+        ("Retired cross-mode claim in README", 
+         fixture_retired_cross_mode_in_readme, 
+         "No retired cross-mode claims"),
+        ("Obsolete README test counts (9/9)", 
+         fixture_obsolete_readme_test_counts, 
+         "README test counts correct"),
+        ("Missing authoritative report link", 
+         fixture_missing_authoritative_report_link, 
+         "Authoritative report link valid"),
+        ("Conflated R vs R into Python vs R", 
+         fixture_merged_r_vs_r_into_python_vs_r, 
+         "R vs R reference separate"),
     ]
     
     results = []

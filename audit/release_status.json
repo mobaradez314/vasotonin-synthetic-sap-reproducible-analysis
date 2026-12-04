@@ -3,12 +3,12 @@
   "release_candidate": {
     "scientific_implementation_commit": "4e0dac71b967b2b82967bddeeb255b486216b084",
     "scientific_implementation_date": "2026-12-03",
-    "release_preparation_commit": "7582b852c10860baca3d975f0fbe75aad469286e",
+    "release_preparation_commit": "46818200437e05503ba171cea1e417a5d925a8e3",
     "release_preparation_date": "2026-12-04",
-    "ci_execution_commit": "7582b852c10860baca3d975f0fbe75aad469286e",
+    "ci_execution_commit": "46818200437e05503ba171cea1e417a5d925a8e3",
     "ci_execution_date": "2026-12-04",
     "branch": "fix/final-publication-integrity",
-    "github_actions_run": 47410218004,
+    "github_actions_run": 47421195578,
     "ci_status": "SUCCESS",
     "release_gate_status": "SUCCESS"
   },

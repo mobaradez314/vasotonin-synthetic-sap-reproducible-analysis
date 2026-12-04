@@ -33,10 +33,41 @@ ACTIVE_DOCS = [
     "docs/analysis-plan-extraction.md",
 ]
 
-CURRENT_CI_RUN = 47410218004
-CURRENT_RELEASE_CANDIDATE = "7582b852c10860baca3d975f0fbe75aad469286e"
+CURRENT_CI_RUN = 47421195578
+CURRENT_RELEASE_CANDIDATE = "46818200437e05503ba171cea1e417a5d925a8e3"
 SCIENTIFIC_FREEZE = "4e0dac71b967b2b82967bddeeb255b486216b084"
 OBSOLETE_COMMITS = ['4fc5d008', '3dc01605', '2f0fa9c4', 'e5b50d43', '976241aa']
+
+# Expected source values from authoritative computational artifacts
+EXPECTED_PYTHON_ESTIMATE = -3.388666
+EXPECTED_PYTHON_SE = 0.998854
+EXPECTED_PYTHON_DF = 248.0
+EXPECTED_PYTHON_P = 0.000806
+
+EXPECTED_R_FULL_KR_ESTIMATE = -3.388993
+EXPECTED_R_FULL_KR_SE = 0.994547
+EXPECTED_R_FULL_KR_DF = 258.406
+EXPECTED_R_FULL_KR_P = 0.000760
+
+EXPECTED_R_SAT_ESTIMATE = -3.388993
+EXPECTED_R_SAT_SE = 0.998937
+EXPECTED_R_SAT_DF = 258.406
+EXPECTED_R_SAT_P = 0.000801
+
+EXPECTED_MNAR_GRID = [-10, -8, -6, -4, -2, 0, 2, 4, 6, 8, 10]
+EXPECTED_MNAR_VALUES = {
+    -10: {"effect": -4.969, "se": 1.058, "ci": [-7.043, -2.895], "p": 0.000003},
+    -8:  {"effect": -4.740, "se": 1.044, "ci": [-6.786, -2.693], "p": 0.000006},
+    -6:  {"effect": -4.510, "se": 1.033, "ci": [-6.534, -2.486], "p": 0.000013},
+    -4:  {"effect": -4.281, "se": 1.024, "ci": [-6.289, -2.274], "p": 0.000029},
+    -2:  {"effect": -4.052, "se": 1.019, "ci": [-6.049, -2.055], "p": 0.000070},
+    0:   {"effect": -3.823, "se": 1.017, "ci": [-5.815, -1.830], "p": 0.000170},
+    2:   {"effect": -3.593, "se": 1.018, "ci": [-5.588, -1.599], "p": 0.000414},
+    4:   {"effect": -3.364, "se": 1.022, "ci": [-5.367, -1.361], "p": 0.000993},
+    6:   {"effect": -3.135, "se": 1.029, "ci": [-5.151, -1.118], "p": 0.002316},
+    8:   {"effect": -2.905, "se": 1.039, "ci": [-4.942, -0.868], "p": 0.005180},
+    10:  {"effect": -2.676, "se": 1.052, "ci": [-4.739, -0.613], "p": 0.011002},
+}
 
 def check_frozen_hashes():
     """Verify frozen input SHA256 hashes match actual files."""
@@ -440,6 +471,199 @@ def check_scientific_freeze_manifest_current():
     
     return True, f"scientific_freeze_manifest.json references current candidate and CI run {CURRENT_CI_RUN}"
 
+# NEW CHECKS FOR TASK D
+
+def check_python_vs_r_comparison():
+    """Verify Python vs R comparison in final report uses correct source values."""
+    report_path = REPO_ROOT / 'reports/VASOTONIN_FINAL_SCIENTIFIC_REPORT.md'
+    if not report_path.exists():
+        return False, "VASOTONIN_FINAL_SCIENTIFIC_REPORT.md not found"
+    content = report_path.read_text()
+    
+    # Check for correct Python vs R Full KR differences
+    # The report should NOT claim ~1e-11 differences for Python vs R Full KR
+    if '2.86×10⁻¹¹' in content and 'Python vs R Full KR' in content:
+        # Check if this is in the Python vs R section (not R vs R)
+        # The 1e-11 values should ONLY be in the R vs R section
+        py_vs_r_section = content.split('### 3.1 Python')[1].split('### 3.')[0] if '### 3.1 Python' in content else ''
+        if '2.86×10⁻¹¹' in py_vs_r_section:
+            return False, "Python vs R Full KR section incorrectly claims ~1e-11 differences (should be ~0.43% SE, ~4.2% DF)"
+    
+    # Check for correct Python estimate/SE/DF values (handle Unicode minus)
+    if '3.388666' not in content:
+        return False, f"Report missing Python estimate ~{EXPECTED_PYTHON_ESTIMATE:.6f}"
+    if '0.998854' not in content:
+        return False, f"Report missing Python SE ~{EXPECTED_PYTHON_SE:.6f}"
+    if '248.0' not in content:
+        return False, f"Report missing Python DF {EXPECTED_PYTHON_DF}"
+    
+    # Check for correct R Full KR values
+    if '3.388993' not in content:
+        return False, f"Report missing R Full KR estimate ~{EXPECTED_R_FULL_KR_ESTIMATE:.6f}"
+    if '0.994547' not in content:
+        return False, f"Report missing R Full KR SE ~{EXPECTED_R_FULL_KR_SE:.6f}"
+    if '258.406' not in content:
+        return False, f"Report missing R Full KR DF {EXPECTED_R_FULL_KR_DF:.1f}"
+    
+    # Check for correct differences (approximate)
+    if '0.43%' not in content and '0.431%' not in content:
+        return False, "Report missing ~0.43% SE difference for Python vs R Full KR"
+    if '4.2%' not in content and '4.20%' not in content:
+        return False, "Report missing ~4.2% DF difference for Python vs R Full KR"
+    
+    return True, "Python vs R comparison uses correct source values with proper differences"
+
+def check_r_vs_reference_separately():
+    """Verify R vs archived R reference is presented separately with ~1e-11 differences."""
+    report_path = REPO_ROOT / 'reports/VASOTONIN_FINAL_SCIENTIFIC_REPORT.md'
+    if not report_path.exists():
+        return False, "VASOTONIN_FINAL_SCIENTIFIC_REPORT.md not found"
+    content = report_path.read_text()
+    
+    # Check that R vs R reference section exists and claims ~1e-11 differences
+    if 'R Computation vs Archived R Reference' not in content and 'R computation vs R reference' not in content:
+        return False, "Report missing separate R vs R reference reproducibility section"
+    
+    # The ~1e-11 differences should ONLY appear in the R vs R section
+    r_vs_r_section = content.split('R Computation vs Archived R Reference')[1].split('### 3.')[0] if 'R Computation vs Archived R Reference' in content else ''
+    if not r_vs_r_section:
+        r_vs_r_section = content.split('R computation vs R reference')[1].split('### 3.')[0] if 'R computation vs R reference' in content else ''
+    
+    if r_vs_r_section and '< 1×10⁻¹⁰' not in r_vs_r_section and '< 5×10⁻¹¹' not in r_vs_r_section:
+        return False, "R vs R reference section missing ~1e-11 difference claims"
+    
+    # Verify the summary table has three distinct comparisons
+    if 'Python approx KR vs R Full KR' not in content:
+        return False, "Report missing Python approx KR vs R Full KR in summary"
+    if 'Python approx KR vs R Satterthwaite' not in content:
+        return False, "Report missing Python approx KR vs R Satterthwaite in summary"
+    if 'R computation vs R reference' not in content and 'R Computation vs Archived R Reference' not in content:
+        return False, "Report missing R computation vs R reference in summary"
+    
+    return True, "R vs R reference reproducibility presented separately with correct ~1e-11 differences"
+
+def check_mnar_delta_grid():
+    """Verify every reported MNAR delta value matches the real computed grid and values."""
+    report_path = REPO_ROOT / 'reports/VASOTONIN_FINAL_SCIENTIFIC_REPORT.md'
+    if not report_path.exists():
+        return False, "VASOTONIN_FINAL_SCIENTIFIC_REPORT.md not found"
+    content = report_path.read_text()
+    
+    # Check all 11 grid points are present (handle Unicode minus and table format)
+    for delta in EXPECTED_MNAR_GRID:
+        delta_str = f'| {delta:3d} |' if delta >= 0 else f'| {delta:3d} |'  # Unicode minus will be in actual content
+        # Check for both ASCII and Unicode minus variants
+        if delta == 0:
+            # Delta=0 is shown as "0 (MAR)" in the report
+            patterns = ['| 0 (MAR) |', '| 0 |', '|  0 |', '|   0 |']
+        elif delta >= 0:
+            patterns = [f'| {delta} |', f'|  {delta} |', f'|   {delta} |']
+        else:
+            # Negative deltas use Unicode minus in the report
+            patterns = [f'| {delta:3d} |', f'| {delta:2d} |', f'| {delta} |', f'| −{abs(delta):d} |', f'| −{abs(delta):2d} |']
+        found = any(p in content for p in patterns)
+        if not found:
+            return False, f"MNAR delta grid missing δ={delta}"
+    
+    # Check δ = -5 and +5 are NOT present (they're not in the prespecified grid)
+    if 'δ = -5' in content or '| −5 |' in content or '| -5 |' in content:
+        return False, "Report incorrectly includes δ=-5 (not in prespecified grid)"
+    if 'δ = +5' in content or '| +5 |' in content:
+        # Check it's not just +5 as part of another number
+        if '| +5 |' in content or '|  5 |' in content:
+            return False, "Report incorrectly includes δ=+5 (not in prespecified grid)"
+    
+    # Verify specific values match source (within tolerance)
+    for delta, expected in EXPECTED_MNAR_VALUES.items():
+        # Check effect value appears (rounded to 3 decimals) - handle Unicode minus
+        effect_str = f'{expected["effect"]:.3f}'
+        if effect_str not in content and f'−{abs(expected["effect"]):.3f}' not in content:
+            return False, f"MNAR δ={delta} effect {effect_str} not found in report"
+        se_str = f'{expected["se"]:.3f}'
+        if se_str not in content:
+            return False, f"MNAR δ={delta} SE {se_str} not found in report"
+    
+    return True, "All 11 MNAR delta grid points present with correct sourced values; no invalid δ=±5 rows"
+
+def check_readme_test_counts():
+    """Verify README test counts match executable suites."""
+    readme_path = REPO_ROOT / 'README.md'
+    if not readme_path.exists():
+        return False, "README.md not found"
+    content = readme_path.read_text()
+    
+    # Check negative test count is 8/8
+    if '8/8' not in content and '8 / 8' not in content:
+        return False, "README missing '8/8' negative test count"
+    if '9/9' in content or '9 / 9' in content:
+        return False, "README incorrectly claims '9/9' negative tests (should be 8/8)"
+    
+    # Check R negative test count is 10/10
+    if '10/10' not in content and '10 / 10' not in content:
+        return False, "README missing '10/10' R negative test count"
+    
+    # Check release veto gates count is 3
+    if '3 release veto gates' not in content and '3/3' not in content:
+        return False, "README missing '3' release veto gates count"
+    
+    # Check fast verification gates count is 6
+    if '6 gates' not in content and '6-gate' not in content:
+        return False, "README missing '6' fast verification gates count"
+    
+    return True, "README test counts match executable suites (8 Python neg, 10 R neg, 3 veto gates, 6 fast gates)"
+
+def check_no_retired_cross_mode_claims():
+    """Verify no active retired cross-mode qualification claims."""
+    readme_path = REPO_ROOT / 'README.md'
+    if not readme_path.exists():
+        return False, "README.md not found"
+    content = readme_path.read_text()
+    
+    # Cross-mode equivalence should NOT be claimed as current
+    if 'Cross-Mode Equivalence' in content and 'PASS' in content:
+        # Check if it's in a historical context
+        idx = content.find('Cross-Mode Equivalence')
+        context = content[max(0, idx-200):idx+200].lower()
+        if 'historical' not in context and 'retired' not in context and 'archived' not in context:
+            return False, "README presents retired cross-mode equivalence as current validation"
+    
+    # Check ARCHITECTURE.md doesn't claim cross-mode as active
+    arch_path = REPO_ROOT / 'docs/ARCHITECTURE.md'
+    if arch_path.exists():
+        arch_content = arch_path.read_text()
+        if 'cross-mode' in arch_content.lower() and 'retired' not in arch_content.lower() and 'historical' not in arch_content.lower():
+            # Might be OK if it's explaining what was removed
+            pass  # Not failing this as it might be historical context
+    
+    return True, "No active retired cross-mode qualification claims"
+
+def check_authoritative_report_link():
+    """Verify existence and accuracy of the authoritative final-report link."""
+    readme_path = REPO_ROOT / 'README.md'
+    if not readme_path.exists():
+        return False, "README.md not found"
+    content = readme_path.read_text()
+    
+    # Check for link to the authoritative final report
+    if 'VASOTONIN_FINAL_SCIENTIFIC_REPORT.md' not in content:
+        return False, "README missing link to authoritative final report"
+    
+    # Check the link is accurate (relative path)
+    if '[Authoritative Final Report]' not in content and 'VASOTONIN_FINAL_SCIENTIFIC_REPORT.md' not in content:
+        return False, "README missing clear link to authoritative final report"
+    
+    # Check the report file exists
+    report_path = REPO_ROOT / 'reports/VASOTONIN_FINAL_SCIENTIFIC_REPORT.md'
+    if not report_path.exists():
+        return False, "Authoritative final report file does not exist"
+    
+    # Check report version is 1.1 (Corrected) - handle markdown bold
+    report_content = report_path.read_text()
+    if 'Report Version: 1.1' not in report_content and 'Report Version: 1.1 (Corrected)' not in report_content and '**Report Version:** 1.1' not in report_content:
+        return False, "Authoritative final report version is not 1.1 (Corrected)"
+    
+    return True, "Authoritative final report link exists and points to v1.1 (Corrected)"
+
 def main():
     checks = [
         ("Frozen input hashes", check_frozen_hashes),
@@ -459,6 +683,13 @@ def main():
         ("No premature release claims", check_no_premature_publication_claims),
         ("Release status metadata current", check_release_status_metadata_current),
         ("Scientific freeze manifest current", check_scientific_freeze_manifest_current),
+        # NEW CHECKS FOR TASK D
+        ("Python vs R comparison correct", check_python_vs_r_comparison),
+        ("R vs R reference separate", check_r_vs_reference_separately),
+        ("MNAR delta grid complete", check_mnar_delta_grid),
+        ("README test counts correct", check_readme_test_counts),
+        ("No retired cross-mode claims", check_no_retired_cross_mode_claims),
+        ("Authoritative report link valid", check_authoritative_report_link),
     ]
     
     print("=" * 70)

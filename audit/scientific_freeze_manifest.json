@@ -1,9 +1,9 @@
 {
   "scientific_freeze_date": "2026-12-04",
   "repository": "mobaradez314/vasotonin-synthetic-sap-reproducible-analysis",
-  "final_candidate_commit": "7582b852c10860baca3d975f0fbe75aad469286e",
+  "final_candidate_commit": "46818200437e05503ba171cea1e417a5d925a8e3",
   "branch": "fix/final-publication-integrity",
-  "github_actions_run": "47410218004",
+  "github_actions_run": "47421195578",
   "github_actions_conclusion": "success",
   "jobs": {
     "verify": "SUCCESS",

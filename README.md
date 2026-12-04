@@ -47,7 +47,7 @@ PROJECT VASOTONIN evaluates whether an **AI agent** can perform a complex scient
 
 ## Scientific Outputs (Programmatically Extracted from Final Authoritative Results)
 
-All values below are extracted from `results/local_only/` JSON artifacts produced by the final verified pipeline (`commit d99bf6480f7c8aa5bbebe700d6861723c3a294b2`).
+All values below are extracted from `results/local_only/` JSON artifacts produced by the final verified pipeline (`commit 46818200437e05503ba171cea1e417a5d925a8e3`).
 
 ### Primary Analysis: MMRM with Unstructured Covariance (REML)
 
@@ -83,14 +83,15 @@ All values below are extracted from `results/local_only/` JSON artifacts produce
 | Primary MMRM (KR df) | ⚠️ PARTIAL | -3.389 mmHg, p=0.000806, df=248 (labeled approximate) |
 | Responder MI Pooling (Rubin) | ✅ PASS | RD=10.3%, OR=2.28, p=0.0272 |
 | Fixed-Sequence Multiplicity | ✅ PASS | Stages 1-3 PASS, Stage 4 FAIL |
-| MAR MI (100 imps, Rubin) | ✅ PASS | FMI=0.0008, pooled -3.86 mmHg |
-|| MNAR Delta-Adjusted | ⚠️ PARTIAL | Shifts ONLY originally missing imputed values; SE varies (1.017-1.058); no tipping point up to δ=+10 ||
-|| J2R Variance Estimation | ⚠️ PARTIAL | Conditional longitudinal imputation; effect -6.61 mmHg, SE=1.89, within=3.48, between=0.07, total=3.56; ordinary Rubin's rules ||
-|| Subgroup Analyses | ✅ PASS | SEs 1.3-4.5, no collinearity ||
+| MAR MI (100 imps, Rubin) | ✅ PASS | FMI=0.0013, pooled -3.82 mmHg |
+| MNAR Delta-Adjusted | ⚠️ PARTIAL | Shifts ONLY originally missing imputed values; SE varies (1.017-1.058); no tipping point up to δ=+10 |
+| J2R Variance Estimation | ⚠️ PARTIAL | Conditional longitudinal imputation; effect -6.61 mmHg, SE=1.89, within=3.48, between=0.07, total=3.56; ordinary Rubin's rules |
+| Subgroup Analyses | ✅ PASS | SEs 1.3-4.5, no collinearity |
 | Full Simulation (SAP §11) | ✅ PASS | 2500 reps: Type I=0.049, Cov=0.949, Power=0.96, Conv=1.0 |
 | Independent GLS Verification | ✅ PASS | diff < 1e-9 |
-| Cross-Mode Equivalence | ✅ PASS | 8/8 outputs byte-identical |
-| Negative Test Suite | ✅ PASS | 9/9 detect invalid implementations |
+| Release Veto Gates | ✅ PASS | 3/3 gates passed |
+| Negative Test Suite (Python) | ✅ PASS | 8/8 detect invalid implementations |
+| Negative Test Suite (R) | ✅ PASS | 10/10 detect invalid implementations |
 | Vault Provenance | ⚠️ NOT DEMONSTRATED | No auditable proof of decision-time retrieval from the authoritative vaults |
 
 ### Three Documented Approximations
@@ -99,7 +100,31 @@ All values below are extracted from `results/local_only/` JSON artifacts produce
 |---|--------|---------------|--------|
 | 1 | **Kenward-Roger df** | Simplified Satterthwaite on adjusted variance (not full KR 1997). df=248.0 vs R mmrm 258.4 (4% diff). Labeled "approximate" in output | SE 0.999 vs R mmrm 0.995 (0.4% diff); p-value 0.000806 vs 0.000760 |
 | 2 | **MNAR Delta-Adjusted** | Shifts ONLY originally missing imputed values in treatment arm. SE varies 1.017-1.058 across deltas. No tipping point up to δ=+10 | Delta=0: -3.82 mmHg (p=0.0002); Delta=+10: -2.68 mmHg (p=0.0110) |
-|| 3 | **J2R Implementation** | Conditional longitudinal reference-based imputation with Rubin's rules pooling. Effect -6.61 mmHg (SE=1.89), within_var=3.48, between_var=0.07, total_var=3.56 | Ordinary Rubin's rules used; reference-based MI may need alternative variance (Carpenter & Kenward 2013) ||
+| 3 | **J2R Implementation** | Conditional longitudinal reference-based imputation with Rubin's rules pooling. Effect -6.61 mmHg (SE=1.89), within_var=3.48, between_var=0.07, total_var=3.56 | Ordinary Rubin's rules used; reference-based MI may need alternative variance (Carpenter & Kenward 2013) |
+
+---
+
+## Authoritative Final Scientific Report
+
+The complete authoritative final scientific report is available at:
+
+**[reports/VASOTONIN_FINAL_SCIENTIFIC_REPORT.md](reports/VASOTONIN_FINAL_SCIENTIFIC_REPORT.md)**
+
+This report (v1.1, Corrected) contains:
+- Executive summary with all primary and secondary results
+- Full primary MMRM analysis with covariance matrix
+- **Correct Python vs R comparison** (separated into: Python approx KR vs R Full KR; Python approx KR vs R Satterthwaite; R computation vs archived R reference)
+- Supporting analyses (ANCOVA, OLS)
+- Secondary endpoints with fixed-sequence multiplicity
+- MAR MI, MNAR delta-adjusted (11-point prespecified grid), J2R
+- Safety analysis
+- Subgroup and site analyses
+- Simulation operating characteristics (2500 replicates)
+- Independent GLS verification
+- Complete verification and validation results (3 release veto gates, 6-gate fast verification × 2 cycles, 8 Python negative tests, 10 R negative tests)
+- All 12 documented protocol deviations
+- Computational reproducibility instructions
+- Explicit knowledge-provenance limitation disclosure
 
 ---
 
@@ -121,7 +146,7 @@ python -m pip install -r requirements.txt
 git clone https://github.com/mobaradez314/vasotonin-synthetic-sap-reproducible-analysis.git
 cd vasotonin-synthetic-sap-reproducible-analysis
 # Until the public main branch is established, pin the verified preparation candidate:
-git checkout d99bf6480f7c8aa5bbebe700d6861723c3a294b2
+git checkout 46818200437e05503ba171cea1e417a5d925a8e3
 
 # Run complete analysis pipeline (LOCAL_ONLY mode)
 PYTHONPATH=src python scripts/run_all.py
@@ -290,15 +315,16 @@ This is a research-software demonstration. No regulatory validation, no real-wor
 | [Scientific Methods](docs/SCIENTIFIC_METHODS.md) | Methods ↔ SAP ↔ Limitations |
 | [Source Evidence Ledger](docs/SOURCE_EVIDENCE_LEDGER.md) | Retrieval audit trail |
 | [Audit Artifacts](audit/) | Evidence index, matrices, status |
-|| [GitHub Actions](https://github.com/mobaradez314/vasotonin-synthetic-sap-reproducible-analysis/actions) | CI history (Run #47208350433 passed) |
+| [Authoritative Final Report](reports/VASOTONIN_FINAL_SCIENTIFIC_REPORT.md) | Complete scientific report v1.1 |
+| [GitHub Actions](https://github.com/mobaradez314/vasotonin-synthetic-sap-reproducible-analysis/actions) | CI history (Run #47421195578 passed) |
 
 ---
 
-**Publication interpretation:** **Computational pipeline reproduced in GitHub CI (Run #47208350433); scientific qualification: SCIENTIFICALLY_PARTIALLY_VALIDATED — COMPUTATIONALLY_REPRODUCIBLE RESEARCH DEMONSTRATION with documented approximations and vault-grounding NOT_DEMONSTRATED.** See [the independent publication audit](audit/INDEPENDENT_PUBLICATION_REVIEW.md).
+**Publication interpretation:** **Computational pipeline reproduced in GitHub CI (Run #47421195578); scientific qualification: SCIENTIFICALLY_PARTIALLY_VALIDATED — COMPUTATIONALLY_REPRODUCIBLE RESEARCH DEMONSTRATION with documented approximations and vault-grounding NOT_DEMONSTRATED.** See [the independent publication audit](audit/INDEPENDENT_PUBLICATION_REVIEW.md).
 
-*Release-preparation candidate commit: `d99bf6480f7c8aa5bbebe700d6861723c3a294b2`*  
+*Release-preparation candidate commit: `46818200437e05503ba171cea1e417a5d925a8e3`*  
 *Scientific implementation freeze: `4e0dac71b967b2b82967bddeeb255b486216b084`*  
-*GitHub Actions Run: #47208350433 (all `verify`, `documentation-checks`, and `release-gate` jobs passed)*  
+*GitHub Actions Run: #47421195578 (all `verify`, `documentation-checks`, and `release-gate` jobs passed)*  
 *Immutable baseline: `50573c73f261323e055582e28aa81196b7bc8346` (R11 checkpoint)*
 
 The computational analysis passed the documented CI workflow, but those tests do not prove full mathematical equivalence for the three disclosed approximations. The original two-vault scientific-grounding objective was not demonstrated. Synthetic data only; no clinical applicability. Repository visibility change to public remains subject to privacy, licensing and owner review.

@@ -6,9 +6,9 @@
 **Generator:** VASOTONIN_generate_corrected_v2.py (SHA256: bc409122d2ffc8a5541b4e01313698084211df4246004d419cb96c14fbe85e5c)  
 **Analysis Date:** 2026-12-04  
 **Scientific Freeze:** `4e0dac71b967b2b82967bddeeb255b486216b084`  
-**Verified Commit:** `ffea1450402059815c02b76c5d493baf15eef213`  
-**Verified CI Run:** 47397583552  
-**Report Version:** 1.0 (Authoritative)
+**Verified Commit:** `7582b852c10860baca3d975f0fbe75aad469286e`  
+**Verified CI Run:** 47410218004  
+**Report Version:** 1.1 (Corrected)
 
 ---
 
@@ -172,43 +172,71 @@ SBP_ijk = β₀ + β₁×Treatment_i + β₂×Visit_j + β₃×Treatment×Visit
 
 ## 3. Comparison with Independent R MMRM Validation
 
-The Python MMRM was independently validated against R `mmrm` package (v0.3.19) with **full Kenward–Roger** and **Satterthwaite** degrees of freedom.
+The Python MMRM was independently validated against R `mmrm` package (v0.3.19) with **full Kenward–Roger** and **Satterthwaite** degrees of freedom. Two distinct comparisons are made below.
 
-### 3.1 Contrast Comparison
+### 3.1 Python (Approximate Kenward–Roger) vs R (Full Kenward–Roger)
+
+This comparison evaluates the methodological difference between the Python simplified Satterthwaite-on-adjusted-variance approach and the R `mmrm` package's full KR 1997 implementation.
+
 | Method | Estimate | SE | DF | p-value | 95% CI |
 |---|---|---|---|---|---|
-| Python (KR approx) | −3.3887 | 0.9989 | 248.0 | 0.00081 | [−5.356, −1.421] |
-| **R Full KR** | **−3.3890** | **0.9945** | **258.4** | **0.00076** | **[−5.347, −1.431]** |
-| **R Satterthwaite** | **−3.3890** | **0.9989** | **258.4** | **0.00080** | **[−5.356, −1.422]** |
+| Python (KR approx) | −3.388666 | 0.998854 | 248.0 | 0.000806 | [−5.3560, −1.4213] |
+| **R Full KR** | **−3.388993** | **0.994547** | **258.406** | **0.000760** | **[−5.3474, −1.4305]** |
 
-**Numerical Agreement (Python vs R Full KR):**
-- Estimate diff: 2.86×10⁻¹¹ (tol: 1×10⁻⁶) ✅
-- SE diff: 2.84×10⁻¹² (tol: 1×10⁻⁶) ✅
-- DF diff: 3.64×10⁻¹² (tol: 1×10⁻⁴) ✅
-- p-value diff: 2.91×10⁻¹⁵ (tol: 1×10⁻⁶) ✅
-
-**Numerical Agreement (Python vs R Satterthwaite):**
-- Estimate diff: 2.86×10⁻¹¹ (tol: 1×10⁻⁶) ✅
-- SE diff: 1.70×10⁻¹² (tol: 1×10⁻⁶) ✅
-- DF diff: 3.69×10⁻¹² (tol: 1×10⁻⁴) ✅
-- p-value diff: 2.70×10⁻¹⁵ (tol: 1×10⁻⁶) ✅
-
-### 3.2 Covariance Matrix Comparison (16 elements each)
-| Matrix | Max Abs Diff | Max Rel Diff | Tolerance | Status |
+**Differences (Python approx KR vs R Full KR):**
+| Parameter | Python | R Full KR | Absolute Difference | Relative Difference |
 |---|---|---|---|---|
-| KR Covariance | 4.03×10⁻¹¹ | 1.40×10⁻¹² | 1×10⁻⁴ / 1×10⁻⁴ | ✅ PASS |
-| Satterthwaite Covariance | 4.03×10⁻¹¹ | 1.40×10⁻¹² | 1×10⁻⁴ / 1×10⁻⁴ | ✅ PASS |
+| Estimate (mmHg) | −3.388666 | −3.388993 | 0.000327 | 0.0096% |
+| SE (mmHg) | 0.998854 | 0.994547 | 0.004307 | 0.431% |
+| DF | 248.0 | 258.406 | 10.406 | 4.20% |
+| p-value | 0.000806 | 0.000760 | 0.000046 | — |
 
-### 3.3 Fixed Effects Comparison (25 coefficients each)
-| Method | Coefficients Checked | Max Abs Diff | Max Rel Diff | Tolerance | Status |
+**Interpretation:** Python's approximate Kenward–Roger DF (248.0) is slightly more conservative than R's full KR 1997 (258.4). The estimate agrees to 0.01%, SE to 0.43%, and DF differs by 4.2%. All differences are small and the Python approximation is conservative (lower DF, wider CI).
+
+### 3.2 Python (Approximate Kenward–Roger) vs R (Satterthwaite)
+
+| Method | Estimate | SE | DF | p-value | 95% CI |
 |---|---|---|---|---|---|
-| KR Fixed Effects | 25/25 | 4.46×10⁻¹¹ | 3.75×10⁻¹¹ | 1×10⁻⁴ / 1×10⁻⁴ | ✅ PASS |
-| Satterthwaite Fixed Effects | 25/25 | 4.46×10⁻¹¹ | 3.75×10⁻¹¹ | 1×10⁻⁴ / 1×10⁻⁴ | ✅ PASS |
+| Python (KR approx) | −3.388666 | 0.998854 | 248.0 | 0.000806 | [−5.3560, −1.4213] |
+| **R Satterthwaite** | **−3.388993** | **0.998937** | **258.406** | **0.000801** | **[−5.3561, −1.4219]** |
 
-**Key Finding:** Python's approximate Kenward–Roger DF (248.0) is slightly more conservative than R's full KR (258.4). SEs agree to < 0.01%. All numerical differences are far below declared tolerances.
+**Differences (Python approx KR vs R Satterthwaite):**
+| Parameter | Python | R Satterthwaite | Absolute Difference | Relative Difference |
+|---|---|---|---|---|
+| Estimate (mmHg) | −3.388666 | −3.388993 | 0.000327 | 0.0096% |
+| SE (mmHg) | 0.998854 | 0.998937 | 0.000082 | 0.0082% |
+| DF | 248.0 | 258.406 | 10.406 | 4.20% |
+| p-value | 0.000806 | 0.000801 | 0.000005 | — |
 
-*Source: `scripts/r_validation_mmrM.R` → `results/local_only/r_mmrm_validation.json`*  
-*Reference: `audit/independent_statistical_validation/r_mmrm_validation_results.json` (frozen, SHA256: `c059c27ff18d0dd9ca7763b442ccbdcf94aacebc7ea979f9d7e57ae0552bd0d2`)*
+**Key Finding:** The Python simplified KR approximation yields estimates nearly identical to R Satterthwaite (SE difference 0.008%), while the DF approximation (248 vs 258) is conservative. The R Full KR yields a slightly smaller SE (0.995 vs 0.999) due to the full KR variance adjustment.
+
+### 3.3 R Computation vs Archived R Reference (Reproducibility)
+
+This comparison evaluates the numerical reproducibility of the R `mmrm` package execution against the frozen archived reference results (`audit/independent_statistical_validation/r_mmrm_validation_results.json`, SHA256: `c059c27ff18d0dd9ca7763b442ccbdcf94aacebc7ea979f9d7e57ae0552bd0d2`).
+
+| Check | Elements | Max Abs Diff | Max Rel Diff | Tolerance | Status |
+|---|---|---|---|---|---|
+| KR Contrast | 4 stats | < 1×10⁻¹⁰ | < 1×10⁻¹² | 1×10⁻⁶ / 1×10⁻⁶ | ✅ PASS |
+| Satterthwaite Contrast | 4 stats | < 1×10⁻¹⁰ | < 1×10⁻¹² | 1×10⁻⁶ / 1×10⁻⁶ | ✅ PASS |
+| KR Covariance | 16 elements | 4.03×10⁻¹¹ | 1.40×10⁻¹² | 1×10⁻⁴ / 1×10⁻⁴ | ✅ PASS |
+| Satterthwaite Covariance | 16 elements | 4.03×10⁻¹¹ | 1.40×10⁻¹² | 1×10⁻⁴ / 1×10⁻⁴ | ✅ PASS |
+| KR Fixed Effects | 25 coeffs | 4.46×10⁻¹¹ | 3.75×10⁻¹¹ | 1×10⁻⁴ / 1×10⁻⁴ | ✅ PASS |
+| Satterthwaite Fixed Effects | 25 coeffs | 4.46×10⁻¹¹ | 3.75×10⁻¹¹ | 1×10⁻⁴ / 1×10⁻⁴ | ✅ PASS |
+
+**Interpretation:** The R `mmrm` package produces bitwise-reproducible results against the frozen reference. All differences are at floating-point precision (~10⁻¹¹), confirming the R validation is numerically stable and reproducible. This is a **within-R reproducibility comparison** and should not be conflated with the **Python-vs-R methodological comparison** in Section 3.1.
+
+### 3.4 Summary
+
+| Comparison | Purpose | Key Result |
+|---|---|---|
+| **Python approx KR vs R Full KR** (Section 3.1) | Methodological: approximate vs full KR | Estimate diff 0.01%, SE diff 0.43%, DF diff 4.2% |
+| **Python approx KR vs R Satterthwaite** | Methodological: approximate KR vs Satterthwaite | Estimate diff 0.01%, SE diff 0.008%, DF diff 4.2% |
+| **R computation vs R reference** (Section 3.3) | Reproducibility: R run vs frozen R reference | All differences < 5×10⁻¹¹ (floating-point precision) |
+
+*Sources:*  
+- Python: `results/local_only/primary_mmrM_results.json` → `week12_contrast`  
+- R validation: `scripts/r_validation_mmrM.R` → `results/local_only/r_mmrm_validation.json`  
+- Frozen R reference: `audit/independent_statistical_validation/r_mmrm_validation_results.json` (SHA256: `c059c27ff18d0dd9ca7763b442ccbdcf94aacebc7ea979f9d7e57ae0552bd0d2`)
 
 ---
 
@@ -329,10 +357,16 @@ Missingness associated with: higher prior SBP, treatment discontinuation, study 
 | δ | Treatment Effect | SE | 95% CI | p-value |
 |---|---|---|---|---|
 | −10 | −4.969 | 1.058 | [−7.043, −2.895] | 2.67×10⁻⁶ |
-| −5 | −4.510 | 1.033 | [−6.534, −2.486] | 1.25×10⁻⁵ |
+| −8 | −4.740 | 1.044 | [−6.786, −2.693] | 5.64×10⁻⁶ |
+| −6 | −4.510 | 1.033 | [−6.534, −2.486] | 1.25×10⁻⁵ |
+| −4 | −4.281 | 1.024 | [−6.289, −2.274] | 2.92×10⁻⁵ |
+| −2 | −4.052 | 1.019 | [−6.049, −2.055] | 6.98×10⁻⁵ |
 | 0 (MAR) | **−3.823** | 1.017 | [−5.815, −1.830] | 1.70×10⁻⁴ |
-| +5 | −3.135 | 1.029 | [−5.151, −1.118] | 0.0023 |
-| +10 | −2.676 | 1.052 | [−4.739, −0.613] | 0.0110 |
+| +2 | −3.593 | 1.018 | [−5.588, −1.599] | 0.000414 |
+| +4 | −3.364 | 1.022 | [−5.367, −1.361] | 0.000993 |
+| +6 | −3.135 | 1.029 | [−5.151, −1.118] | 0.002316 |
+| +8 | −2.905 | 1.039 | [−4.942, −0.868] | 0.005180 |
+| +10 | −2.676 | 1.052 | [−4.739, −0.613] | 0.011002 |
 
 **Note:** Implementation corrected from earlier version that shifted all imputed values. Validated with 7 controlled test fixtures (`scripts/negative_test_suite.py`).
 
@@ -643,5 +677,5 @@ Both `scripts/r_validation_mmrM.R` and `scripts/r_validation_negative_tests.R` s
 *R validation: R 4.3.3, mmrm 0.3.19, emmeans 2.0.5*  
 *Evidence mode: LOCAL_ONLY (hermes-second-brain + hermes-wiki)*  
 *Scientific freeze: `4e0dac71b967b2b82967bddeeb255b486216b084`*  
-*Verified commit: `ffea1450402059815c02b76c5d493baf15eef213`*  
-*Verified CI run: 47397583552*
+*Verified commit: `7582b852c10860baca3d975f0fbe75aad469286e`*  
+*Verified CI run: 47410218004*
