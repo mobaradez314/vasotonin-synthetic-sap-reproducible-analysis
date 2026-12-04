@@ -5,7 +5,7 @@
   "scientific_freeze_commit": "4e0dac71b967b2b82967bddeeb255b486216b084",
   "generated_at": "2026-12-04T10:32:08.430181Z",
   "total_files": 68,
-  "total_bytes": 1124389,
+  "total_bytes": 1133127,
   "status": "CURRENT_RELEASE_CANDIDATE",
   "exclusions_documented": {
     "docs/archive": "Historical superseded reports",
@@ -335,8 +335,8 @@
     },
     {
       "path": "scripts/r_validation_mmrM.R",
-      "size_bytes": 9832,
-      "sha256": "0f763b9ea87b9b33980e43297aba064997b572e6c0d7ba5f68eb92e2fa8cc7e0",
+      "size_bytes": 18570,
+      "sha256": "db731b8d2d73ee1b2ceb700e7126334763f0179cfafd621fdc49a3ef6cd4ea7d",
       "classification": "scripts"
     },
     {

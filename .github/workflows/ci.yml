@@ -219,7 +219,7 @@ jobs:
         retention-days: 30
 
   release-gate:
-    needs: [verify, documentation-checks]
+    needs: [verify, documentation-checks, r-validation]
     runs-on: ubuntu-latest
     if: github.ref == 'refs/heads/verification/fixes-50573c7' || github.ref == 'refs/heads/release-prep' || github.ref == 'refs/heads/fix/final-publication-integrity' || github.ref == 'refs/heads/main'
     steps:
