@@ -264,13 +264,13 @@
     {
       "path": "scripts/documentation_consistency_check.py",
       "size_bytes": 23024,
-      "sha256": "337ac83acc87a54bde44834b55ca4171f79aa1ca1238e5a24a36a58a12d59825",
+      "sha256": "35df37b7bf3c46ddf74e9a68b6da676c4e23f0e50f16522d9a90a8d75989e3ac",
       "classification": "scripts"
     },
     {
       "path": "scripts/documentation_negative_tests.py",
       "size_bytes": 16149,
-      "sha256": "353f32b0c9d79a947f0378cade032079db3469f4c40696b6bd94222bd4ba4711",
+      "sha256": "4063c925d7b535aa1a003a2ccc638e0bdccd3fade1f6d02c55948febc71aad6f",
       "classification": "scripts"
     },
     {
