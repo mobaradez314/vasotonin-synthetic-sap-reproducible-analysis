@@ -2,8 +2,8 @@
   "cycles": [
     {
       "cycle": 1,
-      "timestamp": "2026-12-04T10:35:12.382773Z",
-      "commit_sha": "0c976f2d983b6b157ef4160d790e005586ac5e29",
+      "timestamp": "2026-12-05T10:50:04.517523Z",
+      "commit_sha": "27e4832395258c4316a6fc9de5dea77160b05340",
       "tests": [
         {
           "test_id": "data_validation",
@@ -31,22 +31,17 @@
           "message": "Missing data analysis valid"
         },
         {
-          "test_id": "cross_mode_all",
-          "state": "PASS",
-          "message": "All cross-mode results identical"
-        },
-        {
           "test_id": "evidence_provenance",
           "state": "PASS",
-          "message": "Both evidence ledgers exist"
+          "message": "LOCAL_ONLY evidence ledger exists"
         }
       ],
       "gates": [
         {
           "gate_id": "GATE-DATA",
           "state": "OPEN",
-          "passed": 7,
-          "total": 7
+          "passed": 6,
+          "total": 6
         },
         {
           "gate_id": "GATE-PRIMARY",
@@ -62,10 +57,6 @@
         },
         {
           "gate_id": "GATE-MISSING",
-          "state": "OPEN"
-        },
-        {
-          "gate_id": "GATE-CROSS",
           "state": "OPEN"
         },
         {
@@ -77,8 +68,8 @@
     },
     {
       "cycle": 2,
-      "timestamp": "2026-12-04T10:35:12.418152Z",
-      "commit_sha": "0c976f2d983b6b157ef4160d790e005586ac5e29",
+      "timestamp": "2026-12-05T10:50:04.553922Z",
+      "commit_sha": "27e4832395258c4316a6fc9de5dea77160b05340",
       "tests": [
         {
           "test_id": "data_validation",
@@ -106,22 +97,17 @@
           "message": "Missing data analysis valid"
         },
         {
-          "test_id": "cross_mode_all",
-          "state": "PASS",
-          "message": "All cross-mode results identical"
-        },
-        {
           "test_id": "evidence_provenance",
           "state": "PASS",
-          "message": "Both evidence ledgers exist"
+          "message": "LOCAL_ONLY evidence ledger exists"
         }
       ],
       "gates": [
         {
           "gate_id": "GATE-DATA",
           "state": "OPEN",
-          "passed": 7,
-          "total": 7
+          "passed": 6,
+          "total": 6
         },
         {
           "gate_id": "GATE-PRIMARY",
@@ -137,10 +123,6 @@
         },
         {
           "gate_id": "GATE-MISSING",
-          "state": "OPEN"
-        },
-        {
-          "gate_id": "GATE-CROSS",
           "state": "OPEN"
         },
         {
