@@ -375,6 +375,20 @@ class VerificationController:
         """Run multiple verification cycles"""
         all_cycles = []
 
+        # Find the next available round number to avoid overwriting historical rounds
+        existing_rounds = []
+        rounds_dir = self.repo_root / "audit/rounds"
+        if rounds_dir.exists():
+            for d in rounds_dir.iterdir():
+                if d.is_dir() and d.name.startswith("R"):
+                    try:
+                        round_num = int(d.name[1:])
+                        existing_rounds.append(round_num)
+                    except ValueError:
+                        pass
+        next_round = max(existing_rounds) + 1 if existing_rounds else 1
+        print(f"[VERIFICATION CONTROLLER] Starting new cycles at round R{next_round:02d} (existing rounds: {sorted(existing_rounds)})")
+
         for i in range(1, min_cycles + 1):
             cycle_result = self.run_cycle(i)
             all_cycles.append(cycle_result)
@@ -387,8 +401,9 @@ class VerificationController:
                     print(f"\n*** TWO CONSECUTIVE SUCCESSFUL CYCLES ({i-1} and {i}) ***")
                     break
 
-            # Save cycle manifest
-            manifest_path = self.repo_root / f"audit/rounds/R{i:02d}/manifest.json"
+            # Save cycle manifest to next available round number
+            round_num = next_round + i - 1
+            manifest_path = self.repo_root / f"audit/rounds/R{round_num:02d}/manifest.json"
             manifest_path.parent.mkdir(parents=True, exist_ok=True)
             with open(manifest_path, 'w') as f:
                 json.dump(cycle_result, f, indent=2)

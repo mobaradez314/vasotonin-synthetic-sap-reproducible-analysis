@@ -124,6 +124,20 @@ def main():
     # Run 10 verification cycles
     all_cycles = []
 
+    # Find the next available round number to avoid overwriting historical rounds
+    existing_rounds = []
+    rounds_dir = repo_root / "audit/rounds"
+    if rounds_dir.exists():
+        for d in rounds_dir.iterdir():
+            if d.is_dir() and d.name.startswith("R"):
+                try:
+                    round_num = int(d.name[1:])
+                    existing_rounds.append(round_num)
+                except ValueError:
+                    pass
+    next_round = max(existing_rounds) + 1 if existing_rounds else 1
+    print(f"[FAST VERIFICATION] Starting new cycles at round R{next_round:02d} (existing rounds: {sorted(existing_rounds)})")
+
     for cycle in range(1, 11):
         print(f"\n{'='*60}")
         print(f"CYCLE {cycle}/10")
@@ -275,8 +289,9 @@ def main():
             "all_gates_open": all_open
         }
 
-        # Save cycle manifest
-        manifest_path = Path(f"audit/rounds/R{cycle:02d}/manifest.json")
+        # Save cycle manifest to next available round number
+        round_num = next_round + cycle - 1
+        manifest_path = repo_root / f"audit/rounds/R{round_num:02d}/manifest.json"
         manifest_path.parent.mkdir(parents=True, exist_ok=True)
         with open(manifest_path, 'w') as f:
             json.dump(cycle_result, f, indent=2)

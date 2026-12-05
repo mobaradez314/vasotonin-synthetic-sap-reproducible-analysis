@@ -1,11 +1,11 @@
 {
   "project": "PROJECT VASOTONIN",
   "manifest_purpose": "Current release-candidate artifact inventory",
-  "source_snapshot_commit": "0c976f2d983b6b157ef4160d790e005586ac5e29",
+  "source_snapshot_commit": "b32d32af87aa4ec9dbbaabb271e6f0cd1a54384a",
   "scientific_freeze_commit": "4e0dac71b967b2b82967bddeeb255b486216b084",
-  "generated_at": "2026-12-04T10:32:08.430181Z",
-  "total_files": 65,
-  "total_bytes": 1121793,
+  "generated_at": "2026-12-05T10:12:46.457312Z",
+  "total_files": 68,
+  "total_bytes": 1165124,
   "status": "CURRENT_RELEASE_CANDIDATE",
   "exclusions_documented": {
     "docs/archive": "Historical superseded reports",
@@ -97,6 +97,12 @@
       "path": "audit/publication_security_and_licensing_review.md",
       "size_bytes": 10637,
       "sha256": "1f9dfdec95a259765efd97cb9629891b842e961f1b56f9bc5a4eaa21f34695b1",
+      "classification": "audit_evidence"
+    },
+    {
+      "path": "audit/r_validation_receipt/r_validation_receipt.json",
+      "size_bytes": 5218,
+      "sha256": "2d2fefd4c0a7c4050497bbb0767e8c19fdc4d3e4becb700dd7ee6ce41db4aaa3",
       "classification": "audit_evidence"
     },
     {
@@ -238,9 +244,21 @@
       "classification": "input_manifest"
     },
     {
+      "path": "renv.lock",
+      "size_bytes": 3678,
+      "sha256": "4826f4dcd44c2df43755049227fec99c9ed3e24a35b5d70d522671c1c7dc6980",
+      "classification": "other"
+    },
+    {
       "path": "reports/LOCAL_ONLY_final.md",
       "size_bytes": 16274,
       "sha256": "8e6bc3f465959a44962f6225818089bc40fb734ffdab139aff3febaac9b93cbc",
+      "classification": "reports"
+    },
+    {
+      "path": "reports/VASOTONIN_FINAL_SCIENTIFIC_REPORT.md",
+      "size_bytes": 32906,
+      "sha256": "f4105c934d8c858085625789d5e7e53a9ca4924cb98abc6eede05cde061f2167",
       "classification": "reports"
     },
     {
@@ -275,8 +293,8 @@
     },
     {
       "path": "scripts/fast_verification.py",
-      "size_bytes": 14282,
-      "sha256": "e09ab2e4001808324f057522835f6c17757d32ad036d82161b017272591577dd",
+      "size_bytes": 15016,
+      "sha256": "1c3d2ed80bb65910fa48ac65ff59cd6257ffd2c4888dde1753d9850892f4fffa",
       "classification": "scripts"
     },
     {
@@ -310,9 +328,21 @@
       "classification": "scripts"
     },
     {
+      "path": "scripts/r_validation_helpers.R",
+      "size_bytes": 9042,
+      "sha256": "28cf2a8b3316416bdbed7c2d73e6eaf8d7d44712026ebd5bcc9c42c5a57364d3",
+      "classification": "scripts"
+    },
+    {
       "path": "scripts/r_validation_mmrM.R",
       "size_bytes": 11703,
       "sha256": "d0b72b05dc595136b5f7b319ef6df4adf935799fac67d0cfd8f1c18b9e82b7e2",
+      "classification": "scripts"
+    },
+    {
+      "path": "scripts/r_validation_negative_tests.R",
+      "size_bytes": 9141,
+      "sha256": "ee7113dee0c4831fa150a3809a5979c08f39eed1cd6e8a026056954f9eb20d71",
       "classification": "scripts"
     },
     {
@@ -347,8 +377,8 @@
     },
     {
       "path": "scripts/verification_controller.py",
-      "size_bytes": 19403,
-      "sha256": "fd92a96c668356dd4987e610900698b8ef31478fb34956fd4c905536d85989f6",
+      "size_bytes": 20198,
+      "sha256": "0ca85dbe0c62b6794b9428dc8fb44209e439221aadc221dcd137a74b5f40c727",
       "classification": "scripts"
     },
     {
@@ -410,18 +440,6 @@
       "size_bytes": 4067,
       "sha256": "98d99f6746c0d9f4f16ed43be458375ef2fadeea69a31021ef36ec776e988152",
       "classification": "source_code"
-    },
-    {
-      "path": "scripts/r_validation_helpers.R",
-      "size_bytes": 9042,
-      "sha256": "28cf2a8b3316416bdbed7c2d73e6eaf8d7d44712026ebd5bcc9c42c5a57364d3",
-      "classification": "scripts"
-    },
-    {
-      "path": "scripts/r_validation_negative_tests.R",
-      "size_bytes": 9141,
-      "sha256": "ee7113dee0c4831fa150a3809a5979c08f39eed1cd6e8a026056954f9eb20d71",
-      "classification": "scripts"
     }
   ]
 }

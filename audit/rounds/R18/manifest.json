@@ -1,0 +1,66 @@
+{
+  "cycle": 1,
+  "timestamp": "2026-12-05T10:10:49.372476Z",
+  "commit_sha": "b32d32af87aa4ec9dbbaabb271e6f0cd1a54384a",
+  "tests": [
+    {
+      "test_id": "data_validation",
+      "state": "PASS",
+      "message": "Test passed"
+    },
+    {
+      "test_id": "primary_mmrM_output",
+      "state": "PASS",
+      "message": "Primary MMRM output valid"
+    },
+    {
+      "test_id": "independent_verification",
+      "state": "PASS",
+      "message": "Independent verification passed tolerance"
+    },
+    {
+      "test_id": "secondary_endpoints",
+      "state": "PASS",
+      "message": "Secondary endpoints with multiplicity valid"
+    },
+    {
+      "test_id": "missing_data",
+      "state": "PASS",
+      "message": "Missing data analysis valid"
+    },
+    {
+      "test_id": "evidence_provenance",
+      "state": "PASS",
+      "message": "LOCAL_ONLY evidence ledger exists"
+    }
+  ],
+  "gates": [
+    {
+      "gate_id": "GATE-DATA",
+      "state": "OPEN",
+      "passed": 6,
+      "total": 6
+    },
+    {
+      "gate_id": "GATE-PRIMARY",
+      "state": "OPEN"
+    },
+    {
+      "gate_id": "GATE-IV",
+      "state": "OPEN"
+    },
+    {
+      "gate_id": "GATE-SECONDARY",
+      "state": "OPEN"
+    },
+    {
+      "gate_id": "GATE-MISSING",
+      "state": "OPEN"
+    },
+    {
+      "gate_id": "GATE-EVIDENCE",
+      "state": "OPEN"
+    }
+  ],
+  "all_gates_open": true
+}
