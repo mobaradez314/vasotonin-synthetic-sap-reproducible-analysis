@@ -6,8 +6,8 @@
 **Generator:** VASOTONIN_generate_corrected_v2.py (SHA256: bc409122d2ffc8a5541b4e01313698084211df4246004d419cb96c14fbe85e5c)  
 **Analysis Date:** 2026-12-04  
 **Scientific Freeze:** `4e0dac71b967b2b82967bddeeb255b486216b084`  
-**Verified Commit:** `7582b852c10860baca3d975f0fbe75aad469286e`  
-**Verified CI Run:** 47410218004  
+**Verified Commit:** `9e960191b74fe4baf5a6dbd5c8b2caf62aba8401`  
+**Verified CI Run:** 47508511825  
 **Report Version:** 1.1 (Corrected)
 
 ---
@@ -223,7 +223,7 @@ This comparison evaluates the numerical reproducibility of the R `mmrm` package 
 | KR Fixed Effects | 25 coeffs | 4.46×10⁻¹¹ | 3.75×10⁻¹¹ | 1×10⁻⁴ / 1×10⁻⁴ | ✅ PASS |
 | Satterthwaite Fixed Effects | 25 coeffs | 4.46×10⁻¹¹ | 3.75×10⁻¹¹ | 1×10⁻⁴ / 1×10⁻⁴ | ✅ PASS |
 
-**Interpretation:** The R `mmrm` package produces bitwise-reproducible results against the frozen reference. All differences are at floating-point precision (~10⁻¹¹), confirming the R validation is numerically stable and reproducible. This is a **within-R reproducibility comparison** and should not be conflated with the **Python-vs-R methodological comparison** in Section 3.1.
+**Interpretation:** The R `mmrm` package produces numerically reproducible results against the frozen reference. All differences are at floating-point precision (~10⁻¹¹), confirming the R validation is numerically stable and reproducible. This is a **within-R reproducibility comparison** and should not be conflated with the **Python-vs-R methodological comparison** in Section 3.1.
 
 ### 3.4 Summary
 
@@ -640,7 +640,7 @@ The analysis is methodologically sound, internally consistent, independently ver
 **Intended Strategy:** Metadata/headings/lexical → semantic retrieval → 1–2 hop wikilink/backlink traversal  
 **Prohibited:** No web search, no external API calls, no private vault content exported  
 
-**Limitation (Critical):** The CI environment had no vault access. The source-evidence ledger (`evidence/local_only/ledger.csv`) documents intended queries, but retrieval was not established in the executed pipeline. The claim of "combined read-only vaults for methodological evidence" is **not substantiated** by decision-time provenance. All methodological decisions were derived from the frozen SAP, standard statistical literature, and direct human instruction — not from specific vault notes. See `docs/KNOWLEDGE_PROVENANCE.md` for full disclosure.
+**Limitation (Critical):** The CI environment had no vault access. The source-evidence ledger (`evidence/local_only/ledger.csv`) documents intended queries, but retrieval was not established in the executed pipeline. The claim of "combined read-only vaults for methodological evidence" is **not substantiated** by decision-time provenance. Methodological decisions were derived from the frozen SAP, standard statistical literature, and direct human instruction; decision-time retrieval from the authoritative vaults was not established in the executed pipeline. See `docs/KNOWLEDGE_PROVENANCE.md` for full disclosure.
 
 ---
 
@@ -672,10 +672,10 @@ Both `scripts/r_validation_mmrM.R` and `scripts/r_validation_negative_tests.R` s
 
 ---
 
-*Report generated: 2026-12-04*  
+*Report generated: 2026-12-05*  
 *Analysis pipeline: Python 3.12, SciPy 1.17, NumPy 2.4, pandas 3.0, statsmodels 0.15*  
 *R validation: R 4.3.3, mmrm 0.3.19, emmeans 2.0.5*  
 *Evidence mode: LOCAL_ONLY (hermes-second-brain + hermes-wiki)*  
 *Scientific freeze: `4e0dac71b967b2b82967bddeeb255b486216b084`*  
-*Verified commit: `7582b852c10860baca3d975f0fbe75aad469286e`*  
-*Verified CI run: 47410218004*
+*Verified commit: `9e960191b74fe4baf5a6dbd5c8b2caf62aba8401`*  
+*Verified CI run: 47508511825*

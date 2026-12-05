@@ -329,7 +329,7 @@ PYTHONPATH=src python scripts/independent_verification_framework.py
 cd /tmp
 git clone https://github.com/mobaradez314/vasotonin-synthetic-sap-reproducible-analysis.git
 cd vasotonin-synthetic-sap-reproducible-analysis
-git checkout ffea1450402059815c02b76c5d493baf15eef213
+git checkout 9e960191b74fe4baf5a6dbd5c8b2caf62aba8401
 
 # Verify frozen inputs
 python3 -c "
@@ -401,10 +401,10 @@ open https://github.com/mobaradez314/vasotonin-synthetic-sap-reproducible-analys
 ```
 
 **Run Details:**
-- **Run ID:** 47397583552
-- **Commit:** `ffea1450402059815c02b76c5d493baf15eef213`
+- **Run ID:** 47508511825
+- **Commit:** `9e960191b74fe4baf5a6dbd5c8b2caf62aba8401`
 - **Branch:** `fix/final-publication-integrity`
-- **Jobs:** `verify` (success), `documentation-checks` (success), `release-gate` (success)
+- **Jobs:** `verify` (success), `r-validation` (success), `documentation-checks` (success), `release-gate` (success)
 - **Duration:** ~10 minutes (includes documentation checks)
 
 ---
@@ -426,7 +426,7 @@ open https://github.com/mobaradez314/vasotonin-synthetic-sap-reproducible-analys
 ## Clean-Clone Checklist (For Release Auditors)
 
 - [ ] Repository cloned fresh
-- [ ] Correct commit checked out (`ffea1450402059815c02b76c5d493baf15eef213`)
+- [ ] Correct commit checked out (`9e960191b74fe4baf5a6dbd5c8b2caf62aba8401`)
 - [ ] Frozen inputs SHA256 verified (3/3)
 - [ ] Generator reproduces exact CSV
 - [ ] Virtual environment created
@@ -449,10 +449,10 @@ open https://github.com/mobaradez314/vasotonin-synthetic-sap-reproducible-analys
 If you encounter issues reproducing the analysis:
 
 1. Check [GitHub Issues](https://github.com/mobaradez314/vasotonin-synthetic-sap-reproducible-analysis/issues)
-2. Verify you're on commit `ffea1450402059815c02b76c5d493baf15eef213`
+2. Verify you're on commit `9e960191b74fe4baf5a6dbd5c8b2caf62aba8401`
 3. Provide: OS, Python version, exact error message, `pip freeze` output
 4. Tag @mobaradez314
 
 ---
 
-*This guide is tested against commit `ffea1450402059815c02b76c5d493baf15eef213`. All commands verified in GitHub Actions Run #47397583552 and local WSL2 environment.*
+*This guide is tested against commit `9e960191b74fe4baf5a6dbd5c8b2caf62aba8401`. All commands verified in GitHub Actions Run #47508511825 and local WSL2 environment.*

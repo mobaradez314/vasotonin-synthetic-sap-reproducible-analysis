@@ -289,7 +289,7 @@ def fixture_remove_scientific_methods(worktree):
 def fixture_old_ci_run_in_release_status(worktree):
     """Set old CI run ID in release_status.json"""
     def modify(content):
-        return content.replace('47421195578', '47145185881')
+        return content.replace('47508511825', '47145185881')
     worktree.modify_file('audit/release_status.json', modify)
 
 

@@ -1,11 +1,11 @@
 {
   "project": "PROJECT VASOTONIN",
   "manifest_purpose": "Current release-candidate artifact inventory",
-  "source_snapshot_commit": "b32d32af87aa4ec9dbbaabb271e6f0cd1a54384a",
+  "source_snapshot_commit": "9e960191b74fe4baf5a6dbd5c8b2caf62aba8401",
   "scientific_freeze_commit": "4e0dac71b967b2b82967bddeeb255b486216b084",
-  "generated_at": "2026-12-05T10:12:46.457312Z",
-  "total_files": 68,
-  "total_bytes": 1165124,
+  "generated_at": "2026-12-05T10:42:01.340737Z",
+  "total_files": 72,
+  "total_bytes": 1158889,
   "status": "CURRENT_RELEASE_CANDIDATE",
   "exclusions_documented": {
     "docs/archive": "Historical superseded reports",
@@ -36,7 +36,7 @@
     {
       "path": "CITATION.cff",
       "size_bytes": 993,
-      "sha256": "f2ede379f26892e27715d4d0fbed20f0d0dd938a14e6d2b037f60f9fdced13ef",
+      "sha256": "e88a2df78e1e03a0efa4e53ea17f205250f9d051d8d452bf90408361fd488980",
       "classification": "citation_metadata"
     },
     {
@@ -53,8 +53,8 @@
     },
     {
       "path": "README.md",
-      "size_bytes": 18721,
-      "sha256": "26ff18c1a4fe18dd280115669a26ce3d47702aa986623c69b13ce550663a291f",
+      "size_bytes": 18737,
+      "sha256": "2cc47d3d69e733085c6bc97681e7b41b95af0b8ec50c142efb263df05acb4c43",
       "classification": "documentation"
     },
     {
@@ -67,6 +67,36 @@
       "path": "audit/INDEPENDENT_PUBLICATION_REVIEW.md",
       "size_bytes": 5531,
       "sha256": "1511943789a62f17caf46f1bd57f655625d15eb44cce713d992a332783fe9e0a",
+      "classification": "audit_evidence"
+    },
+    {
+      "path": "audit/archived_verification_receipts/2026-12-04T20-39-42Z_commit-7582b85/PROVENANCE.md",
+      "size_bytes": 3352,
+      "sha256": "3d58eff0ebee993782caa5328d3004835a2516669859f7919f887cab6a165fa1",
+      "classification": "audit_evidence"
+    },
+    {
+      "path": "audit/archived_verification_receipts/2026-12-04T20-39-42Z_commit-7582b85/R01_manifest.json",
+      "size_bytes": 1372,
+      "sha256": "32479f1f517c52d62712658298a3d12ccc5acf09878acdfcf7ea5a24e5836b97",
+      "classification": "audit_evidence"
+    },
+    {
+      "path": "audit/archived_verification_receipts/2026-12-04T20-39-42Z_commit-7582b85/R02_manifest.json",
+      "size_bytes": 1372,
+      "sha256": "27baebe7196b13d3c1717abf9b4ec5a640acafdcac2f2e618f21a9a9f9118e1f",
+      "classification": "audit_evidence"
+    },
+    {
+      "path": "audit/archived_verification_receipts/2026-12-04T20-39-42Z_commit-7582b85/final_verification_report.json",
+      "size_bytes": 3353,
+      "sha256": "58b5bc95dd6dbc4bbdc5497fa3b45a8c3d8536c03bb96d29805150ae749e5cc0",
+      "classification": "audit_evidence"
+    },
+    {
+      "path": "audit/archived_verification_receipts/2026-12-04T20-39-42Z_commit-7582b85/independent_challenge_results.json",
+      "size_bytes": 458,
+      "sha256": "82889a9d3d7871745f8b696aaf8976eef419544b73c3905665c46471bd6088b5",
       "classification": "audit_evidence"
     },
     {
@@ -161,14 +191,14 @@
     },
     {
       "path": "docs/REPRODUCIBILITY.md",
-      "size_bytes": 14942,
-      "sha256": "97823de65df27b88763b4b758d5d6addeac57afc0ad5a516213c785aab145868",
+      "size_bytes": 14968,
+      "sha256": "fe42a4c72810a368676c12f935470402157b5eba6e4dbeab22384d21457fc132",
       "classification": "documentation"
     },
     {
       "path": "docs/SCIENTIFIC_METHODS.md",
       "size_bytes": 16276,
-      "sha256": "d86332b92b4e95d5d3713dd363a74908e04390241395e878c65e4e71b0866829",
+      "sha256": "db6facff65e3b2a160a1e0c9431e4d11c5592caee3f01f306b6cfa7dfb53c852",
       "classification": "documentation"
     },
     {
@@ -250,15 +280,9 @@
       "classification": "other"
     },
     {
-      "path": "reports/LOCAL_ONLY_final.md",
-      "size_bytes": 16274,
-      "sha256": "8e6bc3f465959a44962f6225818089bc40fb734ffdab139aff3febaac9b93cbc",
-      "classification": "reports"
-    },
-    {
       "path": "reports/VASOTONIN_FINAL_SCIENTIFIC_REPORT.md",
-      "size_bytes": 32906,
-      "sha256": "f4105c934d8c858085625789d5e7e53a9ca4924cb98abc6eede05cde061f2167",
+      "size_bytes": 32972,
+      "sha256": "5cc3bef9111ce9dee22b2d9f0a885b8c4f88b5fbbc0a734cb64b7b1cf636d923",
       "classification": "reports"
     },
     {
@@ -281,8 +305,8 @@
     },
     {
       "path": "scripts/documentation_consistency_check.py",
-      "size_bytes": 35777,
-      "sha256": "c8216504d2052f92b2699339dc755eea1d0edd9b9bc254128656165d0773db4a",
+      "size_bytes": 35801,
+      "sha256": "c7ac030e7f0b842d4d19dd00f714e669c61e5524310f96bf1a3e6d0a67501ca5",
       "classification": "scripts"
     },
     {
