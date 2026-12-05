@@ -9,11 +9,11 @@
 ## Retrieval Strategy
 
 ### Vaults Searched
-1. **hermes-second-brain** (`/home/mobaradez/hermes-second-brain`)
+1. **hermes-second-brain** (Windows Documents directory)
    - Domains: clinical-statistics, clinical-trials, biotech-cgt, regulations-policy, digital-twins
    - Search: metadata/headings/lexical → semantic retrieval → 1-2 hop wikilink/backlink traversal
 
-2. **hermes-wiki** (`/home/mobaradez/hermes-wiki`)
+2. **hermes-wiki** (Windows Documents directory)
    - Domains: clinical-statistics, clinical-trials, regulations-policy
    - Same search strategy
 

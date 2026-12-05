@@ -411,7 +411,7 @@ class VerificationController:
         return all_cycles
 
 def main():
-    repo_root = Path("/home/mobaradez/vasotonin-analysis")
+    repo_root = Path(__file__).parent.parent
 
     # Get current commit SHA
     result = subprocess.run(

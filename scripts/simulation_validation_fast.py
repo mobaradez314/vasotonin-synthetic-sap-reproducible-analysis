@@ -216,7 +216,7 @@ def run_power_simulation(n_replicates: int = 200, true_effect: float = -3.39) ->
     }
 
 def main():
-    repo_root = Path("/home/mobaradez/vasotonin-analysis")
+    repo_root = Path(__file__).parent.parent
     output_dir = repo_root / "results" / "simulation"
     output_dir.mkdir(parents=True, exist_ok=True)
 
@@ -278,7 +278,7 @@ def main():
         }
     }
 
-    output_dir = Path("/home/mobaradez/vasotonin-analysis/results/simulation")
+    output_dir = Path(__file__).parent.parent / "results" / "simulation"
     output_dir.mkdir(parents=True, exist_ok=True)
 
     with open(output_dir / "simulation_qualification_fast.json", 'w') as f:

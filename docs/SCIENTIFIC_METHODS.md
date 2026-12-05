@@ -50,7 +50,7 @@
 - **SAP:** Kenward-Roger preferred
 - **Implemented:** Simplified Satterthwaite on KR-adjusted variance
 - **Not Implemented:** Full KR 1997 matrix adjustment (requires R mmrm or complex derivatives)
-- **Impact:** df=248.0 vs residual 247; adjustment=0.027%; SE change <0.1%
+- **Impact:** df=248.0 vs residual 247; adjustment=0.027%; SE vs R Satterthwaite <0.1%; SE vs R Full KR 0.43%
 - **Disclosure:** Output labeled `"df_method": "kenward-roger (approximate)"`
 
 ### Covariance Fallback (Section 6.3)

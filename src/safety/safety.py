@@ -42,7 +42,7 @@ sys.path.insert(0, str(Path(__file__).parent.parent))
 from utils.config_loader import get_output_dir
 from ingest_validate.validate import load_data, convert_types
 
-INPUT_CSV = Path("/home/mobaradez/vasotonin-analysis/inputs/frozen/VASOTONIN_synthetic_corrected_v2.csv")
+INPUT_CSV = Path(__file__).parent.parent.parent / "inputs" / "frozen" / "VASOTONIN_synthetic_corrected_v2.csv"
 OUTPUT_DIR = get_output_dir()
 OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
 

@@ -34,11 +34,6 @@ config/** text eol=lf
 *.ttf binary
 *.eot binary
 
-# Large data files - use LFS if needed
-inputs/frozen/*.csv filter=lfs diff=lfs merge=lfs -text
-inputs/frozen/*.docx filter=lfs diff=lfs merge=lfs -text
-inputs/frozen/*.py filter=lfs diff=lfs merge=lfs -text
-
 # Lock files
 *.lock text eol=lf
 

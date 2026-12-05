@@ -513,7 +513,7 @@ def save_requirements():
         }
     }
 
-    path = Path("/home/mobaradez/vasotonin-analysis/requirements_spec.json")
+    path = Path(__file__).parent.parent / "requirements_spec.json"
     with open(path, 'w') as f:
         json.dump(output, f, indent=2)
     print(f"Requirements saved to {path}")

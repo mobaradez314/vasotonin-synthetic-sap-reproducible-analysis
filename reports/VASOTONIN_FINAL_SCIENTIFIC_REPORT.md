@@ -38,7 +38,7 @@ This report presents the complete statistical analysis of the synthetic VASOTONI
 ### Sensitivity Analyses
 - **MAR MI (100 imputations):** −3.823 mmHg (95% CI: −5.815, −1.830) — consistent with primary
 - **MNAR Delta-Adjusted:** Significant across δ ∈ [−10, +10] mmHg; no tipping point found up to δ = +10
-- **Jump-to-Reference (J2R):** −6.610 mmHg (95% CI: −10.308, −2.911) — properly estimated variance
+- **Jump-to-Reference (J2R):** −6.610 mmHg (95% CI: −10.308, −2.911) — variance estimated via ordinary Rubin's rules with HC3 sandwich within-imputation variance; Carpenter & Kenward (2013) note reference-based MI may need alternative variance
 - **Complete-Case ANCOVA (HC3):** −3.380 mmHg (95% CI: −5.555, −1.205) — consistent
 - **Independent Verification (GLS):** Exact numerical agreement with primary MMRM (diff < 1e−9)
 
@@ -331,9 +331,9 @@ Missingness associated with: higher prior SBP, treatment discontinuation, study 
 *Source: `results/local_only/missing_data_results.json` → `missingness_inventory`*
 
 ### 6.2 MAR Multiple Imputation (100 Imputations)
-- **Method:** MICE with PMM for SBP/DBP at all visits; 5 cycles per imputation
+- **Method:** Simplified MICE with PMM for SBP/DBP at Week 12 only; 5 cycles per imputation (not full chained equations across all visits)
 - **Seeds:** Per-imputation seeds (base_seed + m × 1000) → stochastic variability
-- **Variables:** SBP/DBP at all visits + baseline covariates
+- **Variables:** SBP/DBP at Week 12 + baseline covariates
 - **Pooling:** Rubin's rules (Barnard–Rubin df for continuous)
 
 | Metric | Value |
@@ -586,21 +586,21 @@ Missingness associated with: higher prior SBP, treatment discontinuation, study 
 
 ### 13.2 Generator Reproducibility
 ```bash
-cd /home/mobaradez/vasotonin-analysis
+cd $(git rev-parse --show-toplevel)
 python inputs/frozen/VASOTONIN_generate_corrected_v2.py test.csv
 # Produces identical CSV (SHA256 match confirmed)
 ```
 
 ### 13.3 Analysis Reproduction
 ```bash
-cd /home/mobaradez/vasotonin-analysis
+cd $(git rev-parse --show-toplevel)
 PYTHONPATH=src python scripts/run_all.py
 PYTHONPATH=src python scripts/verify_outputs.py
 ```
 
 ### 13.4 R Validation
 ```bash
-cd /home/mobaradez/vasotonin-analysis
+cd $(git rev-parse --show-toplevel)
 Rscript scripts/r_validation_mmrM.R --library-path ~/R/library
 Rscript scripts/r_validation_negative_tests.R --library-path ~/R/library
 ```

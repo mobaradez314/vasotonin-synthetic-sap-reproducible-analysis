@@ -11,7 +11,7 @@ from datetime import datetime, timezone
 def run_independent_challenge():
     """Independent challenger: attempt to find defects in the release"""
 
-    repo_root = Path("/home/mobaradez/vasotonin-analysis")
+    repo_root = Path(__file__).parent.parent
 
     challenges = []
 

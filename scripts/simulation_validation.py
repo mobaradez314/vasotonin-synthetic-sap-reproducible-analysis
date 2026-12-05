@@ -267,7 +267,7 @@ def run_convergence_simulation(n_replicates: int = 200) -> Dict[str, Any]:
     }
 
 def main():
-    repo_root = Path("/home/mobaradez/vasotonin-analysis")
+    repo_root = Path(__file__).parent.parent
     output_dir = repo_root / "results" / "simulation"
     output_dir.mkdir(parents=True, exist_ok=True)
 
@@ -312,7 +312,7 @@ def main():
             all_passed = False
 
     # Save results
-    output_dir = Path("/home/mobaradez/vasotonin-analysis/results/simulation")
+    output_dir = Path(__file__).parent.parent / "results" / "simulation"
     output_dir.mkdir(parents=True, exist_ok=True)
 
     results = {
