@@ -1,11 +1,11 @@
 {
   "project": "PROJECT VASOTONIN",
   "manifest_purpose": "Current release-candidate artifact inventory",
-  "source_snapshot_commit": "45b1e81c938700b6260605563636c9b000c9a34f",
+  "source_snapshot_commit": "1780eb154492e441df725981b14e4629ef314ab6",
   "scientific_freeze_commit": "4e0dac71b967b2b82967bddeeb255b486216b084",
-  "generated_at": "2026-12-05T10:45:07.195303Z",
+  "generated_at": "2026-12-05T10:49:41.170185Z",
   "total_files": 72,
-  "total_bytes": 1158889,
+  "total_bytes": 1158876,
   "status": "CURRENT_RELEASE_CANDIDATE",
   "exclusions_documented": {
     "docs/archive": "Historical superseded reports",
@@ -311,8 +311,8 @@
     },
     {
       "path": "scripts/documentation_negative_tests.py",
-      "size_bytes": 23038,
-      "sha256": "d3bbb8dbc03029fbc035f53bc618304451f70656c0dcdff3d326a7d793e6e74c",
+      "size_bytes": 23025,
+      "sha256": "bd243d041bcb7db4cbd930d1375e070939e97fad07e082c606033174d432943a",
       "classification": "scripts"
     },
     {

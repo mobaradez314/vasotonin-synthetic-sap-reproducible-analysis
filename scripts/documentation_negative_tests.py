@@ -296,7 +296,7 @@ def fixture_old_ci_run_in_release_status(worktree):
 def fixture_old_candidate_in_scientific_freeze(worktree):
     """Set old candidate commit in scientific_freeze_manifest.json"""
     def modify(content):
-        return content.replace('46818200437e05503ba171cea1e417a5d925a8e3', 'd99bf6480f7c8aa5bbebe700d6861723c3a294b2')
+        return content.replace('9e960191b74fe4baf5a6dbd5c8b2caf62aba8401', 'd99bf6480f7c8aa5bbebe700d6861723c3a294b2')
     worktree.modify_file('audit/scientific_freeze_manifest.json', modify)
 
 
@@ -392,9 +392,7 @@ This comparison evaluates the numerical reproducibility of the R `mmrm` package 
 | KR Fixed Effects | 25 coeffs | 4.46×10⁻¹¹ | 3.75×10⁻¹¹ | 1×10⁻⁴ / 1×10⁻⁴ | ✅ PASS |
 | Satterthwaite Fixed Effects | 25 coeffs | 4.46×10⁻¹¹ | 3.75×10⁻¹¹ | 1×10⁻⁴ / 1×10⁻⁴ | ✅ PASS |
 
-**Interpretation:** The R `mmrm` package produces bitwise-reproducible results against the frozen reference. All differences are at floating-point precision (~10⁻¹¹), confirming the R validation is numerically stable and reproducible. This is a **within-R reproducibility comparison** and should not be conflated with the **Python-vs-R methodological comparison** in Section 3.1.
-
-### 3.4 Summary"""
+**Interpretation:** The R `mmrm` package produces numerically reproducible results against the frozen reference. All differences are at floating-point precision (~10⁻¹¹), confirming the R validation is numerically stable and reproducible. This is a **within-R reproducibility comparison** and should not be conflated with the **Python-vs-R methodological comparison** in Section 3.1."""
         new = """### 3.4 Summary"""
         return content.replace(old, new)
     worktree.modify_file('reports/VASOTONIN_FINAL_SCIENTIFIC_REPORT.md', modify)
