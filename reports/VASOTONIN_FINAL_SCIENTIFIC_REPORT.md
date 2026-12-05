@@ -331,10 +331,11 @@ Missingness associated with: higher prior SBP, treatment discontinuation, study 
 *Source: `results/local_only/missing_data_results.json` → `missingness_inventory`*
 
 ### 6.2 MAR Multiple Imputation (100 Imputations)
-- **Method:** Simplified MICE with PMM for SBP/DBP at Week 12 only; 5 cycles per imputation (not full chained equations across all visits)
+- **Method:** Simplified regression imputation with residual resampling for SBP/DBP at Week 12 only; 5 cycles per imputation (not full chained equations across all visits)
 - **Seeds:** Per-imputation seeds (base_seed + m × 1000) → stochastic variability
 - **Variables:** SBP/DBP at Week 12 + baseline covariates
 - **Pooling:** Rubin's rules (Barnard–Rubin df for continuous)
+- **Limitation:** NOT conventional PMM (imputed values are synthetic, not observed donor values); NOT chained equations; near-zero FMI (~0.001); no convergence diagnostics available. See DEV-003.
 
 | Metric | Value |
 |---|---|

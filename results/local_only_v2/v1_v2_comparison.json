@@ -1,0 +1,496 @@
+{
+  "v1_mar_mi": {
+    "method": "MAR_MI_regression_residual_resampling",
+    "n_imputations": 100,
+    "n_missing_sbp_wk12": 32,
+    "n_missing_dbp_wk12": 32,
+    "pooled_estimate_sbp": -3.822531919373503,
+    "pooled_se_sbp": 1.016665299726645,
+    "pooled_ci_95_sbp": [
+      -5.8151593321109445,
+      -1.829904506636061
+    ],
+    "df": 58908444.59266407,
+    "within_var": 1.0322683933069767,
+    "between_var": 0.0013266716448437153,
+    "total_var": 1.033608331668269,
+    "fmi": 0.001296369543702748,
+    "relative_efficiency": 0.9999870364726181,
+    "note": "Simplified regression imputation with residual resampling; baseline covariates only; 5 non-chaining cycles per imputation; NOT conventional PMM or chained equations; near-zero FMI (~0.001). Convergence traces not returned. See DEV-003."
+  },
+  "v2_mar_mi": {
+    "method": "MAR_MI_PMM_MICE_chained_equations",
+    "n_imputations": 100,
+    "n_iterations": 10,
+    "donor_pool_size": 5,
+    "n_missing_sbp_wk12": 32,
+    "n_missing_dbp_wk12": 32,
+    "pooled_estimate_sbp": -3.3077544140000383,
+    "pooled_se_sbp": 1.0462693451398999,
+    "pooled_ci_95_sbp": [
+      -5.358487116041617,
+      -1.2570217119584597
+    ],
+    "df": 30098.33714340162,
+    "within_var": 1.0318978025768497,
+    "between_var": 0.06216013861646052,
+    "total_var": 1.0946795425794749,
+    "fmi": 0.0573517066507773,
+    "relative_efficiency": 0.9994268116667837,
+    "convergence_diagnostics": {
+      "sbp_wk2": {
+        "r_hat": 1.0375234248729805,
+        "monte_carlo_error": 0.25478935202334724,
+        "between_chain_var": 6.491761390447717,
+        "within_chain_var": 3.678992743484223,
+        "trace_means_last": [
+          149.7222222222222,
+          145.8777777777778,
+          144.82222222222222,
+          144.72222222222223,
+          144.61111111111111
+        ]
+      },
+      "sbp_wk4": {
+        "r_hat": 1.0235992521476847,
+        "monte_carlo_error": 0.14097285170531626,
+        "between_chain_var": 1.9873344917929092,
+        "within_chain_var": 1.3450162239583312,
+        "trace_means_last": [
+          149.05624999999998,
+          148.13750000000002,
+          147.025,
+          149.0,
+          148.65625
+        ]
+      },
+      "sbp_wk8": {
+        "r_hat": 1.0622612011721158,
+        "monte_carlo_error": 0.17367454828438653,
+        "between_chain_var": 3.016284872178571,
+        "within_chain_var": 1.320621687242799,
+        "trace_means_last": [
+          146.2111111111111,
+          146.54444444444445,
+          144.76666666666668,
+          145.31111111111107,
+          146.7388888888889
+        ]
+      },
+      "sbp_wk12": {
+        "r_hat": 1.0431383844976772,
+        "monte_carlo_error": 0.12953589699813428,
+        "between_chain_var": 1.6779548611111257,
+        "within_chain_var": 0.891875980902778,
+        "trace_means_last": [
+          146.665625,
+          144.5375,
+          145.396875,
+          144.8125,
+          145.29062499999998
+        ]
+      },
+      "dbp_wk2": {
+        "r_hat": 1.022434325002055,
+        "monte_carlo_error": 0.17409896318951387,
+        "between_chain_var": 3.0310448983663707,
+        "within_chain_var": 2.0850273525377223,
+        "trace_means_last": [
+          90.17777777777779,
+          90.4,
+          91.8,
+          92.53333333333333,
+          88.61111111111111
+        ]
+      },
+      "dbp_wk4": {
+        "r_hat": 1.0164227547804683,
+        "monte_carlo_error": 0.12165155330775942,
+        "between_chain_var": 1.4799100422190634,
+        "within_chain_var": 1.111751219618055,
+        "trace_means_last": [
+          91.05,
+          89.975,
+          91.775,
+          92.46249999999999,
+          91.30000000000001
+        ]
+      },
+      "dbp_wk8": {
+        "r_hat": 1.021645047676862,
+        "monte_carlo_error": 0.11549700584116501,
+        "between_chain_var": 1.3339558358274104,
+        "within_chain_var": 0.9279137414266119,
+        "trace_means_last": [
+          91.73333333333335,
+          91.61111111111111,
+          90.41111111111111,
+          91.35000000000001,
+          90.68333333333334
+        ]
+      },
+      "dbp_wk12": {
+        "r_hat": 1.0245257740240667,
+        "monte_carlo_error": 0.08862638213312306,
+        "between_chain_var": 0.7854635610006353,
+        "within_chain_var": 0.5248563259548608,
+        "trace_means_last": [
+          91.425,
+          89.07499999999999,
+          91.83749999999999,
+          90.2125,
+          90.55625
+        ]
+      }
+    },
+    "note": "V2 SAP-conformant: Genuine MICE with chained equations, PMM with stochastic donor selection from pool, parameter uncertainty, longitudinal conditioning, convergence diagnostics."
+  },
+  "v1_mnar": {
+    "delta_adjusted": {
+      "-10": {
+        "treatment_effect": -4.968983356069753,
+        "se": 1.0584291534160224,
+        "ci_95": [
+          -7.0434664132362315,
+          -2.894500298903275
+        ],
+        "p_value": 2.6702838800655096e-06,
+        "fmi": 0.0011960827682916421,
+        "within_var": 1.1189323344396656,
+        "between_var": 0.0013266716448437023,
+        "total_var": 1.1202722728009578,
+        "n_imputations": 100
+      },
+      "-8": {
+        "treatment_effect": -4.739693068730504,
+        "se": 1.044067856131408,
+        "ci_95": [
+          -6.786028501965823,
+          -2.693357635495185
+        ],
+        "p_value": 5.6350233525667864e-06,
+        "fmi": 0.0012292136384300463,
+        "within_var": 1.0887377498455424,
+        "between_var": 0.0013266716448436997,
+        "total_var": 1.0900776882068346,
+        "n_imputations": 100
+      },
+      "-6": {
+        "treatment_effect": -4.510402781391253,
+        "se": 1.0326248117281047,
+        "ci_95": [
+          -6.534310260993286,
+          -2.48649530178922
+        ],
+        "p_value": 1.2544662299727723e-05,
+        "fmi": 0.0012566076775083303,
+        "within_var": 1.0649740634352116,
+        "between_var": 0.0013266716448436812,
+        "total_var": 1.0663140017965038,
+        "n_imputations": 100
+      },
+      "-4": {
+        "treatment_effect": -4.281112494052003,
+        "se": 1.024197839076985,
+        "ci_95": [
+          -6.288503411731545,
+          -2.273721576372461
+        ],
+        "p_value": 2.9155265423069246e-05,
+        "fmi": 0.001277371171149925,
+        "within_var": 1.0476412752086737,
+        "between_var": 0.0013266716448436997,
+        "total_var": 1.0489812135699659,
+        "n_imputations": 100
+      },
+      "-2": {
+        "treatment_effect": -4.051822206712753,
+        "se": 1.018861778421009,
+        "ci_95": [
+          -6.048754638319741,
+          -2.0548897751057655
+        ],
+        "p_value": 6.984529038071679e-05,
+        "fmi": 0.0012907860997936342,
+        "within_var": 1.036739385165929,
+        "between_var": 0.0013266716448436789,
+        "total_var": 1.0380793235272212,
+        "n_imputations": 100
+      },
+      "0": {
+        "treatment_effect": -3.822531919373503,
+        "se": 1.016665299726645,
+        "ci_95": [
+          -5.8151593321109445,
+          -1.829904506636061
+        ],
+        "p_value": 0.0001700001286757186,
+        "fmi": 0.001296369543702748,
+        "within_var": 1.0322683933069767,
+        "between_var": 0.0013266716448437153,
+        "total_var": 1.033608331668269,
+        "n_imputations": 100
+      },
+      "2": {
+        "treatment_effect": -3.593241632034252,
+        "se": 1.0176287328849896,
+        "ci_95": [
+          -5.587757338947387,
+          -1.5987259251211168
+        ],
+        "p_value": 0.0004140004046910351,
+        "fmi": 0.0012939160473759484,
+        "within_var": 1.0342282996318173,
+        "between_var": 0.0013266716448436828,
+        "total_var": 1.0355682379931095,
+        "n_imputations": 100
+      },
+      "4": {
+        "treatment_effect": -3.363951344695003,
+        "se": 1.0217431391997418,
+        "ci_95": [
+          -5.366531139311606,
+          -1.3613715500783994
+        ],
+        "p_value": 0.0009934864121220195,
+        "fmi": 0.0012835162173423168,
+        "within_var": 1.0426191041404507,
+        "between_var": 0.0013266716448437068,
+        "total_var": 1.0439590425017429,
+        "n_imputations": 100
+      },
+      "6": {
+        "treatment_effect": -3.1346610573557516,
+        "se": 1.0289707212521495,
+        "ci_95": [
+          -5.151406651646405,
+          -1.1179154630650983
+        ],
+        "p_value": 0.002315961181263657,
+        "fmi": 0.0012655484786383907,
+        "within_var": 1.0574408068328764,
+        "between_var": 0.001326671644843665,
+        "total_var": 1.0587807451941686,
+        "n_imputations": 100
+      },
+      "8": {
+        "treatment_effect": -2.9053707700165017,
+        "se": 1.0392465280530832,
+        "ci_95": [
+          -4.942256574389213,
+          -0.8684849656437903
+        ],
+        "p_value": 0.005179528780529039,
+        "fmi": 0.0012406453617079612,
+        "within_var": 1.0786934077090955,
+        "between_var": 0.0013266716448437183,
+        "total_var": 1.0800333460703877,
+        "n_imputations": 100
+      },
+      "10": {
+        "treatment_effect": -2.6760804826772517,
+        "se": 1.0524812801805075,
+        "ci_95": [
+          -4.738905923136144,
+          -0.6132550422183587
+        ],
+        "p_value": 0.011001869435737879,
+        "fmi": 0.001209639780402895,
+        "within_var": 1.1063769067691078,
+        "between_var": 0.001326671644843688,
+        "total_var": 1.1077168451304,
+        "n_imputations": 100
+      }
+    },
+    "tipping_point_delta": null,
+    "jump_to_reference": {
+      "mean_treatment_effect": -6.609875535252988,
+      "se": 1.8869577817193341,
+      "ci_95": [
+        -10.308317334824475,
+        -2.9114337356815025
+      ],
+      "n_imputations": 30,
+      "between_var": 0.0746802235381318,
+      "within_var": 3.4834401056684143,
+      "total_var": 3.5606096699911505,
+      "dof": 61738.29550466765,
+      "p_value": 0.00046050066499467567
+    },
+    "interpretation": "CORRECTED: Delta-adjusted pattern-mixture MI shifts ONLY originally missing imputed values in the treatment arm. Positive delta favors placebo (worse outcome for treatment). Proper Rubin's rules pooling with within- and between-imputation variance. J2R uses conditional longitudinal reference-based imputation given observed pre-discontinuation history. Proper MI variance with within- and between-imputation components per Rubin's rules."
+  },
+  "v2_mnar": {
+    "delta_adjusted": {
+      "-10": {
+        "treatment_effect": -4.448998958904839,
+        "se": 1.0828513889614848,
+        "ci_95": [
+          -6.571423070109775,
+          -2.326574847699902
+        ],
+        "p_value": 3.9898890061237695e-05,
+        "fmi": 0.05354212851915335,
+        "within_var": 1.1097853905731916,
+        "between_var": 0.06216013861646064,
+        "total_var": 1.1725671305758167,
+        "n_imputations": 100
+      },
+      "-8": {
+        "treatment_effect": -4.22075004992388,
+        "se": 1.06959566947872,
+        "ci_95": [
+          -6.3171962286315715,
+          -2.1243038712161884
+        ],
+        "p_value": 7.95936988862849e-05,
+        "fmi": 0.05487746939620071,
+        "within_var": 1.0812531561650063,
+        "between_var": 0.062160138616460234,
+        "total_var": 1.1440348961676312,
+        "n_imputations": 100
+      },
+      "-6": {
+        "treatment_effect": -3.992501140942919,
+        "se": 1.0592355829388964,
+        "ci_95": [
+          -6.068644210371961,
+          -1.9163580715138777
+        ],
+        "p_value": 0.00016405029882216659,
+        "fmi": 0.05595620142456188,
+        "within_var": 1.0591982801612785,
+        "between_var": 0.062160138616460796,
+        "total_var": 1.1219800201639039,
+        "n_imputations": 100
+      },
+      "-4": {
+        "treatment_effect": -3.7642522319619593,
+        "se": 1.0518566929789608,
+        "ci_95": [
+          -5.825934627263876,
+          -1.702569836660043
+        ],
+        "p_value": 0.0003458729242206066,
+        "fmi": 0.056744032896796054,
+        "within_var": 1.0436207625620104,
+        "between_var": 0.06216013861646056,
+        "total_var": 1.1064025025646356,
+        "n_imputations": 100
+      },
+      "-2": {
+        "treatment_effect": -3.536003322980999,
+        "se": 1.0475220013774533,
+        "ci_95": [
+          -5.589190890620686,
+          -1.4828157553413117
+        ],
+        "p_value": 0.0007375059143381755,
+        "fmi": 0.05721462309997601,
+        "within_var": 1.0345206033672003,
+        "between_var": 0.062160138616460414,
+        "total_var": 1.0973023433698252,
+        "n_imputations": 100
+      },
+      "0": {
+        "treatment_effect": -3.3077544140000383,
+        "se": 1.0462693451398999,
+        "ci_95": [
+          -5.358487116041617,
+          -1.2570217119584597
+        ],
+        "p_value": 0.0015712793191070668,
+        "fmi": 0.0573517066507773,
+        "within_var": 1.0318978025768497,
+        "between_var": 0.06216013861646052,
+        "total_var": 1.0946795425794749,
+        "n_imputations": 100
+      },
+      "2": {
+        "treatment_effect": -3.0795055050190787,
+        "se": 1.0481097748774144,
+        "ci_95": [
+          -5.133844949375506,
+          -1.0251660606626514
+        ],
+        "p_value": 0.003304241002769076,
+        "fmi": 0.05715046987759578,
+        "within_var": 1.035752360190959,
+        "between_var": 0.06216013861646062,
+        "total_var": 1.0985341001935842,
+        "n_imputations": 100
+      },
+      "4": {
+        "treatment_effect": -2.8512565960381178,
+        "se": 1.0530270728771183,
+        "ci_95": [
+          -4.91523262346065,
+          -0.7872805686155853
+        ],
+        "p_value": 0.0067793327103891415,
+        "fmi": 0.05661796744126536,
+        "within_var": 1.0460842762095266,
+        "between_var": 0.06216013861646063,
+        "total_var": 1.1088660162121518,
+        "n_imputations": 100
+      },
+      "6": {
+        "treatment_effect": -2.623007687057158,
+        "se": 1.0609784590816047,
+        "ci_95": [
+          -4.702566339913098,
+          -0.543449034201219
+        ],
+        "p_value": 0.013431615806551195,
+        "fmi": 0.0557725131971224,
+        "within_var": 1.0628935506325516,
+        "between_var": 0.062160138616460386,
+        "total_var": 1.1256752906351766,
+        "n_imputations": 100
+      },
+      "8": {
+        "treatment_effect": -2.394758778076198,
+        "se": 1.0718964145208538,
+        "ci_95": [
+          -4.495713838208426,
+          -0.29380371794397053
+        ],
+        "p_value": 0.02548098505397533,
+        "fmi": 0.054642141502320475,
+        "within_var": 1.0861801834600369,
+        "between_var": 0.062160138616460484,
+        "total_var": 1.148961923462662,
+        "n_imputations": 100
+      },
+      "10": {
+        "treatment_effect": -2.1665098690952376,
+        "se": 1.0856914454367816,
+        "ci_95": [
+          -4.294499806429331,
+          -0.038519931761143766
+        ],
+        "p_value": 0.04599487067835464,
+        "fmi": 0.053262373567897064,
+        "within_var": 1.115944174691983,
+        "between_var": 0.062160138616460796,
+        "total_var": 1.1787259146946083,
+        "n_imputations": 100
+      }
+    },
+    "tipping_point_delta": null,
+    "jump_to_reference": {
+      "mean_treatment_effect": -6.339836805485581,
+      "se": 1.9004214363604004,
+      "ci_95": [
+        -10.065100863701206,
+        -2.614572747269957
+      ],
+      "n_imputations": 30,
+      "between_var": 0.19948333189092438,
+      "within_var": 3.405468859490839,
+      "total_var": 3.6116016357781273,
+      "dof": 8902.327658711041,
+      "p_value": 0.0008533599817384882
+    },
+    "interpretation": "V2 SAP-conformant: Delta-adjusted pattern-mixture MI shifts ONLY originally missing imputed values in treatment arm. J2R uses conditional longitudinal reference-based imputation given observed pre-discontinuation history. Proper Rubin's rules pooling with within- and between-imputation variance per Rubin's rules."
+  }
+}

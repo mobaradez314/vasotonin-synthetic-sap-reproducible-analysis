@@ -123,13 +123,16 @@ def run_missingness_inventory(df: pd.DataFrame) -> Dict[str, Any]:
 def run_mar_mi(df: pd.DataFrame, n_imputations: int = 100, seed: int = 20261123) -> Dict[str, Any]:
     """MAR Multiple Imputation for SBP and DBP (SAP Section 7.2).
 
-    Implements proper MICE with PMM:
-    - Stochastic imputations with different seeds per imputation
-    - Proper PMM with donor selection
-    - Chained equations for all post-baseline visits
-    - Convergence diagnostics
+    Implements simplified regression-based stochastic imputation with residual resampling:
+    - 100 imputations with different seeds per imputation
+    - Baseline covariates only as predictors (no chaining across visits)
+    - Nearest fitted-value donor selection with residual resampling
+    - NOT conventional PMM (imputed values are synthetic, not observed donor values)
+    - NOT chained equations / fully conditional specification
+    - 5 cycles per imputation (predictors don't change across cycles)
+    - Convergence traces computed but not returned (see DEV-003)
     """
-    print(f"Running MAR MI with {n_imputations} imputations...")
+    print(f"Running MAR MI with {n_imputations} imputations (simplified regression + residual resampling)...")
 
     imp_vars = ['subject_id', 'treatment_arm', 'site_id', 
                 'randomization_stratum_sbp', 'randomization_stratum_age',
@@ -341,7 +344,7 @@ def run_mar_mi(df: pd.DataFrame, n_imputations: int = 100, seed: int = 20261123)
     fmi = r / (1 + r)
 
     return {
-        'method': 'MAR_MI_PMM_chained_equations',
+        'method': 'MAR_MI_regression_residual_resampling',
         'n_imputations': n_imputations,
         'n_missing_sbp_wk12': n_miss_sbp,
         'n_missing_dbp_wk12': n_miss_dbp,
@@ -354,7 +357,7 @@ def run_mar_mi(df: pd.DataFrame, n_imputations: int = 100, seed: int = 20261123)
         'total_var': float(T),
         'fmi': float(fmi),
         'relative_efficiency': float(1 / (1 + fmi / n_imputations)),
-        'note': 'MICE with PMM implemented; 5 cycles per imputation; different seeds per imputation.',
+        'note': 'Simplified regression imputation with residual resampling; baseline covariates only; 5 non-chaining cycles per imputation; NOT conventional PMM or chained equations; near-zero FMI (~0.001). Convergence traces not returned. See DEV-003.',
         # Also return imputed datasets for downstream analyses
         'imputed_datasets': imputed_datasets,
     }

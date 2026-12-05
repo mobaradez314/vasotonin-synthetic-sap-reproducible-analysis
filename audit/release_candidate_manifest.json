@@ -1,11 +1,11 @@
 {
   "project": "PROJECT VASOTONIN",
   "manifest_purpose": "Current release-candidate artifact inventory",
-  "source_snapshot_commit": "3e6b8db26f5fd2cf048f095765e7f44f6a93ef24",
+  "source_snapshot_commit": "f0415d8ca3c946fc0d2a32f121f9039b6724fd2a",
   "scientific_freeze_commit": "4e0dac71b967b2b82967bddeeb255b486216b084",
-  "generated_at": "2026-12-05T15:53:53.256396Z",
-  "total_files": 72,
-  "total_bytes": 946192,
+  "generated_at": "2026-12-05T16:31:15.594175Z",
+  "total_files": 74,
+  "total_bytes": 968205,
   "status": "CURRENT_RELEASE_CANDIDATE",
   "exclusions_documented": {
     "docs/archive": "Historical superseded reports",
@@ -55,6 +55,12 @@
       "path": "FINAL_HANDOFF_REPORT.md",
       "size_bytes": 20666,
       "sha256": "460f0a70403030613a6a0202008cf4394cb6012d09a3a03f87de75b1d319a83a",
+      "classification": "other"
+    },
+    {
+      "path": "FINAL_QUALIFICATION_REPORT.md",
+      "size_bytes": 10025,
+      "sha256": "8c7512af063eb07b97c908e9f0db1ed134f27eb713ebf7020eccaebacfeb7925",
       "classification": "other"
     },
     {
@@ -209,8 +215,8 @@
     },
     {
       "path": "docs/SCIENTIFIC_METHODS.md",
-      "size_bytes": 16339,
-      "sha256": "daddd8543fd64040dd7a3c31a7f82c798ec366108e7f2d78c27647a5c7926db9",
+      "size_bytes": 16870,
+      "sha256": "e1e727d795cf9fe5aed66fdb0b358b41046d824b6e0238c6a0d617d2f33eb85a",
       "classification": "documentation"
     },
     {
@@ -223,6 +229,12 @@
       "path": "docs/analysis-plan-extraction.md",
       "size_bytes": 11002,
       "sha256": "cf6cb9f164969a358ba4e80350f19385156580e94369172bdccdb637e8c0ba17",
+      "classification": "documentation"
+    },
+    {
+      "path": "docs/analysis-plan-extraction.md.bak",
+      "size_bytes": 9912,
+      "sha256": "3d6360c3eaf5462ac18b72a4761a6105b9e0ee74aee435e99f39f14b6824ee9f",
       "classification": "documentation"
     },
     {
@@ -239,14 +251,14 @@
     },
     {
       "path": "docs/protocol-deviations.md",
-      "size_bytes": 4955,
-      "sha256": "824f1346a7c1695fdbf79986f699a96fe6769e92c58c8415160b75c31d43180c",
+      "size_bytes": 5314,
+      "sha256": "9851b7966948e9ece4eead5409f8fce6318b72e51c6bf58785eb461a3fa90451",
       "classification": "documentation"
     },
     {
       "path": "docs/study-limitations.md",
-      "size_bytes": 6068,
-      "sha256": "1881406a7ce3091eb6b0228b06424092759b1cedb072623b4bc83d24d3745443",
+      "size_bytes": 6469,
+      "sha256": "016f142b402f4d1a36f45dfb9063c6699cf183f61bf6d76005e090a01ea2f66f",
       "classification": "documentation"
     },
     {
@@ -281,8 +293,8 @@
     },
     {
       "path": "reports/VASOTONIN_FINAL_SCIENTIFIC_REPORT.md",
-      "size_bytes": 33168,
-      "sha256": "67bea81b7faa19ad6f2609fce09822474e223acca02b4d9a739bbe4fcdd7e0e0",
+      "size_bytes": 33397,
+      "sha256": "b5d8432e71ef7ebddbf8ac3c9d1e4458b23e9b6f8782ed77f0ce0c19b10a3ece",
       "classification": "reports"
     },
     {
@@ -419,8 +431,8 @@
     },
     {
       "path": "src/missingness/mi_mnar.py",
-      "size_bytes": 34185,
-      "sha256": "b142237ec7cbdf7e7406cb18197d447af0224cb8f051c63785d87ab4e62d2665",
+      "size_bytes": 34741,
+      "sha256": "b0a72312903e92606c03b124ad32d6dfce374f0fb493a48c2793b2449de6c802",
       "classification": "source_code"
     },
     {

@@ -128,16 +128,18 @@
 ### MAR Multiple Imputation (Section 7.1)
 | Aspect | Implementation |
 |--------|----------------|
-| **Method** | Predictive Mean Matching (PMM) |
+| **Method** | Simplified regression imputation with residual resampling (NOT conventional PMM) |
 | **Imputations** | 100 |
-| **Variables** | SBP/DBP at Weeks 2,4,8,12 + baseline covariates |
+| **Variables** | SBP/DBP at Week 12 only + baseline covariates |
+| **Predictors** | Baseline covariates only (no chaining across visits) |
+| **Cycles** | 5 per imputation (predictors don't change across cycles) |
 | **Pooling** | Rubin's rules (Barnard-Rubin df for continuous) |
 | **FMI** | 0.0008 (near-zero between-imputation variance) |
 | **Relative Efficiency** | 1.0000 |
 | **Pooled Estimate** | -3.858 mmHg (SE 1.027) |
 | **Rubin's Rules Check** | T = Ū + (1+1/m)B ✅ |
 
-**Deviation (DEV-003):** Simplified PMM for SBP/DBP Week 12 only (not full chained equations across all visits). FMI near zero suggests minimal impact.
+**Deviation (DEV-003):** Simplified regression + residual resampling for SBP/DBP Week 12 only (not full chained equations with all visits and variables). NOT conventional PMM (imputed values are synthetic, not observed donor values). NOT chained equations / fully conditional specification. Near-zero FMI (~0.001) suggests minimal missing data impact but also indicates failure to propagate parameter uncertainty. No convergence diagnostics available. See `docs/protocol-deviations.md`.
 
 ### Barnard-Rubin DF (DEV-004)
 - **Issue:** Between-imputation variance B ≈ 0 → df formula unstable (df ≈ 3.2e81)

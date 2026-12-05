@@ -44,10 +44,13 @@
 - **Impact**: MNAR sensitivity analyses (delta-adjusted, J2R) show robustness across tested range.
 
 ### L7: Multiple Imputation Simplified
-- MAR MI used 100 imputations with PMM for SBP/DBP at Week 12 only.
-- Not full chained equations with all visits and all variables.
-- Between-imputation variance near zero (FMI ≈ 0), leading to unstable Barnard-Rubin df.
-- **Impact**: MI results consistent with primary MMRM; minimal missing data influence.
+- MAR MI used 100 imputations with simplified regression imputation + residual resampling for SBP/DBP at Week 12 only.
+- NOT conventional PMM (imputed values are synthetic, not observed donor values).
+- NOT chained equations / fully conditional specification (baseline covariates only as predictors).
+- 5 cycles per imputation but predictors don't change across cycles (no chaining).
+- Between-imputation variance near zero (FMI ≈ 0.001), leading to unstable Barnard-Rubin df.
+- No convergence diagnostics available.
+- **Impact**: MI results consistent with primary MMRM; minimal missing data influence, but method does not meet SAP "PMM with recorded donors" or "chained equations" requirement. See DEV-003.
 
 ### L8: Responder Analysis - MI-Aware Implemented
 - Responder analysis uses MI-aware logistic regression with 100 imputations.
