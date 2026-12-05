@@ -289,14 +289,14 @@ def fixture_remove_scientific_methods(worktree):
 def fixture_old_ci_run_in_release_status(worktree):
     """Set old CI run ID in release_status.json"""
     def modify(content):
-        return content.replace('47508511825', '47145185881')
+        return content.replace('47513296427', '47145185881')
     worktree.modify_file('audit/release_status.json', modify)
 
 
 def fixture_old_candidate_in_scientific_freeze(worktree):
     """Set old candidate commit in scientific_freeze_manifest.json"""
     def modify(content):
-        return content.replace('9e960191b74fe4baf5a6dbd5c8b2caf62aba8401', 'd99bf6480f7c8aa5bbebe700d6861723c3a294b2')
+        return content.replace('245b0f41b938a6c1bd14ed1e4968843206d4e1a0', 'd99bf6480f7c8aa5bbebe700d6861723c3a294b2')
     worktree.modify_file('audit/scientific_freeze_manifest.json', modify)
 
 

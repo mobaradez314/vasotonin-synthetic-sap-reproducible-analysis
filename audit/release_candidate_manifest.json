@@ -1,11 +1,11 @@
 {
   "project": "PROJECT VASOTONIN",
   "manifest_purpose": "Current release-candidate artifact inventory",
-  "source_snapshot_commit": "1780eb154492e441df725981b14e4629ef314ab6",
+  "source_snapshot_commit": "bd8dd04651f63f3f6243047355620fa099c3ca4e",
   "scientific_freeze_commit": "4e0dac71b967b2b82967bddeeb255b486216b084",
-  "generated_at": "2026-12-05T10:49:41.170185Z",
+  "generated_at": "2026-12-05T11:37:46.797921Z",
   "total_files": 72,
-  "total_bytes": 1158876,
+  "total_bytes": 1158916,
   "status": "CURRENT_RELEASE_CANDIDATE",
   "exclusions_documented": {
     "docs/archive": "Historical superseded reports",
@@ -54,7 +54,7 @@
     {
       "path": "README.md",
       "size_bytes": 18737,
-      "sha256": "2cc47d3d69e733085c6bc97681e7b41b95af0b8ec50c142efb263df05acb4c43",
+      "sha256": "97fd5c6d1caacaaf504c2f8e7b072c81bf37c3be5f1feb15764ebbee67b98638",
       "classification": "documentation"
     },
     {
@@ -192,13 +192,13 @@
     {
       "path": "docs/REPRODUCIBILITY.md",
       "size_bytes": 14968,
-      "sha256": "fe42a4c72810a368676c12f935470402157b5eba6e4dbeab22384d21457fc132",
+      "sha256": "50565b59a5c3383ade42452b1189566aebce033f77d7e60a0b1b21c811f5f322",
       "classification": "documentation"
     },
     {
       "path": "docs/SCIENTIFIC_METHODS.md",
-      "size_bytes": 16276,
-      "sha256": "db6facff65e3b2a160a1e0c9431e4d11c5592caee3f01f306b6cfa7dfb53c852",
+      "size_bytes": 16304,
+      "sha256": "a349561ec5ca3430a0aa1c05f43042aa3f598c0d2f47683f9363877e3a68b5f7",
       "classification": "documentation"
     },
     {
@@ -305,14 +305,14 @@
     },
     {
       "path": "scripts/documentation_consistency_check.py",
-      "size_bytes": 35801,
-      "sha256": "c7ac030e7f0b842d4d19dd00f714e669c61e5524310f96bf1a3e6d0a67501ca5",
+      "size_bytes": 35813,
+      "sha256": "9fbdd455464ad932e9b4b3f87025d74ba2c01985c1cfb090ef4ae26fea1624e9",
       "classification": "scripts"
     },
     {
       "path": "scripts/documentation_negative_tests.py",
       "size_bytes": 23025,
-      "sha256": "bd243d041bcb7db4cbd930d1375e070939e97fad07e082c606033174d432943a",
+      "sha256": "0c71c4ab75232114ef81f726137f32172f71d64a03a225bbe25e4f7cbaf0a80b",
       "classification": "scripts"
     },
     {

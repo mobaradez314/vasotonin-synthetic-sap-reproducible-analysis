@@ -326,8 +326,8 @@ Tolerance:      PASS
 | Corrected MNAR pattern-mixture implementation | ✅ Completed | Shifts ONLY originally missing imputed values; 7 controlled fixtures PASS |
 | Conditional longitudinal J2R implementation | ✅ Completed | Full HC3 sandwich variance; Rubin's rules pooling |
 | HC3 variance computation for J2R | ✅ Completed | within_var=3.483, between_var=0.075, total_var=3.561 |
-| Numerical verification and CI qualification | ✅ Completed | 18 adversarial tests, 9 negative tests, 2500-rep simulation all PASS |
+| Numerical verification and CI qualification | ✅ Completed | 18 adversarial tests, 8 Python negative tests, 10 R negative tests, 2500-rep simulation all PASS |
 
 ---
 
-*This document corresponds to the executed methods at commit `4e0dac71b967b2b82967bddeeb255b486216b084` (scientific freeze). The verified publication candidate is `9e960191b74fe4baf5a6dbd5c8b2caf62aba8401`. All implementations are as coded in `src/` and `scripts/`. All deviations are documented in `docs/protocol-deviations.md` and disclosed in `README.md`.*
+*This document corresponds to the executed methods at commit `4e0dac71b967b2b82967bddeeb255b486216b084` (scientific freeze). The verified publication candidate is `245b0f41b938a6c1bd14ed1e4968843206d4e1a0`. All implementations are as coded in `src/` and `scripts/`. All deviations are documented in `docs/protocol-deviations.md` and disclosed in `README.md`.*

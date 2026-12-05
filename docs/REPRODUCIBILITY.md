@@ -8,7 +8,7 @@
 
 || Platform | Tested | Notes |
 |----------|--------|-------|
-| Ubuntu 22.04/24.04 | ✅ Yes | GitHub Actions CI (Run #47397583552) |
+| Ubuntu 22.04/24.04 | ✅ Yes | GitHub Actions CI (Run #47513296427) |
 | WSL2 (Ubuntu on Windows 11) | ✅ Yes | Development environment |
 | macOS (Apple Silicon) | ⚠️ Untested | Should work; not validated |
 | Windows Native | ❌ No | Use WSL2 |
@@ -329,7 +329,7 @@ PYTHONPATH=src python scripts/independent_verification_framework.py
 cd /tmp
 git clone https://github.com/mobaradez314/vasotonin-synthetic-sap-reproducible-analysis.git
 cd vasotonin-synthetic-sap-reproducible-analysis
-git checkout 9e960191b74fe4baf5a6dbd5c8b2caf62aba8401
+git checkout 245b0f41b938a6c1bd14ed1e4968843206d4e1a0
 
 # Verify frozen inputs
 python3 -c "
@@ -402,7 +402,7 @@ open https://github.com/mobaradez314/vasotonin-synthetic-sap-reproducible-analys
 
 **Run Details:**
 - **Run ID:** 47508511825
-- **Commit:** `9e960191b74fe4baf5a6dbd5c8b2caf62aba8401`
+- **Commit:** `245b0f41b938a6c1bd14ed1e4968843206d4e1a0`
 - **Branch:** `fix/final-publication-integrity`
 - **Jobs:** `verify` (success), `r-validation` (success), `documentation-checks` (success), `release-gate` (success)
 - **Duration:** ~10 minutes (includes documentation checks)
@@ -426,7 +426,7 @@ open https://github.com/mobaradez314/vasotonin-synthetic-sap-reproducible-analys
 ## Clean-Clone Checklist (For Release Auditors)
 
 - [ ] Repository cloned fresh
-- [ ] Correct commit checked out (`9e960191b74fe4baf5a6dbd5c8b2caf62aba8401`)
+- [ ] Correct commit checked out (`245b0f41b938a6c1bd14ed1e4968843206d4e1a0`)
 - [ ] Frozen inputs SHA256 verified (3/3)
 - [ ] Generator reproduces exact CSV
 - [ ] Virtual environment created
@@ -449,10 +449,10 @@ open https://github.com/mobaradez314/vasotonin-synthetic-sap-reproducible-analys
 If you encounter issues reproducing the analysis:
 
 1. Check [GitHub Issues](https://github.com/mobaradez314/vasotonin-synthetic-sap-reproducible-analysis/issues)
-2. Verify you're on commit `9e960191b74fe4baf5a6dbd5c8b2caf62aba8401`
+2. Verify you're on commit `245b0f41b938a6c1bd14ed1e4968843206d4e1a0`
 3. Provide: OS, Python version, exact error message, `pip freeze` output
 4. Tag @mobaradez314
 
 ---
 
-*This guide is tested against commit `9e960191b74fe4baf5a6dbd5c8b2caf62aba8401`. All commands verified in GitHub Actions Run #47508511825 and local WSL2 environment.*
+*This guide is tested against commit `245b0f41b938a6c1bd14ed1e4968843206d4e1a0`. All commands verified in GitHub Actions Run #47513296427 and local WSL2 environment.*

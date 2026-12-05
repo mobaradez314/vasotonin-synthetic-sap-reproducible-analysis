@@ -3,12 +3,12 @@
   "release_candidate": {
     "scientific_implementation_commit": "4e0dac71b967b2b82967bddeeb255b486216b084",
     "scientific_implementation_date": "2026-12-03",
-    "release_preparation_commit": "9e960191b74fe4baf5a6dbd5c8b2caf62aba8401",
+    "release_preparation_commit": "245b0f41b938a6c1bd14ed1e4968843206d4e1a0",
     "release_preparation_date": "2026-12-05",
-    "ci_execution_commit": "9e960191b74fe4baf5a6dbd5c8b2caf62aba8401",
+    "ci_execution_commit": "245b0f41b938a6c1bd14ed1e4968843206d4e1a0",
     "ci_execution_date": "2026-12-05",
     "branch": "fix/final-publication-integrity",
-    "github_actions_run": 47508511825,
+    "github_actions_run": 47513296427,
     "ci_status": "SUCCESS",
     "release_gate_status": "SUCCESS"
   },
@@ -37,13 +37,13 @@
     "responder_mi": "IMPLEMENTED (Rubin's rules pooling verified)",
     "fixed_sequence_multiplicity": "IMPLEMENTED (Stages 1-3 PASS, Stage 4 FAIL)",
     "mar_mi": "IMPLEMENTED (100 imputations, PMM, near-zero FMI)",
-    "mnar_delta": "IMPLEMENTED AND VALIDATED (corrected pattern-mixture: shifts ONLY originally missing imputed values; SE varies 1.017-1.058; no tipping point up to \u03b4=+10)",
+    "mnar_delta": "IMPLEMENTED AND VALIDATED (corrected pattern-mixture: shifts ONLY originally missing imputed values; SE varies 1.017-1.058; no tipping point up to δ=+10)",
     "j2r": "IMPLEMENTED (conditional longitudinal reference-based imputation; full HC3 sandwich variance; Rubin's rules pooling; NOT fully independently validated)",
     "subgroups": "IMPLEMENTED (collinearity fixed; HC3 robust variance)",
-    "simulation": "IMPLEMENTED (2500 reps, all SAP \u00a711 targets met)",
+    "simulation": "IMPLEMENTED (2500 reps, all SAP §11 targets met)",
     "independent_verification": "IMPLEMENTED (GLS diff < 1e-9; R mmrm excellent agreement)",
     "cross_mode": "RETIRED (historical two-mode experiment removed from current publication)",
-    "negative_tests": "IMPLEMENTED (8/8 injected bugs detected)",
+    "negative_tests": "IMPLEMENTED (8 Python negative tests, 10 R negative tests)",
     "model_attribution": "DISCLOSED_FALLBACK (GPT-6 Astra configured -> Nemotron 3 Ultra actual)"
   },
   "approximations_disclosed": [
@@ -63,7 +63,7 @@
       "id": "APPROX-002",
       "method": "MNAR delta-adjusted",
       "approximation": "Pattern-mixture MI shifting ONLY originally missing imputed values in treatment arm (not full selection-model)",
-      "impact": "SE varies 1.017\u21921.058 across deltas; delta=0: -3.823 mmHg (p=0.00017); delta=+10: -2.676 mmHg (p=0.0110); no tipping point up to \u03b4=+10",
+      "impact": "SE varies 1.017→1.058 across deltas; delta=0: -3.823 mmHg (p=0.00017); delta=+10: -2.676 mmHg (p=0.0110); no tipping point up to δ=+10",
       "disclosed_in": [
         "README.md",
         "SCIENTIFIC_METHODS.md",
@@ -92,7 +92,7 @@
     "Single simulation realization limits generalizability",
     "Historical cross-mode comparison retired from current publication",
     "No cross-platform bitwise identity test (Ubuntu CI, WSL local only)",
-    "Responder MI pooling uses normal reference when B\u22480 (Barnard-Rubin unstable)",
+    "Responder MI pooling uses normal reference when B≈0 (Barnard-Rubin unstable)",
     "J2R not fully independently validated (ordinary Rubin's rules used for reference-based MI)",
     "MI convergence diagnostics numerical only; no trace plots or Gelman-Rubin statistics"
   ],
@@ -100,15 +100,15 @@
     "frozen_inputs_verified": true,
     "generator_reproducible": true,
     "clean_clone_reproducible": true,
-    "github_actions_run_id": 47397583552,
+    "github_actions_run_id": 47513296427,
     "ci_verify_job": "SUCCESS",
     "ci_release_gate_job": "SUCCESS",
     "verification_cycles": 2,
     "verification_gates_open": 6,
     "adversarial_tests_passed": 18,
-    "negative_tests_passed": 8,
+    "negative_tests_passed": 18,
     "independent_challenge": "PASSED (0 critical, 1 low)",
-    "simulation_qualification": "PASSED (2500 reps, all SAP \u00a711 targets met)",
+    "simulation_qualification": "PASSED (2500 reps, all SAP §11 targets met)",
     "independent_gls_diff_estimate": 5.5e-10,
     "independent_gls_diff_se": 0.000499,
     "cross_mode_files_identical": 0,
@@ -132,7 +132,7 @@
       "test_1_all_observed": "PASS - delta!=0 has no effect",
       "test_2_placebo_only_missing": "PASS - treatment effect unchanged",
       "test_3_observed_invariance": "PASS - observed values never modified",
-      "test_4_rubin_rules": "PASS - T = \u016a + (1+1/m)B for all deltas",
+      "test_4_rubin_rules": "PASS - T = Ū + (1+1/m)B for all deltas",
       "test_5_delta0_matches_mar": "PASS - diff < 1e-4",
       "test_6_se_varies": "PASS - range 0.042",
       "test_7_no_tipping_point": "PASS - up to delta=+10"
@@ -163,7 +163,7 @@
     },
     {
       "id": "DEV-004",
-      "description": "Barnard-Rubin df unstable (B\u22480)",
+      "description": "Barnard-Rubin df unstable (B≈0)",
       "status": "DOCUMENTED"
     },
     {
@@ -193,7 +193,7 @@
     },
     {
       "id": "DEV-012",
-      "description": "Responder MI pooling uses normal reference when B\u22480",
+      "description": "Responder MI pooling uses normal reference when B≈0",
       "status": "DOCUMENTED"
     }
   ],

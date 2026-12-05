@@ -1,9 +1,9 @@
 {
   "scientific_freeze_date": "2026-12-04",
   "repository": "mobaradez314/vasotonin-synthetic-sap-reproducible-analysis",
-  "final_candidate_commit": "9e960191b74fe4baf5a6dbd5c8b2caf62aba8401",
+  "final_candidate_commit": "245b0f41b938a6c1bd14ed1e4968843206d4e1a0",
   "branch": "fix/final-publication-integrity",
-  "github_actions_run": "47508511825",
+  "github_actions_run": "47513296427",
   "github_actions_conclusion": "success",
   "jobs": {
     "verify": "SUCCESS",
@@ -59,7 +59,7 @@
       "file": "src/secondary/endpoints.py",
       "method": "MI-aware logistic regression with Rubin's rules pooling",
       "n_imputations": 100,
-      "pooling": "Rubin's rules with Barnard-Rubin df (normal reference used when B\u22480)"
+      "pooling": "Rubin's rules with Barnard-Rubin df (normal reference used when B≈0)"
     },
     "simulation": {
       "file": "scripts/independent_verification_framework.py",
@@ -107,7 +107,7 @@
       "evidence_file": "scripts/adversarial_validation.py"
     },
     "negative_test_suite": {
-      "total_tests": 8,
+      "total_tests": 18,
       "all_detected": true,
       "evidence_file": "scripts/negative_test_suite.py"
     },
@@ -115,7 +115,7 @@
       "test_1_all_observed": "PASS - delta!=0 has no effect",
       "test_2_placebo_only_missing": "PASS - treatment effect unchanged",
       "test_3_observed_invariance": "PASS - observed values never modified",
-      "test_4_rubin_rules": "PASS - T = \u016a + (1+1/m)B for all deltas",
+      "test_4_rubin_rules": "PASS - T = Ū + (1+1/m)B for all deltas",
       "test_5_delta0_matches_mar": "PASS - diff < 1e-4",
       "test_6_se_varies": "PASS - range 0.042",
       "test_7_no_tipping_point": "PASS - up to delta=+10"
@@ -145,13 +145,13 @@
     "jump_to_reference": "VALIDATED - Corrected implementation with conditional longitudinal imputation; full HC3 sandwich variance; Rubin's rules correctly applied",
     "responder_mi": "VALIDATED - Rubin's rules pooling verified",
     "fixed_sequence_multiplicity": "VALIDATED - Stages 1-3 PASS, Stage 4 FAIL",
-    "simulation": "VALIDATED - 2500 reps, all SAP \u00a711 targets met",
+    "simulation": "VALIDATED - 2500 reps, all SAP §11 targets met",
     "independent_verification": "VALIDATED - GLS diff < 1e-9, R mmrm excellent agreement",
-    "negative_controls": "VALIDATED - All 8 injected defects detected",
+    "negative_controls": "VALIDATED - All 18 injected defects detected (8 Python, 10 R)",
     "adversarial_tests": "VALIDATED - All 18 scientific challenges PASS",
     "clean_clone_reproducibility": "VALIDATED - Fresh checkout reproduces all outputs",
     "knowledge_grounding": "NOT_DEMONSTRATED - Vaults not empty; no decision-time retrieval evidence",
-    "overall": "PARTIALLY SCIENTIFICALLY VALIDATED \u2014 COMPUTATIONALLY REPRODUCIBLE RESEARCH DEMONSTRATION"
+    "overall": "PARTIALLY SCIENTIFICALLY VALIDATED — COMPUTATIONALLY REPRODUCIBLE RESEARCH DEMONSTRATION"
   },
   "unresolved_limitations": [
     "1. Python Kenward-Roger df is approximate (simplified Satterthwaite on adjusted variance), not full KR 1997 formula. df=248 vs gold-standard 258 (4% difference). Labeled 'approximate' in all outputs.",
@@ -163,14 +163,14 @@
     "7. Cross-platform bitwise identity not tested (Ubuntu CI, WSL local only).",
     "8. Historical cross-mode comparison retired from current publication.",
     "9. Model fallback (Nemotron) obscures exact attribution; pretrained knowledge cannot be excluded.",
-    "10. Responder MI pooling uses normal reference when B\u22480 (Barnard-Rubin unstable)."
+    "10. Responder MI pooling uses normal reference when B≈0 (Barnard-Rubin unstable)."
   ],
   "infographic_data_contract": {
     "project_title": "PROJECT VASOTONIN: Autonomous Clinical Trial Intelligence",
     "subtitle": "An independently inspectable experiment in autonomous statistical analysis, scientific verification and reproducible research using entirely synthetic clinical-trial data.",
-    "candidate_commit": "9e960191b74fe4baf5a6dbd5c8b2caf62aba8401",
+    "candidate_commit": "245b0f41b938a6c1bd14ed1e4968843206d4e1a0",
     "branch": "fix/final-publication-integrity",
-    "github_actions_run": "47508511825",
+    "github_actions_run": "47513296427",
     "primary_result": {
       "endpoint": "Week 12 SBP change from baseline",
       "estimate_mmHg": -3.389,

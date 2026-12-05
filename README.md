@@ -47,7 +47,7 @@ PROJECT VASOTONIN evaluates whether an **AI agent** can perform a complex scient
 
 ## Scientific Outputs (Programmatically Extracted from Final Authoritative Results)
 
-All values below are extracted from `results/local_only/` JSON artifacts produced by the final verified pipeline (`commit 9e960191b74fe4baf5a6dbd5c8b2caf62aba8401`).
+All values below are extracted from `results/local_only/` JSON artifacts produced by the final verified pipeline (`commit 245b0f41b938a6c1bd14ed1e4968843206d4e1a0`).
 
 ### Primary Analysis: MMRM with Unstructured Covariance (REML)
 
@@ -146,7 +146,7 @@ python -m pip install -r requirements.txt
 git clone https://github.com/mobaradez314/vasotonin-synthetic-sap-reproducible-analysis.git
 cd vasotonin-synthetic-sap-reproducible-analysis
 # Until the public main branch is established, pin the verified preparation candidate:
-git checkout 9e960191b74fe4baf5a6dbd5c8b2caf62aba8401
+git checkout 245b0f41b938a6c1bd14ed1e4968843206d4e1a0
 
 # Run complete analysis pipeline (LOCAL_ONLY mode)
 PYTHONPATH=src python scripts/run_all.py
@@ -316,13 +316,13 @@ This is a research-software demonstration. No regulatory validation, no real-wor
 | [Source Evidence Ledger](docs/SOURCE_EVIDENCE_LEDGER.md) | Retrieval audit trail |
 | [Audit Artifacts](audit/) | Evidence index, matrices, status |
 | [Authoritative Final Report](reports/VASOTONIN_FINAL_SCIENTIFIC_REPORT.md) | Complete scientific report v1.1 |
-| [GitHub Actions](https://github.com/mobaradez314/vasotonin-synthetic-sap-reproducible-analysis/actions) | CI history (Run #47508511825 passed) |
+| [GitHub Actions](https://github.com/mobaradez314/vasotonin-synthetic-sap-reproducible-analysis/actions) | CI history (Run #47513296427 passed) |
 
 ---
 
-**Publication interpretation:** **Computational pipeline reproduced in GitHub CI (Run #47508511825); scientific qualification: SCIENTIFICALLY_PARTIALLY_VALIDATED — COMPUTATIONALLY_REPRODUCIBLE RESEARCH DEMONSTRATION with documented approximations and vault-grounding NOT_DEMONSTRATED.** See [the independent publication audit](audit/INDEPENDENT_PUBLICATION_REVIEW.md).
+**Publication interpretation:** **Computational pipeline reproduced in GitHub CI (Run #47513296427); scientific qualification: SCIENTIFICALLY_PARTIALLY_VALIDATED — COMPUTATIONALLY_REPRODUCIBLE RESEARCH DEMONSTRATION with documented approximations and vault-grounding NOT_DEMONSTRATED.** See [the independent publication audit](audit/INDEPENDENT_PUBLICATION_REVIEW.md).
 
-*Release-preparation candidate commit: `9e960191b74fe4baf5a6dbd5c8b2caf62aba8401`*  
+*Release-preparation candidate commit: `245b0f41b938a6c1bd14ed1e4968843206d4e1a0`*  
 *Scientific implementation freeze: `4e0dac71b967b2b82967bddeeb255b486216b084`*  
 *GitHub Actions Run: #47508511825 (all `verify`, `documentation-checks`, `r-validation`, and `release-gate` jobs passed)*  
 *Immutable baseline: `50573c73f261323e055582e28aa81196b7bc8346` (R11 checkpoint)*
