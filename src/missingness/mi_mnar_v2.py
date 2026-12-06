@@ -1096,6 +1096,15 @@ def run_missing_data_analyses_v2(cache_mode: str = "auto"):
     if CACHE_AVAILABLE:
         cache = MICECache(Path.home() / ".hermes" / "cache" / "mice")
     
+    # Detect CI environment - disable cache validation in CI due to environment differences
+    import os
+    in_ci = os.environ.get('GITHUB_ACTIONS') == 'true' or os.environ.get('CI') == 'true'
+    cache_mode = "recompute" if in_ci else "auto"
+    if in_ci:
+        print("CI environment detected: using cache_mode='recompute' to avoid validation issues")
+    else:
+        print(f"Local environment: using cache_mode='{cache_mode}'")
+    
     print("\n" + "=" * 60)
     print("V2 MISSINGNESS INVENTORY (identical to V1)")
     print("=" * 60)
