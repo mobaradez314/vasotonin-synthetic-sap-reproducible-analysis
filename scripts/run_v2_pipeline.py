@@ -62,15 +62,19 @@ def main():
         print("V2 Secondary Endpoints FAILED")
         return 1
     
-    # 3. V2 Independent R Validation
-    success = run_cmd(
-        "Rscript scripts/v2_r_validation_focused.R",
-        cwd=repo_root,
-        description="V2 Independent R Validation (mice)"
-    )
-    if not success:
-        print("V2 R Validation FAILED")
-        return 1
+    # 3. V2 Independent R Validation (optional - only if R is available)
+    import shutil
+    if shutil.which("Rscript"):
+        success = run_cmd(
+            "Rscript scripts/v2_r_validation_focused.R",
+            cwd=repo_root,
+            description="V2 Independent R Validation (mice)"
+        )
+        if not success:
+            print("V2 R Validation FAILED (non-blocking)")
+            # Don't return 1 - R validation is optional in main pipeline
+    else:
+        print("Rscript not found - skipping V2 R Validation (handled by r-validation-v2 job)")
     
     # 4. V1 vs V2 Comparison (will run V1 pipeline if results don't exist)
     success = run_cmd(
