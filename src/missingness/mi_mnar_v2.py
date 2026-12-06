@@ -190,30 +190,88 @@ def prepare_imputation_data(df: pd.DataFrame) -> Tuple[pd.DataFrame, Dict[str, n
 
     imp_df = df[imp_vars].copy()
 
-    # Convert all columns to numeric, handling categorical properly
-    for col in imp_df.columns:
-        if col == 'subject_id':
-            continue
-        col_dtype = imp_df[col].dtype
-        is_string = isinstance(col_dtype, pd.StringDtype)
-        is_object = col_dtype == 'object'
-        is_category = str(col_dtype).startswith('category')
-        if is_string or is_object or is_category:
-            # Convert categorical to numeric codes
-            imp_df[col] = pd.Categorical(imp_df[col]).codes
-        elif str(col_dtype).startswith('Int'):
-            imp_df[col] = imp_df[col].astype('float64')
-        else:
+    # Define variable types for proper encoding
+    # Binary variables (already 0/1 or can be kept as 0/1)
+    binary_vars = ['treatment_arm', 'treatment_discontinued', 'rescue_antihypertensive',
+                   'any_teae', 'serious_ae']
+    
+    # Binary nominal variables (encode as 0/1 with explicit mapping)
+    binary_nominal_vars = {
+        'randomization_stratum_sbp': {'low': 0, 'high': 1},
+        'randomization_stratum_age': {'young': 0, 'old': 1},
+        'sex': {'Female': 0, 'Male': 1},
+    }
+    
+    # Nominal variables requiring dummy encoding (drop first to avoid collinearity)
+    nominal_vars = ['site_id', 'race']
+
+    # Convert binary variables - ensure they're 0/1
+    for col in binary_vars:
+        if col in imp_df.columns:
+            imp_df[col] = pd.to_numeric(imp_df[col], errors='coerce')
+            # Ensure binary
+            unique_vals = imp_df[col].dropna().unique()
+            if set(unique_vals) != {0, 1} and set(unique_vals) != {0.0, 1.0}:
+                # Map to 0/1
+                mapping = {v: i for i, v in enumerate(sorted(unique_vals))}
+                imp_df[col] = imp_df[col].map(mapping)
+
+    # Convert binary nominal variables with explicit mapping
+    for col, mapping in binary_nominal_vars.items():
+        if col in imp_df.columns:
+            imp_df[col] = imp_df[col].map(mapping)
             imp_df[col] = pd.to_numeric(imp_df[col], errors='coerce')
 
-    # Ensure no object columns remain
-    for col in imp_df.columns:
-        if col != 'subject_id' and imp_df[col].dtype == 'object':
+    # Nominal variables: create dummy variables (drop first category)
+    dummy_cols = []
+    for col in nominal_vars:
+        if col in imp_df.columns:
+            dummies = pd.get_dummies(imp_df[col], prefix=col, drop_first=True, dtype=float)
+            imp_df = pd.concat([imp_df.drop(columns=[col]), dummies], axis=1)
+            dummy_cols.extend(dummies.columns.tolist())
+
+    # Convert continuous variables
+    continuous_vars = ['age', 'bmi', 'sbp_baseline', 'dbp_baseline', 'hr_baseline']
+    for col in continuous_vars:
+        if col in imp_df.columns:
             imp_df[col] = pd.to_numeric(imp_df[col], errors='coerce')
 
+    # Outcome variables (SBP/DBP at visits) - keep as float with NaN for missing
+    outcome_cols = [f'sbp_wk{w}' for w in [2, 4, 8, 12]] + [f'dbp_wk{w}' for w in [2, 4, 8, 12]]
+    for col in outcome_cols:
+        if col in imp_df.columns:
+            imp_df[col] = pd.to_numeric(imp_df[col], errors='coerce')
+
+    # Visit indicator variables (post_discontinuation, post_rescue) - binary
+    visit_indicator_vars = [f'post_discontinuation_wk{w}' for w in [2, 4, 8, 12]] + \
+                           [f'post_rescue_wk{w}' for w in [2, 4, 8, 12]]
+    for col in visit_indicator_vars:
+        if col in imp_df.columns:
+            imp_df[col] = pd.to_numeric(imp_df[col], errors='coerce')
+            # Ensure binary
+            unique_vals = imp_df[col].dropna().unique()
+            if set(unique_vals) != {0, 1} and set(unique_vals) != {0.0, 1.0}:
+                mapping = {v: i for i, v in enumerate(sorted(unique_vals))}
+                imp_df[col] = imp_df[col].map(mapping)
+
+    # Binary variables that may be Int64 - convert to float64
+    binary_int_vars = ['treatment_discontinued', 'rescue_antihypertensive', 'any_teae', 'serious_ae',
+                       'age', 'hr_baseline']
+    for col in binary_int_vars:
+        if col in imp_df.columns:
+            imp_df[col] = pd.to_numeric(imp_df[col], errors='coerce')
+
+    # subject_id - keep as is (will be excluded from modeling)
+    if 'subject_id' in imp_df.columns:
+        imp_df['subject_id'] = imp_df['subject_id'].astype(str)
+
+    # Ensure ALL numeric columns are float64 (not nullable Int64)
     for col in imp_df.columns:
-        if col != 'subject_id' and str(imp_df[col].dtype).startswith('Int'):
-            imp_df[col] = imp_df[col].astype('float64')
+        if col != 'subject_id':
+            if str(imp_df[col].dtype).startswith('Int') or imp_df[col].dtype == 'int64':
+                imp_df[col] = imp_df[col].astype('float64')
+            elif imp_df[col].dtype == 'object':
+                imp_df[col] = pd.to_numeric(imp_df[col], errors='coerce')
 
     # Identify missing masks for OUTCOME variables (SBP/DBP at visits)
     missing_masks = {}
@@ -222,6 +280,7 @@ def prepare_imputation_data(df: pd.DataFrame) -> Tuple[pd.DataFrame, Dict[str, n
         missing_masks[col] = imp_df[col].isna()
 
     # Covariate columns (fully observed after simple imputation)
+    # Exclude subject_id and outcome columns
     covariate_cols = [c for c in imp_df.columns if c not in ['subject_id'] + outcome_cols]
 
     # Simple imputation for any missing covariates (should be rare)
@@ -247,21 +306,12 @@ def build_predictor_matrix(outcome_cols: List[str], covariate_cols: List[str],
     """
     predictor_matrix = {}
     
-    # Baseline covariates (always included)
-    base_covariates = ['treatment_arm', 'site_id', 'randomization_stratum_sbp', 
-                       'randomization_stratum_age', 'age', 'sex', 'race', 'bmi',
-                       'sbp_baseline', 'dbp_baseline', 'hr_baseline',
-                       'treatment_discontinued', 'rescue_antihypertensive',
-                       'any_teae', 'serious_ae']
-    
-    # Visit indicators
-    visit_cols = [f'post_discontinuation_wk{w}' for w in [2, 4, 8, 12]] + \
-                 [f'post_rescue_wk{w}' for w in [2, 4, 8, 12]]
-    
-    all_covariates = base_covariates + visit_cols
+    # Baseline covariates - use the actual covariate columns from the prepared data
+    # Filter out outcome columns and subject_id
+    base_covariates = [c for c in covariate_cols if c not in outcome_cols and c != 'subject_id']
     
     for outcome in outcome_cols:
-        predictors = list(all_covariates)
+        predictors = list(base_covariates)
         
         # Add OTHER outcome variables as predictors (longitudinal conditioning)
         # This is the key MICE chaining feature
@@ -271,29 +321,23 @@ def build_predictor_matrix(outcome_cols: List[str], covariate_cols: List[str],
         predictor_matrix[outcome] = predictors
     
     return predictor_matrix
+    
+    return predictor_matrix
 
 
-def predictive_mean_matching(y_obs: np.ndarray, X_obs: np.ndarray, X_miss: np.ndarray,
+def predictive_mean_matching(y_obs: np.ndarray, y_pred_obs: np.ndarray, y_pred_miss: np.ndarray,
                               donor_pool_size: int, rng: np.random.Generator) -> np.ndarray:
     """
-    Perform Predictive Mean Matching (PMM) imputation.
+    Perform Predictive Mean Matching (PMM) imputation using pre-computed predictions.
     
     Key features (per SAP Section 7.2 and White et al. 2011):
-    - Fit linear model on observed data
-    - Compute predicted values for both observed and missing cases
+    - Uses pre-computed predicted values for both observed and missing cases (incorporating parameter uncertainty)
     - For each missing case, find donor_pool_size nearest neighbours among observed by predicted value
     - Select ONE donor STOCHASTICALLY from the donor pool
     - Impute the ACTUAL OBSERVED OUTCOME VALUE of the selected donor
     
     This is fundamentally different from V1's "nearest fitted + residual resampling".
     """
-    # Fit linear model
-    beta = linalg.lstsq(X_obs, y_obs)[0]
-    
-    # Predictions
-    y_pred_obs = X_obs @ beta
-    y_pred_miss = X_miss @ beta
-    
     imputed_values = []
     
     for pred_miss in y_pred_miss:
@@ -418,12 +462,12 @@ def run_mice_imputation(df: pd.DataFrame, config: ImputationConfig) -> Tuple[Lis
                 # Parameter uncertainty: draw coefficients from posterior
                 beta_draw, _ = fit_linear_model_with_uncertainty(X_obs, y_obs, rng)
                 
-                # Predictions
+                # Predictions using posterior draw (incorporates parameter uncertainty)
                 y_pred_obs = X_obs @ beta_draw
                 y_pred_miss = X_miss @ beta_draw
                 
                 # PMM: find donors and impute ACTUAL observed values
-                imputed_vals = predictive_mean_matching(y_obs, X_obs, X_miss, 
+                imputed_vals = predictive_mean_matching(y_obs, y_pred_obs, y_pred_miss,
                                                          config.donor_pool_size, rng)
                 
                 # Update imputed values
@@ -526,22 +570,23 @@ def run_mar_mi_v2(df: pd.DataFrame, n_imputations: int = 100, n_iterations: int 
     
     estimates = []
     variances = []
-    
+
     for m, imp_df_m in enumerate(imputed_datasets):
         # Complete cases for ANCOVA
         cc = imp_df_m.dropna(subset=['sbp_wk12', 'dbp_wk12', 'sbp_baseline', 'dbp_baseline',
-                                      'randomization_stratum_sbp', 'randomization_stratum_age', 'site_id']).copy()
-        
+                                      'randomization_stratum_sbp', 'randomization_stratum_age']).copy()
+
         # Design matrix
         X = np.ones((len(cc), 1))
         X = np.column_stack([X, (cc['treatment_arm'] == 1).astype(float).values])
         X = np.column_stack([X, cc['sbp_baseline'].values])
         X = np.column_stack([X, (cc['randomization_stratum_sbp'] == 1).astype(float).values])  # high=1
         X = np.column_stack([X, (cc['randomization_stratum_age'] == 1).astype(float).values])  # old=1
-        sites = sorted(cc['site_id'].unique())
-        for site in sites[1:]:
-            X = np.column_stack([X, (cc['site_id'] == site).astype(float).values])
-        
+        # Site dummies (drop first category) - find site_id_* columns
+        site_cols = [c for c in cc.columns if c.startswith('site_id_')]
+        for site_col in site_cols:
+            X = np.column_stack([X, cc[site_col].values])
+
         y = cc['sbp_wk12'].values
         beta = linalg.lstsq(X, y)[0]
         estimates.append(beta[1])  # treatment effect
@@ -690,17 +735,18 @@ def run_mnar_sensitivity_v2(df: pd.DataFrame, mar_datasets: Optional[List[pd.Dat
             
             # Fit ANCOVA on this delta-adjusted imputed dataset
             cc = imp_df_delta.dropna(subset=['sbp_wk12', 'sbp_baseline', 'randomization_stratum_sbp',
-                                            'randomization_stratum_age', 'site_id']).copy()
-            
+                                            'randomization_stratum_age']).copy()
+
             if len(cc) > 20:
                 X = np.ones((len(cc), 1))
                 X = np.column_stack([X, (cc['treatment_arm'] == 1).astype(float).values])
                 X = np.column_stack([X, cc['sbp_baseline'].values])
                 X = np.column_stack([X, (cc['randomization_stratum_sbp'] == 1).astype(float).values])
                 X = np.column_stack([X, (cc['randomization_stratum_age'] == 1).astype(float).values])
-                sites = sorted(cc['site_id'].unique())
-                for site in sites[1:]:
-                    X = np.column_stack([X, (cc['site_id'] == site).astype(float).values])
+                # Site dummies (drop first category) - find site_id_* columns
+                site_cols = [c for c in cc.columns if c.startswith('site_id_')]
+                for site_col in site_cols:
+                    X = np.column_stack([X, cc[site_col].values])
                 
                 y = cc['sbp_wk12'].values
                 beta = linalg.lstsq(X, y)[0]

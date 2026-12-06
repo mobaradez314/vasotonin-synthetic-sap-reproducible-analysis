@@ -25,13 +25,22 @@ def run_cmd(cmd, cwd=None, description=""):
     print(f"Exit code: {result.returncode}")
     return result.returncode == 0
 
-
 def main():
     repo_root = Path(__file__).parent.parent
     
     print("="*60)
     print("VASOTONIN V2 COMPLETE PIPELINE")
     print("="*60)
+    
+    # 0. Primary MMRM (frozen, same as V1 - needed for multiplicity)
+    success = run_cmd(
+        "PYTHONPATH=src python -m src.mmrm.primary",
+        cwd=repo_root,
+        description="Primary MMRM (frozen, unchanged from V1)"
+    )
+    if not success:
+        print("Primary MMRM FAILED")
+        return 1
     
     # 1. V2 Missing Data Analyses (MAR MI + MNAR)
     success = run_cmd(
@@ -41,7 +50,7 @@ def main():
     )
     if not success:
         print("V2 Missing Data FAILED")
-        return False
+        return 1
     
     # 2. V2 Secondary Endpoints (DBP, Responder, HR, Multiplicity)
     success = run_cmd(
@@ -51,7 +60,7 @@ def main():
     )
     if not success:
         print("V2 Secondary Endpoints FAILED")
-        return False
+        return 1
     
     # 3. V2 Independent R Validation
     success = run_cmd(
@@ -61,7 +70,7 @@ def main():
     )
     if not success:
         print("V2 R Validation FAILED")
-        return False
+        return 1
     
     # 4. V1 vs V2 Comparison
     success = run_cmd(
@@ -71,7 +80,7 @@ def main():
     )
     if not success:
         print("V1 vs V2 Comparison FAILED")
-        return False
+        return 1
     
     # 5. V2 Verification (if verification scripts exist)
     success = run_cmd(
@@ -86,8 +95,7 @@ def main():
     print("V2 PIPELINE COMPLETE")
     print("="*60)
     
-    return True
-
+    return 0
 
 if __name__ == '__main__':
-    main()
+    sys.exit(main())

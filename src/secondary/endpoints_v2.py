@@ -421,25 +421,25 @@ def run_responder_analysis_mi_v2(df: pd.DataFrame, n_imputations: int = 100, n_i
     
     for m, imp_df in enumerate(imputed_datasets):
         cc = imp_df.dropna(subset=['sbp_wk12', 'dbp_wk12', 'sbp_baseline', 'dbp_baseline',
-                                    'randomization_stratum_sbp', 'randomization_stratum_age', 'site_id']).copy()
-        
+                                    'randomization_stratum_sbp', 'randomization_stratum_age']).copy()
+
         cc['responder'] = ((cc['sbp_wk12'] < 140) & (cc['dbp_wk12'] < 90)).astype(int)
-        
+
         n_cc = len(cc)
         n_placebo = (cc['treatment_arm'] == 0).sum()
         n_vasotonin = (cc['treatment_arm'] == 1).sum()
-        
+
         responder_rate_placebo = cc[cc['treatment_arm'] == 0]['responder'].mean()
         responder_rate_vasotonin = cc[cc['treatment_arm'] == 1]['responder'].mean()
         rd = responder_rate_vasotonin - responder_rate_placebo
-        
+
         p1 = responder_rate_vasotonin
         p2 = responder_rate_placebo
         se_rd = np.sqrt(p1*(1-p1)/n_vasotonin + p2*(1-p2)/n_placebo)
-        
+
         rd_estimates.append(rd)
         rd_variances.append(se_rd**2)
-        
+
         # Odds ratio (logistic regression)
         X = np.ones((n_cc, 1))
         X = np.column_stack([X, (cc['treatment_arm'] == 1).astype(float).values])
@@ -447,9 +447,10 @@ def run_responder_analysis_mi_v2(df: pd.DataFrame, n_imputations: int = 100, n_i
         X = np.column_stack([X, cc['dbp_baseline'].values])
         X = np.column_stack([X, (cc['randomization_stratum_sbp'] == 1).astype(float).values])
         X = np.column_stack([X, (cc['randomization_stratum_age'] == 1).astype(float).values])
-        sites = sorted(cc['site_id'].unique())
-        for site in sites[1:]:
-            X = np.column_stack([X, (cc['site_id'] == site).astype(float).values])
+        # Site dummies (drop first category) - find site_id_* columns
+        site_cols = [c for c in cc.columns if c.startswith('site_id_')]
+        for site_col in site_cols:
+            X = np.column_stack([X, cc[site_col].values])
         
         y = cc['responder'].values
         
@@ -505,26 +506,28 @@ def run_responder_analysis_mi_v2(df: pd.DataFrame, n_imputations: int = 100, n_i
     Q_bar_logit, se_logit_pooled, df_logit, fmi_logit, U_logit, B_logit, T_logit = rubin_pool(
         logit_estimates, logit_variances, n_imp)
     
-    z_norm = stats.norm.ppf(0.975)
+    # Use t-distribution with Barnard-Rubin df for CI and p-value
+    t_crit_logit = stats.t.ppf(0.975, df_logit)
     or_pooled = np.exp(Q_bar_logit)
-    or_ci_lower = np.exp(Q_bar_logit - z_norm * se_logit_pooled)
-    or_ci_upper = np.exp(Q_bar_logit + z_norm * se_logit_pooled)
-    z_stat = Q_bar_logit / se_logit_pooled
-    p_value_or = float(2 * stats.norm.sf(abs(z_stat)))
+    or_ci_lower = np.exp(Q_bar_logit - t_crit_logit * se_logit_pooled)
+    or_ci_upper = np.exp(Q_bar_logit + t_crit_logit * se_logit_pooled)
+    t_stat = Q_bar_logit / se_logit_pooled
+    p_value_or = float(2 * stats.t.sf(abs(t_stat), df_logit))
     
     # Pool Risk Difference
     Q_bar_rd, se_rd_pooled, df_rd, fmi_rd, U_rd, B_rd, T_rd = rubin_pool(
         rd_estimates, rd_variances, n_imp)
     
-    rd_ci_lower = Q_bar_rd - z_norm * se_rd_pooled
-    rd_ci_upper = Q_bar_rd + z_norm * se_rd_pooled
+    t_crit_rd = stats.t.ppf(0.975, df_rd)
+    rd_ci_lower = Q_bar_rd - t_crit_rd * se_rd_pooled
+    rd_ci_upper = Q_bar_rd + t_crit_rd * se_rd_pooled
     
     # Marginal responder rates
     responder_rates_placebo = []
     responder_rates_vasotonin = []
     for imp_df in imputed_datasets:
         cc = imp_df.dropna(subset=['sbp_wk12', 'dbp_wk12', 'sbp_baseline', 'dbp_baseline',
-                                    'randomization_stratum_sbp', 'randomization_stratum_age', 'site_id']).copy()
+                                    'randomization_stratum_sbp', 'randomization_stratum_age']).copy()
         cc['responder'] = ((cc['sbp_wk12'] < 140) & (cc['dbp_wk12'] < 90)).astype(int)
         responder_rates_placebo.append(cc[cc['treatment_arm'] == 0]['responder'].mean())
         responder_rates_vasotonin.append(cc[cc['treatment_arm'] == 1]['responder'].mean())
@@ -538,7 +541,7 @@ def run_responder_analysis_mi_v2(df: pd.DataFrame, n_imputations: int = 100, n_i
         'note': "V2: MI-aware logistic regression with V2 PMM/MICE imputed datasets. Rubin's rules pooling with Barnard-Rubin df. Responder = SBP<140 AND DBP<90 at Week 12. Missing BP -> missing responder (not failure).",
         'n_imputations': n_imputations,
         'n_iterations': n_iterations,
-        'n_complete_cases_per_imputation': int(np.mean([len(d.dropna(subset=['sbp_wk12', 'dbp_wk12', 'sbp_baseline', 'dbp_baseline', 'randomization_stratum_sbp', 'randomization_stratum_age', 'site_id'])) for d in imputed_datasets])),
+        'n_complete_cases_per_imputation': int(np.mean([len(d.dropna(subset=['sbp_wk12', 'dbp_wk12', 'sbp_baseline', 'dbp_baseline', 'randomization_stratum_sbp', 'randomization_stratum_age'])) for d in imputed_datasets])),
         'responder_rates': {
             'placebo': responder_rate_placebo,
             'vasotonin': responder_rate_vasotonin,
@@ -559,7 +562,7 @@ def run_responder_analysis_mi_v2(df: pd.DataFrame, n_imputations: int = 100, n_i
             'log_or': float(Q_bar_logit),
             'se_log_or': float(se_logit_pooled),
             'df': float(df_logit),
-            'z_stat': float(z_stat),
+            't_stat': float(t_stat),
             'p_value': p_value_or,
             'within_var': float(U_logit),
             'between_var': float(B_logit),

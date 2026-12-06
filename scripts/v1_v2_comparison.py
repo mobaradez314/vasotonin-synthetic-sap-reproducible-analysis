@@ -190,8 +190,11 @@ def run_v2_downstream_analyses():
         imp_df['responder'] = ((imp_df['sbp_wk12'] < 140) & (imp_df['dbp_wk12'] < 90)).astype(int)
         
         # Logistic regression with Rubin's rules
-        cc = imp_df.dropna(subset=['responder', 'treatment_arm', 'sbp_baseline', 'dbp_baseline',
-                                    'randomization_stratum_sbp', 'randomization_stratum_age', 'site_id']).copy()
+        # Use site_id dummy columns (site_id_*) since original site_id was one-hot encoded
+        site_cols = [c for c in imp_df.columns if c.startswith('site_id_')]
+        covariate_cols = ['responder', 'treatment_arm', 'sbp_baseline', 'dbp_baseline',
+                          'randomization_stratum_sbp', 'randomization_stratum_age'] + site_cols
+        cc = imp_df.dropna(subset=covariate_cols).copy()
         
         if len(cc) > 50:
             # Responder rates by arm

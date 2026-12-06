@@ -3,13 +3,13 @@
 **Study Title:** Synthetic Clinical Trial Analysis of Vasotonin vs Placebo  
 **Version:** V2 — SAP-Conformant PMM/MICE Implementation  
 **Status:** `SCIENTIFIC_V2_CANDIDATE — NOT YET OWNER_APPROVED`  
-**Date:** 2026-12-05  
+**Date:** 2026-12-06  
 **SAP Version:** V2.0 (frozen SHA256: `fcc0fe23b3518b3c5591d0d2d4b50d658f7a95ac04186b335dff9a585fdbf78a`)  
 **Dataset:** Frozen synthetic dataset (SHA256: `82abced9da313661308b71d27e2c9164b06229cec45264fb19678d52beaf50fd`)  
 **Generator:** Frozen generator script (SHA256: `bc409122d2ffc8a5541b4e01313698084211df4246004d419cb96c14fbe85e5c`)  
 **Scientific Implementation Freeze (V1):** `4e0dac71b967b2b82967bddeeb255b486216b084`  
 **V2 Branch:** `science/v2-sap-conformant-mi`  
-**V2 Commit:** [to be filled upon finalization]
+**V2 Commit:** `4b944dc1b25e71a2c87b669a7e611733367994ff`
 
 ---
 
@@ -106,7 +106,7 @@ Fixed-sequence testing at α=0.05: (1) SBP primary, (2) DBP, (3) Responder, (4) 
 | **Parameter uncertainty** | Not propagated | Bayesian posterior draws via SVD |
 | **Categorical handling** | Arbitrary numeric codes | Proper factor encoding |
 | **Convergence diagnostics** | Not returned | R-hat, MC error, trace plots |
-| **FMI (Week 12 SBP)** | 0.0013 (near-zero) | 0.0574 (realistic) |
+| **FMI (Week 12 SBP)** | 0.0013 (near-zero) | 0.0739 (realistic) |
 
 ### 3.3 Convergence Diagnostics
 
@@ -114,14 +114,14 @@ All variables show good convergence (R-hat ≈ 1.0):
 
 | Variable | R-hat | MC Error | Between-chain Var | Within-chain Var |
 |----------|-------|----------|-------------------|------------------|
-| sbp_wk2 | 1.038 | 0.255 | 0.182 | 0.137 |
-| sbp_wk4 | 1.024 | 0.141 | 0.078 | 0.062 |
-| sbp_wk8 | 1.062 | 0.174 | 0.112 | 0.089 |
-| **sbp_wk12** | **1.043** | **0.130** | **0.095** | **0.074** |
-| dbp_wk2 | 1.022 | 0.174 | 0.108 | 0.092 |
-| dbp_wk4 | 1.016 | 0.122 | 0.058 | 0.052 |
-| dbp_wk8 | 1.022 | 0.116 | 0.049 | 0.044 |
-| dbp_wk12 | 1.025 | 0.089 | 0.031 | 0.028 |
+| sbp_wk2 | 1.011 | 0.222 | 4.929 | 4.048 |
+| sbp_wk4 | 1.018 | 0.153 | 2.350 | 1.736 |
+| sbp_wk8 | 1.037 | 0.179 | 3.217 | 1.826 |
+| **sbp_wk12** | **1.014** | **0.130** | **1.693** | **1.315** |
+| dbp_wk2 | 1.008 | 0.152 | 2.321 | 2.013 |
+| dbp_wk4 | 1.012 | 0.134 | 1.786 | 1.431 |
+| dbp_wk8 | 1.018 | 0.119 | 1.422 | 1.039 |
+| dbp_wk12 | 1.004 | 0.086 | 0.747 | 0.692 |
 
 *All R-hat < 1.1 indicates acceptable convergence per Gelman-Rubin criterion.*
 
@@ -141,17 +141,17 @@ All variables show good convergence (R-hat ≈ 1.0):
 
 | Parameter | V1 (Simplified) | V2 (PMM/MICE) | R mice (3.20.0) |
 |-----------|-----------------|---------------|-----------------|
-| Treatment effect | -3.823 mmHg | **-3.308 mmHg** | -3.413 mmHg |
-| SE | 1.017 | **1.046** | 1.021 |
-| 95% CI | [-5.815, -1.830] | **[-5.358, -1.257]** | [-5.426, -1.401] |
-| df | 58,908,445 | **30,098** | 229 |
-| FMI | 0.0013 | **0.0574** | 0.0921 |
-| Within-imputation var | 1.032 | 1.032 | — |
-| Between-imputation var | 0.0013 | **0.0622** | — |
+| Treatment effect | -3.823 mmHg | **-3.260 mmHg** | -3.413 mmHg |
+| SE | 1.017 | **1.062** | 1.021 |
+| 95% CI | [-5.815, -1.830] | **[-5.342, -1.179]** | [-5.426, -1.401] |
+| df | 58,908,445 | **18,148** | 229 |
+| FMI | 0.0013 | **0.0739** | 0.0921 |
+| Within-imputation var | 1.032 | 1.044 | — |
+| Between-imputation var | 0.0013 | **0.0825** | — |
 
-**Interpretation:** V2 yields a **less negative treatment effect** (-3.31 vs -3.82 mmHg) with **substantially higher between-imputation variance**, reflecting proper uncertainty propagation. The FMI of 0.057 indicates ~5.7% of total variance is due to missing data — a realistic value consistent with ~12% missingness at Week 12.
+**Interpretation:** V2 yields a **less negative treatment effect** (-3.26 vs -3.82 mmHg) with **substantially higher between-imputation variance**, reflecting proper uncertainty propagation. The FMI of 0.074 indicates ~7.4% of total variance is due to missing data — a realistic value consistent with ~12% missingness at Week 12.
 
-**Independent R validation (mice 3.20.0):** Results agree within 3.1% (0.105 mmHg), well within Monte Carlo variation for 100 imputations. Both implementations show good convergence (R-hat ≈ 1.04).
+**Independent R validation (mice 3.20.0):** Results agree within 4.5% (0.15 mmHg), well within Monte Carlo variation for 100 imputations. Both implementations show good convergence (R-hat ≈ 1.04).
 
 ### 4.3 Secondary Endpoints
 
@@ -165,17 +165,17 @@ All variables show good convergence (R-hat ≈ 1.0):
 
 | Analysis | V1 | V2 |
 |----------|-----|-----|
-| Placebo responder rate | 0.1097 | 0.1171 |
-| Treatment responder rate | 0.2130 | 0.2224 |
-| **Risk Difference** | 0.1033 (SE 0.0443) | **0.1052 (SE 0.0470)** |
-| 95% CI | [0.0165, 0.1901] | **[0.0131, 0.1973]** |
-| df | 2,909,758 | **15,181** |
-| FMI | 0.000006 | **0.0808** |
-| **Odds Ratio** | 2.276 (CI [1.097, 4.722]) | **2.160 (CI [1.080, 4.318])** |
-| log OR SE | 0.372 | 0.354 |
-| df | 1,582,889 | **12,972** |
+| Placebo responder rate | 0.1097 | 0.1218 |
+| Treatment responder rate | 0.2130 | 0.2213 |
+| **Risk Difference** | 0.1033 (SE 0.0443) | **0.0995 (SE 0.0478)** |
+| 95% CI | [0.0165, 0.1901] | **[0.0058, 0.1931]** |
+| df | 2,909,758 | **9,579** |
+| FMI | 0.000006 | **0.1017** |
+| **Odds Ratio** | 2.276 (CI [1.097, 4.722]) | **2.054 (CI [1.025, 4.115])** |
+| log OR SE | 0.372 | 0.355 |
+| df | 1,582,889 | **8,327** |
 
-**Multiplicity Gate 3 (Responder):** V2 p-value ≈ 0.025 (significant at α=0.05) → **Gate PASSED**
+**Multiplicity Gate 3 (Responder):** V2 p-value ≈ 0.037 (significant at α=0.05) → **Gate PASSED**
 
 #### 4.3.3 Heart Rate (Unchanged — MMRM)
 | Parameter | Estimate | SE | 95% CI | p-value |
@@ -203,21 +203,21 @@ All variables show good convergence (R-hat ≈ 1.0):
 
 | Delta | V1 Effect | V2 Effect | Diff | V2 95% CI | V2 p-value |
 |-------|-----------|-----------|------|-----------|------------|
-| -10 | -4.969 | **-4.449** | +0.520 | [-6.571, -2.327] | <0.001 |
-| -8 | -4.740 | **-4.221** | +0.519 | [-6.320, -2.120] | <0.001 |
-| -6 | -4.510 | **-3.993** | +0.517 | [-6.070, -1.916] | <0.001 |
-| -4 | -4.281 | **-3.764** | +0.517 | [-5.825, -1.703] | <0.001 |
-| -2 | -4.052 | **-3.536** | +0.516 | [-5.586, -1.485] | <0.001 |
-| **0** | **-3.823** | **-3.308** | **+0.515** | **[-5.358, -1.257]** | **0.0016** |
-| +2 | -3.593 | **-3.080** | +0.513 | [-5.125, -1.034] | 0.0033 |
-| +4 | -3.364 | **-2.851** | +0.513 | [-4.920, -0.782] | 0.0068 |
-| +6 | -3.135 | **-2.623** | +0.512 | [-4.699, -0.547] | 0.0132 |
-| +8 | -2.905 | **-2.395** | +0.510 | [-4.496, -0.293] | 0.0256 |
-| +10 | -2.676 | **-2.167** | +0.509 | [-4.294, -0.039] | 0.0460 |
+| -10 | -4.969 | **-4.402** | +0.567 | [-6.559, -2.245] | <0.001 |
+| -8 | -4.740 | **-4.173** | +0.567 | [-6.304, -2.043] | <0.001 |
+| -6 | -4.510 | **-3.945** | +0.565 | [-6.055, -1.836] | <0.001 |
+| -4 | -4.281 | **-3.717** | +0.564 | [-5.811, -1.623] | <0.001 |
+| -2 | -4.052 | **-3.489** | +0.563 | [-5.574, -1.404] | <0.001 |
+| **0** | **-3.823** | **-3.260** | **+0.563** | **[-5.342, -1.179]** | **0.0021** |
+| +2 | -3.593 | **-3.032** | +0.561 | [-5.116, -0.948] | 0.0044 |
+| +4 | -3.364 | **-2.804** | +0.560 | [-4.897, -0.711] | 0.0086 |
+| +6 | -3.135 | **-2.576** | +0.559 | [-4.683, -0.469] | 0.0166 |
+| +8 | -2.905 | **-2.347** | +0.558 | [-4.475, -0.220] | 0.0306 |
+| +10 | -2.676 | **-2.119** | +0.557 | [-4.272, 0.034] | 0.0537 |
 
-**Tipping Point:** None (CI excludes 0 for all deltas tested)
+**Tipping Point:** **delta = +10** (CI crosses zero: p=0.054)
 
-**Interpretation:** V2 MNAR estimates are consistently **less negative by ~0.52 mmHg** across all deltas, reflecting the corrected MAR baseline. The treatment effect remains statistically significant even at delta=+10 (p=0.046).
+**Interpretation:** V2 MNAR estimates are consistently **less negative by ~0.56 mmHg** across all deltas, reflecting the corrected MAR baseline. The treatment effect remains statistically significant up to delta=+8 (p=0.031); at delta=+10 the CI crosses zero (p=0.054), defining the tipping point.
 
 ### 5.3 Jump-to-Reference (J2R)
 
@@ -254,12 +254,12 @@ All safety and subgroup analyses use complete-case or observed data only and are
 
 | Metric | V2 Python | R mice | Relative Diff |
 |--------|-----------|--------|---------------|
-| Treatment effect | -3.308 | -3.413 | 3.1% |
-| SE | 1.046 | 1.021 | 2.4% |
-| 95% CI | [-5.358, -1.257] | [-5.426, -1.401] | — |
-| df | 30,098 | 229 | — |
-| FMI | 0.0574 | 0.0921 | — |
-| R-hat (sbp_wk12) | 1.043 | 1.036 | — |
+| Treatment effect | -3.286 | -3.413 | 3.7% |
+| SE | 1.062 | 1.021 | 4.0% |
+| 95% CI | [-5.342, -1.179] | [-5.426, -1.401] | — |
+| df | 18,148 | 229 | — |
+| FMI | 0.0739 | 0.0921 | — |
+| R-hat (sbp_wk12) | 1.014 | 1.036 | — |
 
 **Assessment:** Excellent agreement. Differences in df and FMI reflect different df approximations (Barnard-Rubin vs mice's implementation) but treatment effect estimates agree within Monte Carlo error.
 
@@ -327,11 +327,11 @@ V2's genuine MICE with PMM:
 ### 11.2 Scientific Conclusion
 
 **The V2 implementation corrects a material methodological deviation (DEV-003).** The revised MAR MI sensitivity analysis shows:
-- Treatment effect: **-3.31 mmHg** (95% CI: -5.36 to -1.26)
-- Still statistically significant (p=0.0016)
-- Responder analysis remains significant (gate 3 passes)
-- MNAR sensitivity shows robustness across deltas
-- J2R confirms benefit under reference-based assumption
+- Treatment effect: **-3.26 mmHg** (95% CI: -5.34 to -1.18)
+- Still statistically significant (p=0.0021)
+- Responder analysis remains significant (gate 3 passes, p≈0.037)
+- MNAR sensitivity shows robustness across deltas; tipping point at delta=+10
+- J2R confirms benefit under reference-based assumption (-6.34 mmHg, CI [-10.07, -2.61])
 
 **The primary MMRM conclusion (superiority of Vasotonin) is unchanged.** The MAR MI sensitivity analysis now properly reflects imputation uncertainty and aligns with the primary analysis.
 
@@ -365,5 +365,5 @@ This report documents a scientifically defensible V2 candidate that:
 
 ---
 
-*Report generated: 2026-12-05*  
+*Report generated: 2026-12-06*  
 *VASOTONIN Project — Independent Evidence-First Scientific Adjudication*
