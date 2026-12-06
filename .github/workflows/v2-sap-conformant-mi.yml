@@ -280,6 +280,24 @@ jobs:
     steps:
     - uses: actions/checkout@v4
 
+    - name: Download V2 analysis results
+      uses: actions/download-artifact@v4
+      with:
+        name: v2-analysis-results
+        path: results/local_only_v2/
+
+    - name: Download V1 vs V2 comparison results
+      uses: actions/download-artifact@v4
+      with:
+        name: v1-v2-comparison
+        path: results/local_only_v2/
+
+    - name: Download R validation results
+      uses: actions/download-artifact@v4
+      with:
+        name: v2-r-validation-results
+        path: results/local_only_v2/
+
     - name: Set up Python
       uses: actions/setup-python@v5
       with:
