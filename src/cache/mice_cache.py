@@ -111,8 +111,10 @@ class MICECache:
     
     def _compute_subject_order_hash(self, df: pd.DataFrame, id_col: str = 'subject_id') -> str:
         """Hash the subject ordering."""
-        order = np.array(df[id_col].astype(str).values, dtype=object).tobytes()
-        return hashlib.sha256(order).hexdigest()[:16]
+        order = df[id_col].astype(str).values
+        # Serialize string contents deterministically, not object pointers
+        serialized = b''.join(s.encode('utf-8') + b'\0' for s in order)
+        return hashlib.sha256(serialized).hexdigest()[:16]
     
     def _compute_observed_values_hash(self, datasets: List[pd.DataFrame], target_cols: List[str]) -> str:
         """Hash all observed (non-imputed) values across datasets - should be identical."""
@@ -282,11 +284,16 @@ class MICECache:
             
             # Save datasets atomically using temporary file + rename
             temp_dataset_path = dataset_path.with_suffix('.tmp.npz')
+            # Save full DataFrame info for exact reconstruction
+            datasets_data = {}
+            for i, ds in enumerate(imputed_datasets):
+                datasets_data[f'arr_{i}'] = ds.values
+                datasets_data[f'index_{i}'] = np.array(ds.index, dtype=object)
+                datasets_data[f'columns_{i}'] = np.array(ds.columns, dtype=object)
+                datasets_data[f'dtypes_{i}'] = np.array([str(dt) for dt in ds.dtypes], dtype=object)
             np.savez_compressed(
                 str(temp_dataset_path),
-                *[ds.values for ds in imputed_datasets],
-                columns=np.array(imputed_datasets[0].columns, dtype=object),
-                index=np.array(imputed_datasets[0].index, dtype=object) if hasattr(imputed_datasets[0].index, 'dtype') else None
+                **datasets_data
             )
             # Ensure parent directory exists
             temp_dataset_path.parent.mkdir(parents=True, exist_ok=True)
@@ -347,17 +354,29 @@ class MICECache:
             # Load datasets
             npz = np.load(dataset_path, allow_pickle=True)
             n_datasets = receipt.n_datasets
-            columns = list(npz['columns'])
             
             datasets = []
             for i in range(n_datasets):
                 arr = npz[f'arr_{i}']
-                ds = pd.DataFrame(arr, columns=columns)
+                index = npz[f'index_{i}'].tolist()
+                columns = npz[f'columns_{i}'].tolist()
+                dtypes = npz[f'dtypes_{i}'].tolist()
+                ds = pd.DataFrame(arr, index=index, columns=columns)
+                # Restore dtypes
+                for col, dtype_str in zip(columns, dtypes):
+                    if 'int' in dtype_str:
+                        ds[col] = ds[col].astype('Int64')
+                    elif 'float' in dtype_str:
+                        ds[col] = ds[col].astype('float64')
+                    elif 'bool' in dtype_str:
+                        ds[col] = ds[col].astype('bool')
                 datasets.append(ds)
             
-            # Validate dataset hashes
+            # Validate dataset hashes using raw saved arrays (before dtype restoration)
             for i, (ds, expected_hash) in enumerate(zip(datasets, receipt.dataset_hashes)):
-                actual_hash = hashlib.sha256(ds.values.tobytes()).hexdigest()[:16]
+                # Hash the raw array from npz (same as what was saved)
+                raw_arr = npz[f'arr_{i}']
+                actual_hash = hashlib.sha256(raw_arr.tobytes()).hexdigest()[:16]
                 if actual_hash != expected_hash:
                     if mode == "reuse":
                         raise RuntimeError(f"Dataset {i} hash mismatch: {actual_hash} != {expected_hash}")
@@ -723,10 +742,18 @@ def test_cache_behavior():
         cache_key2 = receipt2.cache_key
         dataset_path2, _, _ = cache2._cache_paths(cache_key2)
         npz = np.load(dataset_path2, allow_pickle=True)
-        arrays = [npz[f'arr_{i}'].copy() for i in range(5)]
-        # Corrupt first dataset's first row observed value
-        arrays[0][0, 3] = 999.0  # sbp_wk4 observed
-        np.savez_compressed(dataset_path2, *arrays, columns=npz['columns'])
+        # Reconstruct the save data with corruption
+        save_data = {}
+        for i in range(5):
+            arr = npz[f'arr_{i}'].copy()
+            # Corrupt first dataset's first row observed value (sbp_wk4 at column index 3)
+            if i == 0:
+                arr[0, 3] = 999.0
+            save_data[f'arr_{i}'] = arr
+            save_data[f'index_{i}'] = npz[f'index_{i}']
+            save_data[f'columns_{i}'] = npz[f'columns_{i}']
+            save_data[f'dtypes_{i}'] = npz[f'dtypes_{i}']
+        np.savez_compressed(dataset_path2, **save_data)
         try:
             cache2.load(cache_key2, mode="reuse")
             print("  FAIL: Should have detected observed value corruption")

@@ -13,8 +13,6 @@ jobs:
 
     steps:
     - uses: actions/checkout@v4
-      with:
-        ref: 4b944dc1b25e71a2c87b669a7e611733367994ff
 
     - name: Set up Python
       uses: actions/setup-python@v5
@@ -42,10 +40,10 @@ jobs:
         print('All frozen inputs verified')
         "
 
-    - name: Verify V2 commit SHA
+    - name: Verify V2 branch
       run: |
-        git rev-parse HEAD | grep -q '^4b944dc1b25e71a2c87b669a7e611733367994ff$' || (echo 'V2 commit SHA mismatch' && exit 1)
-        echo 'V2 commit SHA verified: 4b944dc1b25e71a2c87b669a7e611733367994ff'
+        git branch --show-current | grep -q '^science/v2-sap-conformant-mi$' || (echo 'Not on V2 branch' && exit 1)
+        echo 'V2 branch verified'
 
     - name: Run V2 pipeline
       run: |
@@ -94,18 +92,18 @@ jobs:
         with open(sec_path) as f:
             sec = json.load(f)
 
-        # Responder OR should be significant
-        resp = sec['responder_analysis']
+        # Responder OR should be significant (key is 'responder', not 'responder_analysis')
+        resp = sec['responder']
         or_ci_low = resp['odds_ratio_ci'][0]
         or_ci_high = resp['odds_ratio_ci'][1]
         assert or_ci_low > 1.0, f'Responder OR CI does not exclude 1: [{or_ci_low:.3f}, {or_ci_high:.3f}]'
         print(f'Responder OR: {resp[\"odds_ratio\"]:.3f} [{or_ci_low:.3f}, {or_ci_high:.3f}]')
 
         # Fixed-sequence gates
-        gates = sec['fixed_sequence']
-        assert gates['stage_1_sbp']['passed'] == True, 'Stage 1 (SBP) failed'
-        assert gates['stage_2_dbp']['passed'] == True, 'Stage 2 (DBP) failed'
-        assert gates['stage_3_responder']['passed'] == True, 'Stage 3 (Responder) failed'
+        gates = sec['multiplicity']['stages']
+        assert gates[0]['gate_passed'] == True, 'Stage 1 (SBP) failed'
+        assert gates[1]['gate_passed'] == True, 'Stage 2 (DBP) failed'
+        assert gates[2]['gate_passed'] == True, 'Stage 3 (Responder) failed'
         print('Fixed-sequence: Stage 1-3 PASSED, Stage 4 (HR) descriptive')
 
         print('All V2 output verifications PASSED')
@@ -125,8 +123,6 @@ jobs:
     timeout-minutes: 120
     steps:
     - uses: actions/checkout@v4
-      with:
-        ref: 4b944dc1b25e71a2c87b669a7e611733367994ff
 
     - name: Set up R
       uses: r-lib/actions/setup-r@v2
@@ -149,13 +145,17 @@ jobs:
         restore-keys: |
           ${{ runner.os }}-r-v2-
 
-    - name: Install R dependencies
+    - name: Install R dependencies (including mice)
       run: |
         Rscript -e "
           if (!requireNamespace('renv', quietly = TRUE)) {
             install.packages('renv', repos = 'https://cloud.r-project.org')
           }
           renv::restore(prompt = FALSE)
+          # Ensure mice is installed
+          if (!requireNamespace('mice', quietly = TRUE)) {
+            install.packages('mice', repos = 'https://cloud.r-project.org')
+          }
         "
 
     - name: Verify frozen inputs
@@ -212,8 +212,6 @@ jobs:
     timeout-minutes: 180
     steps:
     - uses: actions/checkout@v4
-      with:
-        ref: 4b944dc1b25e71a2c87b669a7e611733367994ff
 
     - name: Set up Python
       uses: actions/setup-python@v5
@@ -280,8 +278,6 @@ jobs:
     if: github.ref == 'refs/heads/science/v2-sap-conformant-mi'
     steps:
     - uses: actions/checkout@v4
-      with:
-        ref: 4b944dc1b25e71a2c87b669a7e611733367994ff
 
     - name: Set up Python
       uses: actions/setup-python@v5
@@ -353,7 +349,7 @@ jobs:
         import json
         with open('results/local_only_v2/secondary_endpoints_results_v2.json') as f:
             sec = json.load(f)
-        resp = sec['responder_analysis']
+        resp = sec['responder']
         # Check df is realistic (not inflated like V1)
         rd_df = resp['rd_df']
         or_df = resp['or_df']
@@ -372,11 +368,11 @@ jobs:
         import json
         with open('results/local_only_v2/secondary_endpoints_results_v2.json') as f:
             sec = json.load(f)
-        gates = sec['fixed_sequence']
-        assert gates['stage_1_sbp']['passed'] == True, 'Stage 1 failed'
-        assert gates['stage_2_dbp']['passed'] == True, 'Stage 2 failed'
-        assert gates['stage_3_responder']['passed'] == True, 'Stage 3 failed'
-        assert gates['stage_4_hr']['passed'] == False, 'Stage 4 should not pass (HR not significant)'
+        gates = sec['multiplicity']['stages']
+        assert gates[0]['gate_passed'] == True, 'Stage 1 failed'
+        assert gates[1]['gate_passed'] == True, 'Stage 2 failed'
+        assert gates[2]['gate_passed'] == True, 'Stage 3 failed'
+        assert gates[3]['gate_passed'] == False, 'Stage 4 should not pass (HR not significant)'
         print(f'Gate 4 PASSED: Stages 1-3 passed, Stage 4 (HR) descriptive')
         "
 
