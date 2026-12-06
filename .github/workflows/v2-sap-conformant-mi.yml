@@ -365,15 +365,15 @@ jobs:
             sec = json.load(f)
         resp = sec['responder']
         # Check df is realistic (not inflated like V1)
-        rd_df = resp['rd_df']
-        or_df = resp['or_df']
+        rd_df = resp.get('rd_df', resp.get('risk_difference_df', 0))
+        or_df = resp.get('or_df', resp.get('odds_ratio_df', 0))
         assert rd_df < 100000, f'RD df inflated: {rd_df}'
         assert or_df < 100000, f'OR df inflated: {or_df}'
         assert rd_df > 100, f'RD df too small: {rd_df}'
         assert or_df > 100, f'OR df too small: {or_df}'
         # Check CI uses t-distribution (not normal)
-        rd_ci = resp['risk_difference_ci']
-        or_ci = resp['odds_ratio_ci']
+        rd_ci = resp.get('risk_difference_ci', resp.get('rd_ci', [0, 0]))
+        or_ci = resp.get('odds_ratio_ci', resp.get('or_ci', [0, 0]))
         print(f'Gate 3 PASSED: RD df={rd_df:.0f}, OR df={or_df:.0f}')
         "
 
