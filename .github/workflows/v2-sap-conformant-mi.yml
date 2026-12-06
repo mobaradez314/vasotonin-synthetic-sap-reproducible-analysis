@@ -94,10 +94,10 @@ jobs:
 
         # Responder OR should be significant (key is 'responder', not 'responder_analysis')
         resp = sec['responder']
-        or_ci_low = resp['odds_ratio_ci'][0]
-        or_ci_high = resp['odds_ratio_ci'][1]
+        or_ci_low = resp['odds_ratio']['ci_95'][0]
+        or_ci_high = resp['odds_ratio']['ci_95'][1]
         assert or_ci_low > 1.0, f'Responder OR CI does not exclude 1: [{or_ci_low:.3f}, {or_ci_high:.3f}]'
-        print(f'Responder OR: {resp[\"odds_ratio\"]:.3f} [{or_ci_low:.3f}, {or_ci_high:.3f}]')
+        print(f'Responder OR: {resp["odds_ratio"]["estimate"]:.3f} [{or_ci_low:.3f}, {or_ci_high:.3f}]')
 
         # Fixed-sequence gates
         gates = sec['multiplicity']['stages']
