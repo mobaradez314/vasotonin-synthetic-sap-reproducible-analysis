@@ -292,13 +292,6 @@ jobs:
         name: v1-v2-comparison
         path: results/local_only_v2/
 
-    - name: Download R validation results
-      uses: actions/download-artifact@v4
-      continue-on-error: true
-      with:
-        name: v2-r-validation-results
-        path: results/local_only_v2/
-
     - name: Set up Python
       uses: actions/setup-python@v5
       with:
