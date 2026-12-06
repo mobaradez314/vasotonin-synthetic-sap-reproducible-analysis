@@ -72,7 +72,7 @@ def main():
         print("V2 R Validation FAILED")
         return 1
     
-    # 4. V1 vs V2 Comparison
+    # 4. V1 vs V2 Comparison (will run V1 pipeline if results don't exist)
     success = run_cmd(
         "PYTHONPATH=src python scripts/v1_v2_comparison.py",
         cwd=repo_root,

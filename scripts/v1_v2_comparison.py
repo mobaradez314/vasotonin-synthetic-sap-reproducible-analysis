@@ -9,14 +9,39 @@ import numpy as np
 import pandas as pd
 from pathlib import Path
 import sys
+import subprocess
 
 sys.path.insert(0, str(Path(__file__).parent.parent))
 from src.missingness.mi_mnar import run_missing_data_analyses
 from src.missingness.mi_mnar_v2 import run_missing_data_analyses_v2
 
 
+def run_v1_if_missing():
+    """Run V1 pipeline if results don't exist."""
+    v1_dir = Path("results/local_only")
+    required_files = [
+        v1_dir / "missing_data_results.json",
+        v1_dir / "secondary_endpoints_results.json",
+        v1_dir / "primary_mmrM_results.json"
+    ]
+    
+    if all(f.exists() for f in required_files):
+        return
+    
+    print("V1 results not found. Running V1 pipeline...")
+    # Run primary MMRM
+    subprocess.run("PYTHONPATH=src python -m src.mmrm.primary", shell=True, check=True)
+    # Run V1 missing data analyses
+    subprocess.run("PYTHONPATH=src python -m src.missingness.mi_mnar", shell=True, check=True)
+    # Run V1 secondary endpoints
+    subprocess.run("PYTHONPATH=src python -m src.secondary.endpoints", shell=True, check=True)
+    print("V1 pipeline completed.")
+
+
 def load_v1_results():
     """Load V1 results from local_only directory."""
+    run_v1_if_missing()
+    
     v1_dir = Path("results/local_only")
     results = {}
     
