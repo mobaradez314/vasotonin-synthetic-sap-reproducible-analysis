@@ -82,14 +82,15 @@ def main():
         print("V1 vs V2 Comparison FAILED")
         return 1
     
-    # 5. V2 Verification (if verification scripts exist)
+    # 5. V2 Verification
     success = run_cmd(
-        "PYTHONPATH=src python scripts/verify_outputs.py",
+        "PYTHONPATH=src python scripts/verify_v2_outputs.py",
         cwd=repo_root,
-        description="Verify V2 outputs exist and are valid"
+        description="Verify V2 outputs (V2-specific validation gates)"
     )
     if not success:
-        print("V2 Verification FAILED (may be expected - verify_outputs.py is V1-specific)")
+        print("V2 Verification FAILED")
+        return 1
     
     print("\n" + "="*60)
     print("V2 PIPELINE COMPLETE")

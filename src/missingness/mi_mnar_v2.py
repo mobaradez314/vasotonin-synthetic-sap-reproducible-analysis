@@ -35,6 +35,13 @@ sys.path.insert(0, str(Path(__file__).parent.parent))
 from utils.config_loader import get_output_dir
 from ingest_validate.validate import load_data, convert_types
 
+# Optional cache import
+try:
+    from src.cache.mice_cache import MICECache, run_mice_with_cache
+    CACHE_AVAILABLE = True
+except ImportError:
+    CACHE_AVAILABLE = False
+
 INPUT_CSV = Path(__file__).parent.parent.parent / "inputs" / "frozen" / "VASOTONIN_synthetic_corrected_v2.csv"
 OUTPUT_DIR = get_output_dir()
 OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
@@ -533,7 +540,8 @@ def run_mice_imputation(df: pd.DataFrame, config: ImputationConfig) -> Tuple[Lis
 
 
 def run_mar_mi_v2(df: pd.DataFrame, n_imputations: int = 100, n_iterations: int = 10,
-                   donor_pool_size: int = 5, seed: int = 20261123) -> Dict[str, Any]:
+                   donor_pool_size: int = 5, seed: int = 20261123,
+                   cache: Optional[MICECache] = None, cache_mode: str = "auto") -> Dict[str, Any]:
     """
     V2 MAR Multiple Imputation using genuine MICE with PMM.
     
@@ -544,6 +552,15 @@ def run_mar_mi_v2(df: pd.DataFrame, n_imputations: int = 100, n_iterations: int 
     - Categorical variables with proper models
     - Convergence diagnostics
     - Rubin's rules with Barnard-Rubin small-sample df
+    
+    Args:
+        df: Input DataFrame
+        n_imputations: Number of imputations
+        n_iterations: Number of MICE iterations
+        donor_pool_size: PMM donor pool size
+        seed: Random seed
+        cache: Optional MICECache instance for imputation reuse
+        cache_mode: Cache mode - "auto" (reuse if available), "reuse", "recompute", "verify-only"
     """
     config = ImputationConfig(
         n_imputations=n_imputations,
@@ -553,8 +570,60 @@ def run_mar_mi_v2(df: pd.DataFrame, n_imputations: int = 100, n_iterations: int 
         compute_diagnostics=True
     )
     
-    # Run MICE
-    imputed_datasets, diagnostics = run_mice_imputation(df, config)
+    # Run MICE with optional caching
+    if cache is not None and CACHE_AVAILABLE:
+        frozen_dataset_sha256 = '82abced9da313661308b71d27e2c9164b06229cec45264fb19678d52beaf50fd'
+        
+        target_cols = ['sbp_wk2', 'sbp_wk4', 'sbp_wk8', 'sbp_wk12',
+                       'dbp_wk2', 'dbp_wk4', 'dbp_wk8', 'dbp_wk12']
+        
+        # Build cache identity
+        identity = cache.build_identity(
+            frozen_dataset_sha256=frozen_dataset_sha256,
+            imputation_source_path=Path(__file__),
+            predictor_matrix={},  # Will be built dynamically in MICE
+            categorical_encoding='pd.get_dummies_drop_first',
+            pmm_method='stochastic_donor_pool_5',
+            donor_pool_size=donor_pool_size,
+            n_imputations=n_imputations,
+            n_iterations=n_iterations,
+            random_seed=seed,
+            df=df,
+            target_cols=target_cols,
+            algorithm_version='v2_sap_conformant',
+            statistical_config='barnard_rubin_df_t_distribution'
+        )
+        
+        cache_key = identity.cache_key()
+        
+        # Try to load from cache
+        cache_used = False
+        if cache_mode in ("auto", "reuse"):
+            try:
+                cached = cache.load(cache_key, mode="reuse")
+                if cached is not None:
+                    imputed_datasets = cached['datasets']
+                    receipt = cached['receipt']
+                    print(f"  Reused cached imputations (key: {receipt.cache_key[:8]}...)")
+                    cache_used = True
+            except FileNotFoundError:
+                cache_used = False
+        
+        if not cache_used:
+            # Run MICE
+            print(f"  Computed new imputations...")
+            imputed_datasets, diagnostics = run_mice_imputation(df, config)
+            
+            # Save to cache
+            if cache_mode != "verify-only":
+                receipt = cache.save(identity, imputed_datasets, target_cols, mode="recompute")
+                print(f"  Cached with key: {receipt.cache_key[:8]}...")
+        else:
+            # Still need diagnostics even if cached
+            _, diagnostics = run_mice_imputation(df, config)
+    else:
+        # Run MICE without caching
+        imputed_datasets, diagnostics = run_mice_imputation(df, config)
     
     # Check missing data at Week 12
     imp_df, missing_masks, _, _ = prepare_imputation_data(df)
@@ -662,9 +731,10 @@ def run_mar_mi_v2(df: pd.DataFrame, n_imputations: int = 100, n_iterations: int 
 
 
 def run_mar_mi_v2_json_result(df: pd.DataFrame, n_imputations: int = 100, n_iterations: int = 10,
-                               donor_pool_size: int = 5, seed: int = 20261123) -> Dict[str, Any]:
+                               donor_pool_size: int = 5, seed: int = 20261123,
+                               cache: Optional[MICECache] = None, cache_mode: str = "auto") -> Dict[str, Any]:
     """Run V2 MAR MI and return JSON-serializable result (without imputed datasets)."""
-    result = run_mar_mi_v2(df, n_imputations, n_iterations, donor_pool_size, seed)
+    result = run_mar_mi_v2(df, n_imputations, n_iterations, donor_pool_size, seed, cache, cache_mode)
     if 'imputed_datasets' in result:
         result_copy = result.copy()
         del result_copy['imputed_datasets']
@@ -673,9 +743,10 @@ def run_mar_mi_v2_json_result(df: pd.DataFrame, n_imputations: int = 100, n_iter
 
 
 def run_mar_mi_v2_datasets(df: pd.DataFrame, n_imputations: int = 100, n_iterations: int = 10,
-                            donor_pool_size: int = 5, seed: int = 20261123) -> List[pd.DataFrame]:
+                            donor_pool_size: int = 5, seed: int = 20261123,
+                            cache: Optional[MICECache] = None, cache_mode: str = "auto") -> List[pd.DataFrame]:
     """Run V2 MAR MI and return imputed datasets for downstream analyses."""
-    result = run_mar_mi_v2(df, n_imputations, n_iterations, donor_pool_size, seed)
+    result = run_mar_mi_v2(df, n_imputations, n_iterations, donor_pool_size, seed, cache, cache_mode)
     if 'imputed_datasets' in result:
         return result['imputed_datasets']
     return [df]
@@ -1014,11 +1085,16 @@ def run_mnar_sensitivity_v2(df: pd.DataFrame, mar_datasets: Optional[List[pd.Dat
     }
 
 
-def run_missing_data_analyses_v2():
+def run_missing_data_analyses_v2(cache_mode: str = "auto"):
     """Run complete V2 missing data analyses."""
     print("Loading data...")
     df_raw = load_data()
     df = convert_types(df_raw)
+    
+    # Initialize cache
+    cache = None
+    if CACHE_AVAILABLE:
+        cache = MICECache(Path.home() / ".hermes" / "cache" / "mice")
     
     print("\n" + "=" * 60)
     print("V2 MISSINGNESS INVENTORY (identical to V1)")
@@ -1028,10 +1104,10 @@ def run_missing_data_analyses_v2():
     print("\n" + "=" * 60)
     print("V2 MAR MULTIPLE IMPUTATION (SAP-Conformant PMM/MICE)")
     print("=" * 60)
-    mi_result = run_mar_mi_v2_json_result(df, n_imputations=100, n_iterations=10, donor_pool_size=5)
+    mi_result = run_mar_mi_v2_json_result(df, n_imputations=100, n_iterations=10, donor_pool_size=5, cache=cache, cache_mode=cache_mode)
     
     # Get imputed datasets for MNAR
-    mar_datasets = run_mar_mi_v2_datasets(df, n_imputations=100, n_iterations=10, donor_pool_size=5)
+    mar_datasets = run_mar_mi_v2_datasets(df, n_imputations=100, n_iterations=10, donor_pool_size=5, cache=cache, cache_mode=cache_mode)
     
     print("\n" + "=" * 60)
     print("V2 MNAR SENSITIVITY (built on V2 MAR foundation)")
@@ -1084,4 +1160,6 @@ def run_missing_data_analyses_v2():
 
 
 if __name__ == '__main__':
-    run_missing_data_analyses_v2()
+    import sys
+    cache_mode = sys.argv[1] if len(sys.argv) > 1 else "auto"
+    run_missing_data_analyses_v2(cache_mode=cache_mode)

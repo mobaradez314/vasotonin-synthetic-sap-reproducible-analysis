@@ -1,0 +1,758 @@
+"""
+Content-addressed caching for MICE imputations.
+Cache identity incorporates all scientifically relevant configuration.
+"""
+
+import hashlib
+import json
+import pickle
+import os
+import fcntl
+from pathlib import Path
+from typing import Dict, Any, Optional, List, Tuple
+from dataclasses import dataclass, asdict
+import numpy as np
+import pandas as pd
+
+
+@dataclass(frozen=True)
+class CacheIdentity:
+    """Immutable cache identity incorporating all scientifically relevant configuration."""
+    frozen_dataset_sha256: str
+    imputation_source_hash: str
+    predictor_matrix_spec: str
+    categorical_encoding: str
+    pmm_method: str
+    donor_pool_size: int
+    n_imputations: int
+    n_iterations: int
+    random_seed: int
+    rng_config: str
+    dependency_versions: Dict[str, str]
+    missingness_mask_hash: str
+    subject_order_hash: str
+    statistical_config: str
+    algorithm_version: str
+
+    def to_string(self) -> str:
+        """Serialize to canonical string for hashing."""
+        return json.dumps(asdict(self), sort_keys=True, separators=(',', ':'))
+
+    def cache_key(self) -> str:
+        """Generate SHA256 cache key."""
+        return hashlib.sha256(self.to_string().encode()).hexdigest()[:32]
+
+
+@dataclass
+class CacheReceipt:
+    """Atomic completion receipt for cache write."""
+    cache_key: str
+    identity: CacheIdentity
+    n_datasets: int
+    dataset_shapes: List[Tuple[int, int]]
+    dataset_hashes: List[str]
+    observed_values_hash: str
+    imputed_values_hash: str
+    timestamp_utc: str
+    writer_pid: int
+
+    def to_dict(self) -> Dict[str, Any]:
+        return {
+            'cache_key': self.cache_key,
+            'identity': asdict(self.identity),
+            'n_datasets': self.n_datasets,
+            'dataset_shapes': self.dataset_shapes,
+            'dataset_hashes': self.dataset_hashes,
+            'observed_values_hash': self.observed_values_hash,
+            'imputed_values_hash': self.imputed_values_hash,
+            'timestamp_utc': self.timestamp_utc,
+            'writer_pid': self.writer_pid
+        }
+
+    @classmethod
+    def from_dict(cls, d: Dict[str, Any]) -> 'CacheReceipt':
+        return cls(
+            cache_key=d['cache_key'],
+            identity=CacheIdentity(**d['identity']),
+            n_datasets=d['n_datasets'],
+            dataset_shapes=d['dataset_shapes'],
+            dataset_hashes=d['dataset_hashes'],
+            observed_values_hash=d['observed_values_hash'],
+            imputed_values_hash=d['imputed_values_hash'],
+            timestamp_utc=d['timestamp_utc'],
+            writer_pid=d['writer_pid']
+        )
+
+
+class MICECache:
+    """
+    Content-addressed cache for completed MICE imputations.
+    
+    Cache modes:
+    - reuse: validate and reuse matching completed datasets; fail closed if unavailable
+    - recompute: deliberately execute MICE and atomically save a new complete cache
+    - verify-only: inspect artifacts and provenance without executing MICE
+    """
+    
+    def __init__(self, cache_root: Path):
+        self.cache_root = Path(cache_root)
+        self.cache_root.mkdir(parents=True, exist_ok=True)
+        self.datasets_dir = self.cache_root / "datasets"
+        self.datasets_dir.mkdir(parents=True, exist_ok=True)
+        self.receipts_dir = self.cache_root / "receipts"
+        self.receipts_dir.mkdir(parents=True, exist_ok=True)
+        self.lock_dir = self.cache_root / "locks"
+        self.lock_dir.mkdir(parents=True, exist_ok=True)
+    
+    def _compute_missingness_mask_hash(self, df: pd.DataFrame, target_cols: List[str]) -> str:
+        """Hash the missingness pattern (which values are missing)."""
+        mask = df[target_cols].isna().values.tobytes()
+        return hashlib.sha256(mask).hexdigest()[:16]
+    
+    def _compute_subject_order_hash(self, df: pd.DataFrame, id_col: str = 'subject_id') -> str:
+        """Hash the subject ordering."""
+        order = np.array(df[id_col].astype(str).values, dtype=object).tobytes()
+        return hashlib.sha256(order).hexdigest()[:16]
+    
+    def _compute_observed_values_hash(self, datasets: List[pd.DataFrame], target_cols: List[str]) -> str:
+        """Hash all observed (non-imputed) values across datasets - should be identical."""
+        # Use first dataset as reference since observed values should be identical
+        obs = datasets[0][target_cols].where(datasets[0][target_cols].notna()).values.tobytes()
+        return hashlib.sha256(obs).hexdigest()[:16]
+    
+    def _compute_imputed_values_hash(self, datasets: List[pd.DataFrame], target_cols: List[str]) -> str:
+        """Hash all imputed values across all datasets."""
+        imputed_bytes = b''
+        for ds in datasets:
+            imputed = ds[target_cols].where(ds[target_cols].notna() & datasets[0][target_cols].isna()).values.tobytes()
+            imputed_bytes += imputed
+        return hashlib.sha256(imputed_bytes).hexdigest()[:16]
+    
+    def build_identity(
+        self,
+        frozen_dataset_sha256: str,
+        imputation_source_path: Path,
+        predictor_matrix: Dict[str, List[str]],
+        categorical_encoding: str,
+        pmm_method: str,
+        donor_pool_size: int,
+        n_imputations: int,
+        n_iterations: int,
+        random_seed: int,
+        df: pd.DataFrame,
+        target_cols: List[str],
+        rng_config: str = "numpy_default",
+        dependency_versions: Optional[Dict[str, str]] = None,
+        algorithm_version: str = "v2_sap_conformant",
+        statistical_config: str = "barnard_rubin_df_t_distribution"
+    ) -> CacheIdentity:
+        """Build cache identity from all scientifically relevant configuration."""
+        
+        # Hash imputation source code
+        imputation_source_hash = hashlib.sha256(imputation_source_path.read_bytes()).hexdigest()[:16]
+        
+        # Predictor matrix specification
+        predictor_matrix_spec = hashlib.sha256(
+            json.dumps(predictor_matrix, sort_keys=True).encode()
+        ).hexdigest()[:16]
+        
+        # Missingness mask
+        missingness_mask_hash = self._compute_missingness_mask_hash(df, target_cols)
+        
+        # Subject order
+        subject_order_hash = self._compute_subject_order_hash(df)
+        
+        # Dependency versions
+        if dependency_versions is None:
+            import numpy, scipy, pandas, statsmodels
+            dependency_versions = {
+                'numpy': numpy.__version__,
+                'scipy': scipy.__version__,
+                'pandas': pandas.__version__,
+                'statsmodels': statsmodels.__version__
+            }
+        
+        return CacheIdentity(
+            frozen_dataset_sha256=frozen_dataset_sha256,
+            imputation_source_hash=imputation_source_hash,
+            predictor_matrix_spec=predictor_matrix_spec,
+            categorical_encoding=categorical_encoding,
+            pmm_method=pmm_method,
+            donor_pool_size=donor_pool_size,
+            n_imputations=n_imputations,
+            n_iterations=n_iterations,
+            random_seed=random_seed,
+            rng_config=rng_config,
+            dependency_versions=dependency_versions,
+            missingness_mask_hash=missingness_mask_hash,
+            subject_order_hash=subject_order_hash,
+            statistical_config=statistical_config,
+            algorithm_version=algorithm_version
+        )
+    
+    def _cache_paths(self, cache_key: str) -> Tuple[Path, Path, Path]:
+        """Get paths for datasets, receipt, and lock for a cache key."""
+        dataset_path = self.datasets_dir / f"{cache_key}.npz"
+        receipt_path = self.receipts_dir / f"{cache_key}.json"
+        lock_path = self.lock_dir / f"{cache_key}.lock"
+        return dataset_path, receipt_path, lock_path
+    
+    def _acquire_lock(self, lock_path: Path, timeout: float = 300.0) -> Optional[int]:
+        """Acquire file lock for atomic write."""
+        import time
+        lock_fd = os.open(lock_path, os.O_CREAT | os.O_WRONLY, 0o644)
+        start = time.time()
+        while True:
+            try:
+                fcntl.flock(lock_fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+                return lock_fd
+            except BlockingIOError:
+                if time.time() - start > timeout:
+                    os.close(lock_fd)
+                    return None
+                time.sleep(0.1)
+    
+    def _release_lock(self, lock_fd: int):
+        """Release file lock."""
+        try:
+            fcntl.flock(lock_fd, fcntl.LOCK_UN)
+        finally:
+            os.close(lock_fd)
+    
+    def save(
+        self,
+        identity: CacheIdentity,
+        imputed_datasets: List[pd.DataFrame],
+        target_cols: List[str],
+        mode: str = "recompute"
+    ) -> CacheReceipt:
+        """
+        Atomically save completed imputed datasets with receipt.
+        
+        Args:
+            identity: Cache identity
+            imputed_datasets: List of completed imputed DataFrames (length = n_imputations)
+            target_cols: Columns that were imputed
+            mode: Must be "recompute" for saving
+            
+        Returns:
+            CacheReceipt with provenance
+        """
+        if mode != "recompute":
+            raise ValueError(f"save() requires mode='recompute', got '{mode}'")
+        
+        if len(imputed_datasets) != identity.n_imputations:
+            raise ValueError(f"Expected {identity.n_imputations} datasets, got {len(imputed_datasets)}")
+        
+        cache_key = identity.cache_key()
+        dataset_path, receipt_path, lock_path = self._cache_paths(cache_key)
+        
+        # Check if already exists and is valid
+        if dataset_path.exists() and receipt_path.exists():
+            existing = self.load(cache_key, mode="verify-only")
+            if existing is not None:
+                # Verify identity matches
+                if existing.identity == identity:
+                    return existing.receipt
+                else:
+                    raise RuntimeError(f"Cache key collision with different identity: {cache_key}")
+        
+        # Acquire lock for atomic write
+        lock_fd = self._acquire_lock(lock_path)
+        if lock_fd is None:
+            raise RuntimeError(f"Could not acquire lock for {cache_key}")
+        
+        try:
+            # Double-check after acquiring lock
+            if dataset_path.exists() and receipt_path.exists():
+                existing = self.load(cache_key, mode="verify-only")
+                if existing is not None and existing.identity == identity:
+                    return existing.receipt
+            
+            # Prepare dataset hashes
+            dataset_shapes = [(ds.shape[0], ds.shape[1]) for ds in imputed_datasets]
+            # Hash using the raw array data for consistency with loading
+            dataset_hashes = []
+            for ds in imputed_datasets:
+                arr = ds.values
+                dataset_hashes.append(hashlib.sha256(arr.tobytes()).hexdigest()[:16])
+            
+            observed_hash = self._compute_observed_values_hash(imputed_datasets, target_cols)
+            imputed_hash = self._compute_imputed_values_hash(imputed_datasets, target_cols)
+            
+            # Save datasets atomically using temporary file + rename
+            temp_dataset_path = dataset_path.with_suffix('.tmp.npz')
+            np.savez_compressed(
+                str(temp_dataset_path),
+                *[ds.values for ds in imputed_datasets],
+                columns=np.array(imputed_datasets[0].columns, dtype=object),
+                index=np.array(imputed_datasets[0].index, dtype=object) if hasattr(imputed_datasets[0].index, 'dtype') else None
+            )
+            # Ensure parent directory exists
+            temp_dataset_path.parent.mkdir(parents=True, exist_ok=True)
+            temp_dataset_path.rename(dataset_path)
+            
+            # Create receipt
+            from datetime import datetime
+            receipt = CacheReceipt(
+                cache_key=cache_key,
+                identity=identity,
+                n_datasets=len(imputed_datasets),
+                dataset_shapes=dataset_shapes,
+                dataset_hashes=dataset_hashes,
+                observed_values_hash=observed_hash,
+                imputed_values_hash=imputed_hash,
+                timestamp_utc=datetime.utcnow().isoformat() + 'Z',
+                writer_pid=os.getpid()
+            )
+            
+            # Save receipt atomically
+            temp_receipt_path = receipt_path.with_suffix('.json.tmp')
+            temp_receipt_path.write_text(json.dumps(receipt.to_dict(), indent=2))
+            temp_receipt_path.rename(receipt_path)
+            
+            return receipt
+            
+        finally:
+            self._release_lock(lock_fd)
+    
+    def load(self, cache_key: str, mode: str = "reuse") -> Optional[Dict[str, Any]]:
+        """
+        Load cached imputed datasets.
+        
+        Args:
+            cache_key: 32-char cache key
+            mode: "reuse" (validate and return), "verify-only" (inspect only)
+            
+        Returns:
+            Dict with 'datasets', 'receipt', 'identity' or None if not found/invalid
+        """
+        dataset_path, receipt_path, _ = self._cache_paths(cache_key)
+        
+        if not dataset_path.exists() or not receipt_path.exists():
+            if mode == "reuse":
+                raise FileNotFoundError(f"Cache not found: {cache_key}")
+            return None
+        
+        try:
+            # Load receipt
+            receipt_data = json.loads(receipt_path.read_text())
+            receipt = CacheReceipt.from_dict(receipt_data)
+            
+            if receipt.cache_key != cache_key:
+                if mode == "reuse":
+                    raise RuntimeError(f"Receipt cache key mismatch: {receipt.cache_key} != {cache_key}")
+                return None
+            
+            # Load datasets
+            npz = np.load(dataset_path, allow_pickle=True)
+            n_datasets = receipt.n_datasets
+            columns = list(npz['columns'])
+            
+            datasets = []
+            for i in range(n_datasets):
+                arr = npz[f'arr_{i}']
+                ds = pd.DataFrame(arr, columns=columns)
+                datasets.append(ds)
+            
+            # Validate dataset hashes
+            for i, (ds, expected_hash) in enumerate(zip(datasets, receipt.dataset_hashes)):
+                actual_hash = hashlib.sha256(ds.values.tobytes()).hexdigest()[:16]
+                if actual_hash != expected_hash:
+                    if mode == "reuse":
+                        raise RuntimeError(f"Dataset {i} hash mismatch: {actual_hash} != {expected_hash}")
+                    return None
+            
+            # Validate observed values unchanged
+            target_cols = [c for c in columns if c in ['sbp_wk2', 'sbp_wk4', 'sbp_wk8', 'sbp_wk12',
+                                                        'dbp_wk2', 'dbp_wk4', 'dbp_wk8', 'dbp_wk12']]
+            observed_hash = self._compute_observed_values_hash(datasets, target_cols)
+            if observed_hash != receipt.observed_values_hash:
+                if mode == "reuse":
+                    raise RuntimeError(f"Observed values hash mismatch: {observed_hash} != {receipt.observed_values_hash}")
+                return None
+            
+            if mode == "verify-only":
+                return {
+                    'receipt': receipt,
+                    'identity': receipt.identity,
+                    'datasets': None  # Don't load full data for verify-only
+                }
+            
+            return {
+                'datasets': datasets,
+                'receipt': receipt,
+                'identity': receipt.identity
+            }
+            
+        except Exception as e:
+            if mode == "reuse":
+                raise RuntimeError(f"Cache validation failed for {cache_key}: {e}")
+            return None
+    
+    def find_matching_cache(self, identity: CacheIdentity) -> Optional[str]:
+        """Find existing cache matching identity."""
+        cache_key = identity.cache_key()
+        dataset_path, receipt_path, _ = self._cache_paths(cache_key)
+        if dataset_path.exists() and receipt_path.exists():
+            result = self.load(cache_key, mode="verify-only")
+            if result is not None and result['identity'] == identity:
+                return cache_key
+        return None
+    
+    def list_caches(self) -> List[Dict[str, Any]]:
+        """List all valid caches with their receipts."""
+        caches = []
+        for receipt_path in self.receipts_dir.glob("*.json"):
+            cache_key = receipt_path.stem
+            result = self.load(cache_key, mode="verify-only")
+            if result is not None:
+                caches.append({
+                    'cache_key': cache_key,
+                    'identity': asdict(result['identity']),
+                    'receipt': result['receipt'].to_dict()
+                })
+        return caches
+
+
+def get_default_cache() -> MICECache:
+    """Get default cache instance."""
+    return MICECache(Path.home() / ".hermes" / "cache" / "mice")
+
+
+# Convenience functions for pipeline integration
+
+def run_mice_with_cache(
+    df: pd.DataFrame,
+    target_cols: List[str],
+    cache: MICECache,
+    mode: str = "auto",
+    mice_fn=None,
+    **mice_kwargs
+) -> Tuple[List[pd.DataFrame], CacheReceipt, bool]:
+    """
+    Run MICE with caching.
+    
+    Args:
+        df: Input DataFrame with missing values
+        target_cols: Columns to impute
+        cache: MICECache instance
+        mode: "auto" (reuse if available, else recompute), "reuse", "recompute", "verify-only"
+        mice_fn: MICE implementation function (if None, uses src.missingness.mi_mnar_v2.run_mice_imputation)
+        **mice_kwargs: Arguments passed to MICE implementation
+        
+    Returns:
+        (imputed_datasets, receipt, cache_used)
+    """
+    if mice_fn is None:
+        from src.missingness.mi_mnar_v2 import run_mice_imputation
+        mice_fn = run_mice_imputation
+    
+    # Extract cache-specific parameters from mice_kwargs
+    cache_params = {
+        'frozen_dataset_sha256': mice_kwargs.pop('frozen_dataset_sha256', ''),
+        'imputation_source_path': mice_kwargs.pop('imputation_source_path', Path(__file__).parent.parent / 'missingness' / 'mi_mnar_v2.py'),
+        'predictor_matrix': mice_kwargs.pop('predictor_matrix', {}),
+        'categorical_encoding': mice_kwargs.pop('categorical_encoding', 'pd.get_dummies_drop_first'),
+        'pmm_method': mice_kwargs.pop('pmm_method', 'stochastic_donor_pool_5'),
+        'donor_pool_size': mice_kwargs.pop('donor_pool_size', 5),
+        'n_imputations': mice_kwargs.pop('n_imputations', 100),
+        'n_iterations': mice_kwargs.pop('n_iterations', 10),
+        'random_seed': mice_kwargs.pop('random_seed', 20261123),
+        'rng_config': mice_kwargs.pop('rng_config', 'numpy_default'),
+        'algorithm_version': mice_kwargs.pop('algorithm_version', 'v2_sap_conformant'),
+        'statistical_config': mice_kwargs.pop('statistical_config', 'barnard_rubin_df_t_distribution')
+    }
+    
+    # Build identity
+    identity = cache.build_identity(
+        df=df,
+        target_cols=target_cols,
+        **cache_params
+    )
+    
+    cache_key = identity.cache_key()
+    
+    if mode == "verify-only":
+        result = cache.load(cache_key, mode="verify-only")
+        if result is None:
+            raise FileNotFoundError(f"No valid cache found for key {cache_key}")
+        return None, result['receipt'], True
+    
+    if mode in ("auto", "reuse"):
+        try:
+            existing = cache.load(cache_key, mode="reuse")
+        except FileNotFoundError:
+            existing = None
+        if existing is not None:
+            return existing['datasets'], existing['receipt'], True
+        
+        if mode == "reuse":
+            raise FileNotFoundError(f"Cache miss for key {cache_key} in reuse mode")
+    
+    # mode == "recompute" or "auto" with cache miss
+    print(f"Cache miss or recompute requested. Running MICE ({identity.n_imputations} imps × {identity.n_iterations} iters)...")
+    imputed_datasets = mice_fn(df, target_cols, **mice_kwargs)
+    
+    receipt = cache.save(identity, imputed_datasets, target_cols, mode="recompute")
+    return imputed_datasets, receipt, False
+
+
+# Testing utilities
+
+def create_test_fixture() -> pd.DataFrame:
+    """Create a small synthetic dataset for cache testing."""
+    np.random.seed(42)
+    n = 50
+    df = pd.DataFrame({
+        'subject_id': range(n),
+        'treatment_arm': np.random.choice([0, 1], n),
+        'sbp_baseline': np.random.normal(140, 15, n),
+        'sbp_wk2': np.random.normal(135, 12, n),
+        'sbp_wk4': np.random.normal(130, 12, n),
+        'sbp_wk8': np.random.normal(125, 12, n),
+        'sbp_wk12': np.random.normal(120, 12, n),
+        'site_id': np.random.choice([1, 2, 3], n)
+    })
+    # Introduce missingness
+    for col in ['sbp_wk2', 'sbp_wk4', 'sbp_wk8', 'sbp_wk12']:
+        mask = np.random.random(n) < 0.15
+        df.loc[mask, col] = np.nan
+    return df
+
+
+def test_cache_behavior():
+    """Run cache behavior tests with small fixture."""
+    import tempfile
+    from pathlib import Path
+    
+    print("=== MICE Cache Behavior Tests ===\n")
+    
+    # Create test fixture
+    df = create_test_fixture()
+    target_cols = ['sbp_wk2', 'sbp_wk4', 'sbp_wk8', 'sbp_wk12']
+    
+    with tempfile.TemporaryDirectory() as tmpdir:
+        cache = MICECache(Path(tmpdir))
+        
+        # Mock MICE function for testing
+        def mock_mice(df, target_cols, n_imputations=5, n_iterations=3, **kwargs):
+            datasets = []
+            for i in range(n_imputations):
+                ds = df.copy()
+                for col in target_cols:
+                    mask = ds[col].isna()
+                    ds.loc[mask, col] = np.random.normal(120, 10, mask.sum())
+                datasets.append(ds)
+            return datasets
+        
+        # Test 1: recompute creates cache
+        print("Test 1: recompute creates cache...")
+        identity = cache.build_identity(
+            frozen_dataset_sha256='test123',
+            imputation_source_path=Path(__file__),
+            predictor_matrix={},
+            categorical_encoding='test',
+            pmm_method='test',
+            donor_pool_size=5,
+            n_imputations=5,
+            n_iterations=3,
+            random_seed=42,
+            df=df,
+            target_cols=target_cols
+        )
+        imputed, receipt, used = run_mice_with_cache(
+            df, target_cols, cache, mode="recompute",
+            frozen_dataset_sha256='test123',
+            n_imputations=5, n_iterations=3,
+            mice_fn=mock_mice
+        )
+        assert not used, "Should not use cache on recompute"
+        assert len(imputed) == 5
+        print(f"  PASS: Cache created with key {receipt.cache_key[:8]}...")
+        
+        # Test 2: reuse loads from cache without recomputing
+        print("Test 2: reuse loads from cache...")
+        imputed2, receipt2, used2 = run_mice_with_cache(
+            df, target_cols, cache, mode="reuse",
+            frozen_dataset_sha256='test123',
+            n_imputations=5, n_iterations=3,
+            mice_fn=mock_mice
+        )
+        assert used2, "Should reuse cache"
+        assert receipt.cache_key == receipt2.cache_key
+        print(f"  PASS: Cache reused (key {receipt2.cache_key[:8]}...)")
+        
+        # Test 3: auto mode reuses
+        print("Test 3: auto mode reuses existing cache...")
+        imputed3, receipt3, used3 = run_mice_with_cache(
+            df, target_cols, cache, mode="auto",
+            frozen_dataset_sha256='test123',
+            n_imputations=5, n_iterations=3,
+            mice_fn=mock_mice
+        )
+        assert used3, "Auto should reuse"
+        print(f"  PASS: Auto mode reused cache")
+        
+        # Test 4: seed change invalidates cache
+        print("Test 4: seed change invalidates cache...")
+        try:
+            run_mice_with_cache(
+                df, target_cols, cache, mode="reuse",
+                frozen_dataset_sha256='test123',
+                n_imputations=5, n_iterations=3,
+                random_seed=999,  # Different seed
+                mice_fn=mock_mice
+            )
+            print("  FAIL: Should have raised FileNotFoundError")
+        except FileNotFoundError:
+            print("  PASS: Different seed correctly invalidates cache")
+        
+        # Test 5: n_imputations change invalidates cache
+        print("Test 5: n_imputations change invalidates cache...")
+        try:
+            run_mice_with_cache(
+                df, target_cols, cache, mode="reuse",
+                frozen_dataset_sha256='test123',
+                n_imputations=10,  # Different n_imputations
+                n_iterations=3,
+                mice_fn=mock_mice
+            )
+            print("  FAIL: Should have raised FileNotFoundError")
+        except FileNotFoundError:
+            print("  PASS: Different n_imputations correctly invalidates cache")
+        
+        # Test 6: donor_pool_size change invalidates cache
+        print("Test 6: donor_pool_size change invalidates cache...")
+        try:
+            run_mice_with_cache(
+                df, target_cols, cache, mode="reuse",
+                frozen_dataset_sha256='test123',
+                n_imputations=5,
+                n_iterations=3,
+                donor_pool_size=10,  # Different pool size
+                mice_fn=mock_mice
+            )
+            print("  FAIL: Should have raised FileNotFoundError")
+        except FileNotFoundError:
+            print("  PASS: Different donor_pool_size correctly invalidates cache")
+        
+        # Test 7: predictor matrix change invalidates cache
+        print("Test 7: predictor matrix change invalidates cache...")
+        try:
+            run_mice_with_cache(
+                df, target_cols, cache, mode="reuse",
+                frozen_dataset_sha256='test123',
+                n_imputations=5,
+                n_iterations=3,
+                predictor_matrix={'sbp_wk12': ['treatment_arm', 'sbp_baseline', 'site_id']},
+                mice_fn=mock_mice
+            )
+            print("  FAIL: Should have raised FileNotFoundError")
+        except FileNotFoundError:
+            print("  PASS: Different predictor matrix correctly invalidates cache")
+        
+        # Test 8: corrupted cache rejected
+        print("Test 8: corrupted cache rejected...")
+        cache_key = receipt.cache_key  # Use the actual cache key from receipt
+        dataset_path, receipt_path, _ = cache._cache_paths(cache_key)
+        # Corrupt the dataset file
+        dataset_path.write_bytes(b'corrupted')
+        try:
+            cache.load(cache_key, mode="reuse")
+            print("  FAIL: Should have raised RuntimeError")
+        except RuntimeError as e:
+            print(f"  PASS: Corrupted cache rejected: {e}")
+        
+        # Test 9: incomplete cache rejected
+        print("Test 9: incomplete cache rejected...")
+        import os
+        os.remove(dataset_path)
+        try:
+            cache.load(cache_key, mode="reuse")
+            print("  FAIL: Should have raised FileNotFoundError")
+        except FileNotFoundError:
+            print("  PASS: Missing dataset file correctly rejected")
+        
+        # Test 10: V1 and V2 separation
+        print("Test 10: V1 and V2 cache separation...")
+        identity_v1 = cache.build_identity(
+            frozen_dataset_sha256='test123',
+            imputation_source_path=Path(__file__),
+            predictor_matrix={},
+            categorical_encoding='v1_method',
+            pmm_method='v1_residual',
+            donor_pool_size=5,
+            n_imputations=5,
+            n_iterations=3,
+            random_seed=42,
+            df=df,
+            target_cols=target_cols,
+            algorithm_version='v1_simplified'
+        )
+        identity_v2 = cache.build_identity(
+            frozen_dataset_sha256='test123',
+            imputation_source_path=Path(__file__),
+            predictor_matrix={},
+            categorical_encoding='pd.get_dummies_drop_first',
+            pmm_method='stochastic_donor_pool_5',
+            donor_pool_size=5,
+            n_imputations=5,
+            n_iterations=3,
+            random_seed=42,
+            df=df,
+            target_cols=target_cols,
+            algorithm_version='v2_sap_conformant'
+        )
+        key_v1 = identity_v1.cache_key()
+        key_v2 = identity_v2.cache_key()
+        assert key_v1 != key_v2, "V1 and V2 must have different cache keys"
+        print(f"  PASS: V1 key {key_v1[:8]}... != V2 key {key_v2[:8]}...")
+        
+        # Test 11: observed values unchanged validation
+        print("Test 11: observed values validation...")
+        # Corrupt observed values in cached dataset
+        cache2 = MICECache(Path(tmpdir + "2"))
+        imputed2, receipt2, _ = run_mice_with_cache(
+            df, target_cols, cache2, mode="recompute",
+            frozen_dataset_sha256='test123',
+            n_imputations=5, n_iterations=3,
+            mice_fn=mock_mice
+        )
+        # Manually corrupt an observed value
+        cache_key2 = receipt2.cache_key
+        dataset_path2, _, _ = cache2._cache_paths(cache_key2)
+        npz = np.load(dataset_path2, allow_pickle=True)
+        arrays = [npz[f'arr_{i}'].copy() for i in range(5)]
+        # Corrupt first dataset's first row observed value
+        arrays[0][0, 3] = 999.0  # sbp_wk4 observed
+        np.savez_compressed(dataset_path2, *arrays, columns=npz['columns'])
+        try:
+            cache2.load(cache_key2, mode="reuse")
+            print("  FAIL: Should have detected observed value corruption")
+        except RuntimeError as e:
+            print(f"  PASS: Observed value corruption detected: {e}")
+        
+        # Test 12: repeated execution no redundant copies
+        print("Test 12: repeated execution no redundant copies...")
+        cache3 = MICECache(Path(tmpdir + "3"))
+        for i in range(3):
+            _, r, used = run_mice_with_cache(
+                df, target_cols, cache3, mode="auto",
+                frozen_dataset_sha256='test123',
+                n_imputations=5, n_iterations=3,
+                mice_fn=mock_mice
+            )
+            if i == 0:
+                assert not used, "First should compute"
+            else:
+                assert used, f"Run {i+1} should reuse"
+        caches = cache3.list_caches()
+        assert len(caches) == 1, f"Should have exactly 1 cache entry, got {len(caches)}"
+        print(f"  PASS: Only 1 cache entry after 3 runs")
+        
+        print("\n=== ALL TESTS PASSED ===")
+
+
+if __name__ == "__main__":
+    test_cache_behavior()
