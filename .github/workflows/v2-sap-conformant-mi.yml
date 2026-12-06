@@ -97,7 +97,8 @@ jobs:
         or_ci_low = resp['odds_ratio']['ci_95'][0]
         or_ci_high = resp['odds_ratio']['ci_95'][1]
         assert or_ci_low > 1.0, f'Responder OR CI does not exclude 1: [{or_ci_low:.3f}, {or_ci_high:.3f}]'
-        print(f'Responder OR: {resp["odds_ratio"]["estimate"]:.3f} [{or_ci_low:.3f}, {or_ci_high:.3f}]')
+        or_est = resp['odds_ratio']['estimate']
+        print('Responder OR: {:.3f} [{:.3f}, {:.3f}]'.format(or_est, or_ci_low, or_ci_high))
 
         # Fixed-sequence gates
         gates = sec['multiplicity']['stages']
