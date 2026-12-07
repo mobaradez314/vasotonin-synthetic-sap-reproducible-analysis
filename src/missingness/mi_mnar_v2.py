@@ -598,15 +598,20 @@ def run_mar_mi_v2(df: pd.DataFrame, n_imputations: int = 100, n_iterations: int 
         
         # Try to load from cache
         cache_used = False
+        cached_diagnostics = None
         if cache_mode in ("auto", "reuse"):
             try:
                 cached = cache.load(cache_key, mode="reuse")
                 if cached is not None:
                     imputed_datasets = cached['datasets']
                     receipt = cached['receipt']
+                    cached_diagnostics = cached.get('diagnostics')
                     print(f"  Reused cached imputations (key: {receipt.cache_key[:8]}...)")
                     cache_used = True
-            except FileNotFoundError:
+            except (FileNotFoundError, RuntimeError) as e:
+                # Treat any cache validation failure as cache miss
+                if cache_mode == "reuse":
+                    raise
                 cache_used = False
         
         if not cache_used:
@@ -616,11 +621,15 @@ def run_mar_mi_v2(df: pd.DataFrame, n_imputations: int = 100, n_iterations: int 
             
             # Save to cache
             if cache_mode != "verify-only":
-                receipt = cache.save(identity, imputed_datasets, target_cols, mode="recompute")
+                receipt = cache.save(identity, imputed_datasets, target_cols, mode="recompute", diagnostics=diagnostics)
                 print(f"  Cached with key: {receipt.cache_key[:8]}...")
         else:
-            # Still need diagnostics even if cached
-            _, diagnostics = run_mice_imputation(df, config)
+            # Use cached diagnostics, no recomputation
+            diagnostics = cached_diagnostics
+            if diagnostics is None:
+                # Fallback: compute diagnostics if not cached (should not happen with new caches)
+                print("  Warning: cached diagnostics not available, computing...")
+                _, diagnostics = run_mice_imputation(df, config)
     else:
         # Run MICE without caching
         imputed_datasets, diagnostics = run_mice_imputation(df, config)

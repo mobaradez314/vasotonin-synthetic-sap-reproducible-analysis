@@ -112,13 +112,13 @@ for (var in c("sbp_wk12", "dbp_wk12")) {
 
 # V2 comparison
 cat("\n=== Comparison ===\n")
-cat("V2 Python:   -3.308 mmHg (SE 1.046), 95% CI [-5.358, -1.257], df=30098, FMI=0.0574\n")
+cat("V2 Python:   -3.286 mmHg (SE 1.059), 95% CI [-5.362, -1.211], df=17878, FMI=0.0744\n")
 if (nrow(treat_row) > 0) {
   cat(sprintf("R mice:      %.3f mmHg (SE %.3f), 95%% CI [%.3f, %.3f], df=%.1f, FMI=%.4f\n",
        treat_row$estimate, treat_row$std.error, treat_row$conf.low, treat_row$conf.high, 
        treat_row$df, treat_fmi))
   cat(sprintf("Difference:  %.3f mmHg (%.1f%% relative)\n", 
-       abs(-3.308 - treat_row$estimate), abs(-3.308 - treat_row$estimate) / abs(treat_row$estimate) * 100))
+       abs(-3.286 - treat_row$estimate), abs(-3.286 - treat_row$estimate) / abs(treat_row$estimate) * 100))
 }
 
 cat("\n=== Validation Complete ===\n")

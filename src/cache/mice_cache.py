@@ -55,6 +55,8 @@ class CacheReceipt:
     imputed_values_hash: str
     timestamp_utc: str
     writer_pid: int
+    # Convergence diagnostics (serializable)
+    convergence_diagnostics: Optional[Dict[str, Any]] = None
 
     def to_dict(self) -> Dict[str, Any]:
         return {
@@ -66,7 +68,8 @@ class CacheReceipt:
             'observed_values_hash': self.observed_values_hash,
             'imputed_values_hash': self.imputed_values_hash,
             'timestamp_utc': self.timestamp_utc,
-            'writer_pid': self.writer_pid
+            'writer_pid': self.writer_pid,
+            'convergence_diagnostics': self.convergence_diagnostics
         }
 
     @classmethod
@@ -80,7 +83,8 @@ class CacheReceipt:
             observed_values_hash=d['observed_values_hash'],
             imputed_values_hash=d['imputed_values_hash'],
             timestamp_utc=d['timestamp_utc'],
-            writer_pid=d['writer_pid']
+            writer_pid=d['writer_pid'],
+            convergence_diagnostics=d.get('convergence_diagnostics')
         )
 
 
@@ -119,14 +123,14 @@ class MICECache:
     def _compute_observed_values_hash(self, datasets: List[pd.DataFrame], target_cols: List[str]) -> str:
         """Hash all observed (non-imputed) values across datasets - should be identical."""
         # Use first dataset as reference since observed values should be identical
-        obs = datasets[0][target_cols].where(datasets[0][target_cols].notna()).values.tobytes()
+        obs = np.ascontiguousarray(datasets[0][target_cols].where(datasets[0][target_cols].notna()).values).tobytes()
         return hashlib.sha256(obs).hexdigest()[:16]
     
     def _compute_imputed_values_hash(self, datasets: List[pd.DataFrame], target_cols: List[str]) -> str:
         """Hash all imputed values across all datasets."""
         imputed_bytes = b''
         for ds in datasets:
-            imputed = ds[target_cols].where(ds[target_cols].notna() & datasets[0][target_cols].isna()).values.tobytes()
+            imputed = np.ascontiguousarray(ds[target_cols].where(ds[target_cols].notna() & datasets[0][target_cols].isna()).values).tobytes()
             imputed_bytes += imputed
         return hashlib.sha256(imputed_bytes).hexdigest()[:16]
     
@@ -226,7 +230,8 @@ class MICECache:
         identity: CacheIdentity,
         imputed_datasets: List[pd.DataFrame],
         target_cols: List[str],
-        mode: str = "recompute"
+        mode: str = "recompute",
+        diagnostics: Optional[ConvergenceDiagnostics] = None
     ) -> CacheReceipt:
         """
         Atomically save completed imputed datasets with receipt.
@@ -236,6 +241,7 @@ class MICECache:
             imputed_datasets: List of completed imputed DataFrames (length = n_imputations)
             target_cols: Columns that were imputed
             mode: Must be "recompute" for saving
+            diagnostics: Optional ConvergenceDiagnostics to persist
             
         Returns:
             CacheReceipt with provenance
@@ -254,8 +260,8 @@ class MICECache:
             existing = self.load(cache_key, mode="verify-only")
             if existing is not None:
                 # Verify identity matches
-                if existing.identity == identity:
-                    return existing.receipt
+                if existing['identity'] == identity:
+                    return existing['receipt']
                 else:
                     raise RuntimeError(f"Cache key collision with different identity: {cache_key}")
         
@@ -273,24 +279,45 @@ class MICECache:
             
             # Prepare dataset hashes
             dataset_shapes = [(ds.shape[0], ds.shape[1]) for ds in imputed_datasets]
-            # Hash using the raw array data for consistency with loading
+            # Hash using the raw array data for consistency with loading - column by column
             dataset_hashes = []
             for ds in imputed_datasets:
-                arr = ds.values
-                dataset_hashes.append(hashlib.sha256(arr.tobytes()).hexdigest()[:16])
+                # Hash each column separately and concatenate bytes
+                raw_bytes = b''
+                for col in ds.columns:
+                    col_arr = ds[col].values
+                    raw_bytes += np.ascontiguousarray(col_arr).tobytes()
+                dataset_hashes.append(hashlib.sha256(raw_bytes).hexdigest()[:16])
             
             observed_hash = self._compute_observed_values_hash(imputed_datasets, target_cols)
             imputed_hash = self._compute_imputed_values_hash(imputed_datasets, target_cols)
             
             # Save datasets atomically using temporary file + rename
             temp_dataset_path = dataset_path.with_suffix('.tmp.npz')
-            # Save full DataFrame info for exact reconstruction
+            # Save full DataFrame info for exact reconstruction - column by column to avoid object dtype
             datasets_data = {}
             for i, ds in enumerate(imputed_datasets):
-                datasets_data[f'arr_{i}'] = ds.values
-                datasets_data[f'index_{i}'] = np.array(ds.index, dtype=object)
-                datasets_data[f'columns_{i}'] = np.array(ds.columns, dtype=object)
-                datasets_data[f'dtypes_{i}'] = np.array([str(dt) for dt in ds.dtypes], dtype=object)
+                # Store index as int64 (RangeIndex compatible)
+                if isinstance(ds.index, pd.RangeIndex):
+                    datasets_data[f'index_{i}'] = np.array([ds.index.start, ds.index.stop, ds.index.step], dtype=np.int64)
+                    datasets_data[f'index_type_{i}'] = np.array(['range'], dtype='<U10')
+                else:
+                    datasets_data[f'index_{i}'] = np.array(ds.index.values, dtype=np.int64)
+                    datasets_data[f'index_type_{i}'] = np.array(['array'], dtype='<U10')
+                # Store columns as unicode string array (not object)
+                datasets_data[f'columns_{i}'] = np.array(ds.columns.values, dtype='<U64')
+                # Store dtypes as unicode string array
+                datasets_data[f'dtypes_{i}'] = np.array([str(dt) for dt in ds.dtypes], dtype='<U32')
+                # Store each column as separate array with proper dtype
+                for col in ds.columns:
+                    col_data = ds[col].values
+                    # Ensure C-contiguous and proper dtype
+                    if col_data.dtype.kind in ('i', 'u', 'f'):
+                        # Numeric columns - ensure proper dtype
+                        datasets_data[f'col_{i}_{col}'] = np.ascontiguousarray(col_data)
+                    else:
+                        # String/object columns - save as unicode array
+                        datasets_data[f'col_{i}_{col}'] = np.array(col_data, dtype='<U64')
             np.savez_compressed(
                 str(temp_dataset_path),
                 **datasets_data
@@ -298,6 +325,28 @@ class MICECache:
             # Ensure parent directory exists
             temp_dataset_path.parent.mkdir(parents=True, exist_ok=True)
             temp_dataset_path.rename(dataset_path)
+            
+            # Recompute dataset hashes from what was actually saved to npz (post-serialization)
+            # This ensures hash matches what load() will compute from the npz file
+            for i in range(len(imputed_datasets)):
+                columns = datasets_data[f'columns_{i}'].tolist()
+                raw_bytes = b''
+                for col in columns:
+                    col_arr = datasets_data[f'col_{i}_{col}']
+                    raw_bytes += np.ascontiguousarray(col_arr).tobytes()
+                dataset_hashes[i] = hashlib.sha256(raw_bytes).hexdigest()[:16]
+            
+            # Serialize convergence diagnostics
+            diagnostics_dict = None
+            if diagnostics is not None:
+                diagnostics_dict = {
+                    'trace_means': diagnostics.trace_means,
+                    'trace_vars': diagnostics.trace_vars,
+                    'r_hat': diagnostics.r_hat,
+                    'monte_carlo_error': diagnostics.monte_carlo_error,
+                    'between_chain_var': diagnostics.between_chain_var,
+                    'within_chain_var': diagnostics.within_chain_var
+                }
             
             # Create receipt
             from datetime import datetime
@@ -310,7 +359,8 @@ class MICECache:
                 observed_values_hash=observed_hash,
                 imputed_values_hash=imputed_hash,
                 timestamp_utc=datetime.utcnow().isoformat() + 'Z',
-                writer_pid=os.getpid()
+                writer_pid=os.getpid(),
+                convergence_diagnostics=diagnostics_dict
             )
             
             # Save receipt atomically
@@ -352,16 +402,25 @@ class MICECache:
                 return None
             
             # Load datasets
-            npz = np.load(dataset_path, allow_pickle=True)
+            npz = np.load(dataset_path)
             n_datasets = receipt.n_datasets
             
             datasets = []
             for i in range(n_datasets):
-                arr = npz[f'arr_{i}']
-                index = npz[f'index_{i}'].tolist()
+                index_type = npz[f'index_type_{i}'].item()
+                if index_type == 'range':
+                    index_data = npz[f'index_{i}']
+                    index = pd.RangeIndex(start=int(index_data[0]), stop=int(index_data[1]), step=int(index_data[2]))
+                else:
+                    index = pd.Index(npz[f'index_{i}'].astype(np.int64))
                 columns = npz[f'columns_{i}'].tolist()
                 dtypes = npz[f'dtypes_{i}'].tolist()
-                ds = pd.DataFrame(arr, index=index, columns=columns)
+                # Reconstruct DataFrame column by column
+                col_data = {}
+                for col in columns:
+                    col_arr = npz[f'col_{i}_{col}']
+                    col_data[col] = col_arr
+                ds = pd.DataFrame(col_data, index=index, columns=columns)
                 # Restore dtypes
                 for col, dtype_str in zip(columns, dtypes):
                     if 'int' in dtype_str:
@@ -374,9 +433,13 @@ class MICECache:
             
             # Validate dataset hashes using raw saved arrays (before dtype restoration)
             for i, (ds, expected_hash) in enumerate(zip(datasets, receipt.dataset_hashes)):
-                # Hash the raw array from npz (same as what was saved)
-                raw_arr = npz[f'arr_{i}']
-                actual_hash = hashlib.sha256(raw_arr.tobytes()).hexdigest()[:16]
+                # Hash the raw array from npz - reconstruct from column data to match save format
+                columns = npz[f'columns_{i}'].tolist()
+                raw_bytes = b''
+                for col in columns:
+                    col_arr = npz[f'col_{i}_{col}']
+                    raw_bytes += np.ascontiguousarray(col_arr).tobytes()
+                actual_hash = hashlib.sha256(raw_bytes).hexdigest()[:16]
                 if actual_hash != expected_hash:
                     if mode == "reuse":
                         raise RuntimeError(f"Dataset {i} hash mismatch: {actual_hash} != {expected_hash}")
@@ -395,13 +458,28 @@ class MICECache:
                 return {
                     'receipt': receipt,
                     'identity': receipt.identity,
-                    'datasets': None  # Don't load full data for verify-only
+                    'datasets': None,  # Don't load full data for verify-only
+                    'diagnostics': receipt.convergence_diagnostics
                 }
+            
+            # Reconstruct ConvergenceDiagnostics from receipt if available
+            diagnostics = None
+            if receipt.convergence_diagnostics:
+                from src.missingness.mi_mnar_v2 import ConvergenceDiagnostics
+                diagnostics = ConvergenceDiagnostics(
+                    trace_means=receipt.convergence_diagnostics.get('trace_means', {}),
+                    trace_vars=receipt.convergence_diagnostics.get('trace_vars', {}),
+                    r_hat=receipt.convergence_diagnostics.get('r_hat', {}),
+                    monte_carlo_error=receipt.convergence_diagnostics.get('monte_carlo_error', {}),
+                    between_chain_var=receipt.convergence_diagnostics.get('between_chain_var', {}),
+                    within_chain_var=receipt.convergence_diagnostics.get('within_chain_var', {})
+                )
             
             return {
                 'datasets': datasets,
                 'receipt': receipt,
-                'identity': receipt.identity
+                'identity': receipt.identity,
+                'diagnostics': diagnostics
             }
             
         except Exception as e:
@@ -448,7 +526,7 @@ def run_mice_with_cache(
     mode: str = "auto",
     mice_fn=None,
     **mice_kwargs
-) -> Tuple[List[pd.DataFrame], CacheReceipt, bool]:
+) -> Tuple[List[pd.DataFrame], CacheReceipt, bool, Optional[Any]]:
     """
     Run MICE with caching.
     
@@ -461,7 +539,7 @@ def run_mice_with_cache(
         **mice_kwargs: Arguments passed to MICE implementation
         
     Returns:
-        (imputed_datasets, receipt, cache_used)
+        (imputed_datasets, receipt, cache_used, diagnostics)
     """
     if mice_fn is None:
         from src.missingness.mi_mnar_v2 import run_mice_imputation
@@ -496,7 +574,7 @@ def run_mice_with_cache(
         result = cache.load(cache_key, mode="verify-only")
         if result is None:
             raise FileNotFoundError(f"No valid cache found for key {cache_key}")
-        return None, result['receipt'], True
+        return None, result['receipt'], True, result.get('diagnostics')
     
     if mode in ("auto", "reuse"):
         try:
@@ -504,17 +582,17 @@ def run_mice_with_cache(
         except FileNotFoundError:
             existing = None
         if existing is not None:
-            return existing['datasets'], existing['receipt'], True
+            return existing['datasets'], existing['receipt'], True, existing.get('diagnostics')
         
         if mode == "reuse":
             raise FileNotFoundError(f"Cache miss for key {cache_key} in reuse mode")
     
     # mode == "recompute" or "auto" with cache miss
     print(f"Cache miss or recompute requested. Running MICE ({identity.n_imputations} imps × {identity.n_iterations} iters)...")
-    imputed_datasets = mice_fn(df, target_cols, **mice_kwargs)
+    imputed_datasets, diagnostics = mice_fn(df, target_cols, **mice_kwargs)
     
-    receipt = cache.save(identity, imputed_datasets, target_cols, mode="recompute")
-    return imputed_datasets, receipt, False
+    receipt = cache.save(identity, imputed_datasets, target_cols, mode="recompute", diagnostics=diagnostics)
+    return imputed_datasets, receipt, False, diagnostics
 
 
 # Testing utilities
@@ -551,6 +629,17 @@ def test_cache_behavior():
     df = create_test_fixture()
     target_cols = ['sbp_wk2', 'sbp_wk4', 'sbp_wk8', 'sbp_wk12']
     
+    # Create a mock ConvergenceDiagnostics
+    from src.missingness.mi_mnar_v2 import ConvergenceDiagnostics
+    mock_diagnostics = ConvergenceDiagnostics(
+        trace_means={'sbp_wk12': [[120.0]*3]*5},
+        trace_vars={'sbp_wk12': [[1.0]*3]*5},
+        r_hat={'sbp_wk12': 1.01},
+        monte_carlo_error={'sbp_wk12': 0.01},
+        between_chain_var={'sbp_wk12': 0.1},
+        within_chain_var={'sbp_wk12': 1.0}
+    )
+    
     with tempfile.TemporaryDirectory() as tmpdir:
         cache = MICECache(Path(tmpdir))
         
@@ -563,7 +652,7 @@ def test_cache_behavior():
                     mask = ds[col].isna()
                     ds.loc[mask, col] = np.random.normal(120, 10, mask.sum())
                 datasets.append(ds)
-            return datasets
+            return datasets, mock_diagnostics
         
         # Test 1: recompute creates cache
         print("Test 1: recompute creates cache...")
@@ -580,7 +669,7 @@ def test_cache_behavior():
             df=df,
             target_cols=target_cols
         )
-        imputed, receipt, used = run_mice_with_cache(
+        imputed, receipt, used, _ = run_mice_with_cache(
             df, target_cols, cache, mode="recompute",
             frozen_dataset_sha256='test123',
             n_imputations=5, n_iterations=3,
@@ -592,7 +681,7 @@ def test_cache_behavior():
         
         # Test 2: reuse loads from cache without recomputing
         print("Test 2: reuse loads from cache...")
-        imputed2, receipt2, used2 = run_mice_with_cache(
+        imputed2, receipt2, used2, _ = run_mice_with_cache(
             df, target_cols, cache, mode="reuse",
             frozen_dataset_sha256='test123',
             n_imputations=5, n_iterations=3,
@@ -604,7 +693,7 @@ def test_cache_behavior():
         
         # Test 3: auto mode reuses
         print("Test 3: auto mode reuses existing cache...")
-        imputed3, receipt3, used3 = run_mice_with_cache(
+        imputed3, receipt3, used3, _ = run_mice_with_cache(
             df, target_cols, cache, mode="auto",
             frozen_dataset_sha256='test123',
             n_imputations=5, n_iterations=3,
@@ -732,7 +821,7 @@ def test_cache_behavior():
         print("Test 11: observed values validation...")
         # Corrupt observed values in cached dataset
         cache2 = MICECache(Path(tmpdir + "2"))
-        imputed2, receipt2, _ = run_mice_with_cache(
+        imputed2, receipt2, _, _ = run_mice_with_cache(
             df, target_cols, cache2, mode="recompute",
             frozen_dataset_sha256='test123',
             n_imputations=5, n_iterations=3,
@@ -741,16 +830,19 @@ def test_cache_behavior():
         # Manually corrupt an observed value
         cache_key2 = receipt2.cache_key
         dataset_path2, _, _ = cache2._cache_paths(cache_key2)
-        npz = np.load(dataset_path2, allow_pickle=True)
-        # Reconstruct the save data with corruption
+        npz = np.load(dataset_path2)
+        # Reconstruct the save data with corruption - column by column
         save_data = {}
         for i in range(5):
-            arr = npz[f'arr_{i}'].copy()
-            # Corrupt first dataset's first row observed value (sbp_wk4 at column index 3)
-            if i == 0:
-                arr[0, 3] = 999.0
-            save_data[f'arr_{i}'] = arr
+            columns = npz[f'columns_{i}'].tolist()
+            for col in columns:
+                col_arr = npz[f'col_{i}_{col}'].copy()
+                # Corrupt first dataset's first row observed value (sbp_wk4 column)
+                if i == 0 and col == 'sbp_wk4':
+                    col_arr[0] = 999.0
+                save_data[f'col_{i}_{col}'] = col_arr
             save_data[f'index_{i}'] = npz[f'index_{i}']
+            save_data[f'index_type_{i}'] = npz[f'index_type_{i}']
             save_data[f'columns_{i}'] = npz[f'columns_{i}']
             save_data[f'dtypes_{i}'] = npz[f'dtypes_{i}']
         np.savez_compressed(dataset_path2, **save_data)
@@ -764,7 +856,7 @@ def test_cache_behavior():
         print("Test 12: repeated execution no redundant copies...")
         cache3 = MICECache(Path(tmpdir + "3"))
         for i in range(3):
-            _, r, used = run_mice_with_cache(
+            _, r, used, _ = run_mice_with_cache(
                 df, target_cols, cache3, mode="auto",
                 frozen_dataset_sha256='test123',
                 n_imputations=5, n_iterations=3,
