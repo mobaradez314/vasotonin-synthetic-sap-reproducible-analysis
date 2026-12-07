@@ -231,7 +231,7 @@ class MICECache:
         imputed_datasets: List[pd.DataFrame],
         target_cols: List[str],
         mode: str = "recompute",
-        diagnostics: Optional[ConvergenceDiagnostics] = None
+        diagnostics: Optional["ConvergenceDiagnostics"] = None
     ) -> CacheReceipt:
         """
         Atomically save completed imputed datasets with receipt.
