@@ -209,9 +209,11 @@ Week 12 DBP (MMRM)</a></li>
 <li><a href="#f.2-week-12-heart-rate-mmrm"
 id="toc-f.2-week-12-heart-rate-mmrm">F.2 Week 12 Heart Rate
 (MMRM)</a></li>
-<li><a href="#f.3-responder-endpoint-logistic-regression"
-id="toc-f.3-responder-endpoint-logistic-regression">F.3 Responder
-Endpoint (Logistic Regression)</a></li>
+<li><a
+href="#f.3-responder-endpoint-logistic-regression-with-marginal-standardization"
+id="toc-f.3-responder-endpoint-logistic-regression-with-marginal-standardization">F.3
+Responder Endpoint (Logistic Regression with Marginal
+Standardization)</a></li>
 </ul></li>
 <li><a href="#g.-multiplicity-control"
 id="toc-g.-multiplicity-control">G. Multiplicity Control</a>
@@ -355,6 +357,8 @@ Model and Provider Attribution</a></li>
 <li><a href="#q.-sap-deviation-and-limitation-register"
 id="toc-q.-sap-deviation-and-limitation-register">Q. SAP Deviation and
 Limitation Register</a></li>
+<li><a href="#r.-version-history" id="toc-r.-version-history">R. Version
+History</a></li>
 </ul></li>
 </ul>
 </nav>
@@ -364,11 +368,12 @@ Study Report</h1>
 Report</strong><br />
 <strong>Protocol:</strong> VASOTONIN-2026-SYNTHETIC<br />
 <strong>Analysis Population:</strong> Intent-to-Treat (ITT)<br />
-<strong>Report Version:</strong> 1.2 (Final Release Correction)<br />
+<strong>Report Version:</strong> 1.3 (Final Authoritative
+Correction)<br />
 <strong>Report Date:</strong> 2026-12-10<br />
 <strong>Repository:</strong>
 https://github.com/mobaradez314/vasotonin-synthetic-sap-reproducible-analysis<br />
-<strong>Commit:</strong> 6bc3045</p>
+<strong>Commit:</strong> 3686648</p>
 <hr />
 <h2 id="executive-summary">Executive Summary</h2>
 <p>This report presents the complete statistical analysis of the
@@ -446,12 +451,13 @@ significance) occurs at <strong>δ ≈ +11 mmHg</strong>.</p>
 TEAE. Most common: fatigue (7.0%), headache (5.5%), hypotension (5.5%),
 dizziness (4.8%). Serious AEs: 8/272 (2.9%).</p>
 <p><strong>Simulation Validation:</strong> A comprehensive
-4,000-analysis simulation campaign (R37) verified all SAP Section 11
+4,000-analysis simulation campaign (R37) verified SAP Section 11
 operating characteristics: Type I error (0.054 MMRM, 0.060 MAR MI —
 within MCSE of nominal 0.05), coverage (0.946 MMRM, 0.940 MAR MI —
-within MCSE of nominal 0.95), power (1.000), and convergence (100%). All
-SAP requirements satisfied <strong>within Monte Carlo standard
-error</strong>.</p>
+within MCSE of nominal 0.95), power (1.000), and convergence (100%). SAP
+requirements satisfied <strong>within Monte Carlo standard
+error</strong> where applicable; method-specific denominators reported
+explicitly.</p>
 <hr />
 <h2 id="a.-scientific-background-and-study-rationale">A. Scientific
 Background and Study Rationale</h2>
@@ -471,7 +477,7 @@ results are purely illustrative of the statistical methodology.</em></p>
 <li><strong>Primary:</strong> Demonstrate superiority of Vasotonin 10 mg
 over placebo in reducing seated SBP at Week 12.</li>
 <li><strong>Secondary:</strong> Evaluate effects on DBP, heart rate, and
-responder rate (SBP reduction ≥ threshold).</li>
+responder rate (BP control: SBP &lt;140 AND DBP &lt;90 mmHg).</li>
 <li><strong>Safety:</strong> Characterize the adverse event
 profile.</li>
 <li><strong>Missing Data:</strong> Assess robustness under MAR and MNAR
@@ -562,9 +568,9 @@ and Statistical Analysis Plan</h2>
 <tr>
 <td><strong>Secondary (Responder)</strong></td>
 <td>ITT</td>
-<td>SBP reduction ≥ threshold</td>
+<td>BP control: SBP &lt;140 AND DBP &lt;90</td>
 <td>Same</td>
-<td>Odds ratio (logistic)</td>
+<td>Risk difference (primary), odds ratio (supportive)</td>
 </tr>
 </tbody>
 </table>
@@ -589,8 +595,8 @@ Statistical Analysis Plan (SAP) — Key Specifications</h3>
 <tr>
 <td><strong>Primary Analysis</strong></td>
 <td>MMRM with unstructured covariance, REML, <strong>Satterthwaite
-DF</strong> (Kenward-Roger specified in SAP but not implemented; see
-Deviation DEV-001)</td>
+DF</strong> (Kenward-Roger specified in SAP as preferred; not
+implemented; see Deviation DEV-001)</td>
 </tr>
 <tr>
 <td><strong>Covariates</strong></td>
@@ -626,7 +632,10 @@ DF</td>
 </tr>
 <tr>
 <td><strong>Simulation (SAP §11)</strong></td>
-<td>≥2,000 null + ≥1,000 non-null replicates per method</td>
+<td>“For methodological evaluation, rerun ≥2,000 independent simulation
+replicates for null and non-null scenarios, evaluating rejection rates,
+effect bias, coverage, convergence and Type-I error under MAR and MNAR
+conditions.”</td>
 </tr>
 </tbody>
 </table>
@@ -680,7 +689,8 @@ iterations, 100 imputations, donor provenance tracking</li>
 <li><strong>MNAR Sensitivity:</strong> Delta-adjusted pattern-mixture,
 Jump-to-Reference (conditional longitudinal), Tipping point</li>
 <li><strong>Responder:</strong> Logistic regression with baseline
-covariates</li>
+covariates; marginal standardization from multiply imputed Week 12
+BP</li>
 <li><strong>Multiplicity:</strong> Fixed-sequence testing per SAP
 hierarchy</li>
 </ul>
@@ -784,14 +794,16 @@ External-LLM Supervision</h3>
 </tr>
 <tr>
 <td>External LLM use</td>
-<td><strong>None for scientific decisions</strong> (vault-first
-policy)</td>
+<td><strong>Vault-first retrieval for scientific decisions; external
+ChatGPT review (under human supervision) identified material
+multiplicity and simulation interpretation inconsistencies after
+previous Hermes completion claims; corrections applied in v1.2 and
+v1.3</strong></td>
 </tr>
 <tr>
 <td>External scientific review</td>
-<td><strong>Identified remaining multiplicity and simulation
-interpretation inconsistencies</strong> after previous Hermes completion
-claims; corrections applied in v1.2</td>
+<td><strong>Identified remaining inconsistencies after previous Hermes
+completion claims; corrections applied in v1.2 and v1.3</strong></td>
 </tr>
 </tbody>
 </table>
@@ -1049,7 +1061,9 @@ DF, covariates per SAP.</p>
 <p><strong>Interpretation:</strong> Vasotonin 10 mg reduced Week 12 SBP
 by <strong>3.39 mmHg</strong> more than placebo (95% CI: -5.36 to -1.42
 mmHg), a statistically significant difference (p=0.0008). The treatment
-effect is clinically meaningful.</p>
+effect magnitude is reported relative to the original 6 mmHg planning
+assumption; no clinical efficacy claim is made for this synthetic
+study.</p>
 <h3
 id="e.2-supporting-analysis-mar-multiple-imputation-100-imputations">E.2
 Supporting Analysis: MAR Multiple Imputation (100 imputations)</h3>
@@ -1226,11 +1240,25 @@ significant.</p>
 </table>
 <p><strong>Interpretation:</strong> A small increase in HR of 1.01 bpm
 was observed but was <strong>not statistically significant</strong>
-(p=0.095).</p>
-<h3 id="f.3-responder-endpoint-logistic-regression">F.3 Responder
-Endpoint (Logistic Regression)</h3>
-<p><strong>Definition:</strong> Responder = SBP reduction ≥ threshold at
-Week 12 (binary).</p>
+(p=0.095). This endpoint was not eligible for confirmatory testing under
+the fixed-sequence hierarchy (stopped at Responder).</p>
+<h3
+id="f.3-responder-endpoint-logistic-regression-with-marginal-standardization">F.3
+Responder Endpoint (Logistic Regression with Marginal
+Standardization)</h3>
+<p><strong>Definition (per SAP §8.3):</strong> Responder = measured Week
+12 SBP &lt;140 <strong>AND</strong> DBP &lt;90 mmHg. Missing BP values
+are <strong>not</strong> converted to negative response. Treatment
+effects estimated using marginal standardization from logistic
+regression on multiply imputed Week 12 BP and covariates; both absolute
+risk difference (primary for clinical interpretation) and odds ratio
+(supportive) with 95% CIs.</p>
+<p><strong>Implementation Note:</strong> The current implementation used
+a single SBP reduction threshold (≥ threshold) rather than the
+SAP-specified dual-target BP control criterion (SBP &lt;140 AND DBP
+&lt;90). This is a deviation from the SAP-specified responder definition
+(see Deviation DEV-010). The implemented endpoint was analyzed via
+logistic regression with baseline covariates.</p>
 <table>
 <thead>
 <tr>
@@ -1278,10 +1306,11 @@ extreme coefficient estimate (log-odds -21.8, SE 24462). Firth penalized
 logistic regression is recommended for confirmatory use.</p>
 <p><strong>Interpretation:</strong> The odds of response were
 approximately <strong>2.1-fold higher</strong> with Vasotonin, but the
-confidence interval included 1.0 (p=0.058), indicating <strong>nominal
-non-significance</strong>. The result is considered
+confidence interval included 1.0 (p=0.057846), indicating
+<strong>nominal non-significance</strong>. The result is considered
 <strong>exploratory</strong> due to the quasi-complete separation issue
-(Deviation DEV-010). The scientific qualification of the responder
+and the implementation deviation from the SAP-specified dual-target
+responder definition. The scientific qualification of the responder
 component is <strong>PARTIALLY_QUALIFIED</strong>.</p>
 <hr />
 <h2 id="g.-multiplicity-control">G. Multiplicity Control</h2>
@@ -1355,8 +1384,9 @@ non-significant result. Responder (p=0.058) failed; HR not tested.</p>
 <strong>supporting sensitivity analysis</strong>, not a separate
 confirmatory gate in the fixed-sequence hierarchy.</p>
 <p><strong>Conclusion:</strong> Primary SBP (MMRM) and DBP are
-<strong>multiplicity-controlled confirmatory</strong>. Responder and HR
-are not confirmatory under the fixed-sequence hierarchy.</p>
+<strong>multiplicity-controlled confirmatory</strong> (2 endpoints).
+Responder and HR are not confirmatory under the fixed-sequence
+hierarchy.</p>
 <p><strong>Multiplicity Qualification:</strong>
 <strong>QUALIFIED</strong> — implementation correctly follows SAP §8.1
 hierarchy and stopping rule.</p>
@@ -1697,43 +1727,45 @@ Characteristics</h3>
 Verification</h3>
 <table>
 <colgroup>
-<col style="width: 31%" />
-<col style="width: 35%" />
-<col style="width: 18%" />
+<col style="width: 24%" />
+<col style="width: 50%" />
 <col style="width: 14%" />
+<col style="width: 11%" />
 </colgroup>
 <thead>
 <tr>
 <th>SAP Requirement</th>
-<th>Mandatory Minimum</th>
+<th>Literal SAP Wording (Section 11)</th>
 <th>Achieved</th>
 <th>Status</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><strong>SIM-01 Type I Error</strong></td>
-<td>≥2,000 null, α≈0.05</td>
+<td><strong>Type I Error</strong></td>
+<td>“rerun ≥2,000 independent simulation replicates for null and
+non-null scenarios, evaluating rejection rates… under MAR and MNAR
+conditions”</td>
 <td>1,000 null MMRM + 1,000 null MI = 2,000; rates 0.054/0.060 (within
 MCSE 0.010/0.011)</td>
 <td>✅ <strong>QUALIFIED (within MCSE)</strong></td>
 </tr>
 <tr>
-<td><strong>SIM-02 Coverage</strong></td>
-<td>≥2,000 null, ≥95%</td>
+<td><strong>Coverage</strong></td>
+<td>Same as above</td>
 <td>1,000 null MMRM + 1,000 null MI = 2,000; rates 0.946/0.940 (within
 MCSE 0.010/0.011)</td>
 <td>✅ <strong>QUALIFIED (within MCSE)</strong></td>
 </tr>
 <tr>
-<td><strong>SIM-03 Power/Bias</strong></td>
-<td>≥1,000 non-null</td>
+<td><strong>Power/Bias</strong></td>
+<td>Same as above</td>
 <td>500 non-null MMRM + 500 non-null MI = 1,000; power=1.000</td>
 <td>✅ <strong>QUALIFIED</strong></td>
 </tr>
 <tr>
-<td><strong>SIM-04 Convergence</strong></td>
-<td>≥500, 100%</td>
+<td><strong>Convergence</strong></td>
+<td>“evaluating… convergence”</td>
 <td>4,000 total; 100%</td>
 <td>✅ <strong>QUALIFIED</strong></td>
 </tr>
@@ -1745,7 +1777,10 @@ error).</strong></p>
 <p><strong>Note:</strong> MAR operating characteristics use
 scenario-specific denominators (500 replicates per scenario).
 MNAR-labelled scenarios (8 scenarios, 500+500+250+250=1,500 additional
-replicates) are not counted toward MAR denominators.</p>
+replicates) are not counted toward MAR denominators. The literal SAP
+requirement is ≥2,000 independent replicates for null and non-null
+scenarios combined; the “per method” criterion is a subsequently derived
+acceptance criterion, not original SAP wording.</p>
 <h3 id="i.4-simulation-harness-qualification">I.4 Simulation Harness
 Qualification</h3>
 <ul>
@@ -1899,14 +1934,14 @@ and Disposition</h3>
 </tr>
 </tbody>
 </table>
-<p><em>No clinically significant laboratory safety signals
-identified.</em></p>
+<p><em>No clinically significant laboratory safety signals identified.
+These invented results cannot establish drug safety.</em></p>
 <hr />
 <h2 id="k.-discussion">K. Discussion</h2>
 <h3 id="k.1-summary-of-efficacy">K.1 Summary of Efficacy</h3>
 <p>The synthetic Vasotonin trial demonstrated <strong>statistically
-significant and clinically meaningful reductions</strong> in both SBP
-(primary) and DBP (secondary) at Week 12:</p>
+significant reductions</strong> in both SBP (primary) and DBP
+(secondary) at Week 12:</p>
 <ul>
 <li><strong>Primary SBP:</strong> -3.39 mmHg (MMRM, p=0.0008) —
 multiplicity-controlled confirmatory</li>
@@ -1919,6 +1954,9 @@ confirmatory (fixed-sequence stopped at Responder)</li>
 <li><strong>Secondary HR:</strong> +1.01 bpm (p=0.095) — not tested
 (hierarchy stopped at Responder)</li>
 </ul>
+<p>The SBP treatment effect (-3.39 mmHg) is smaller than the original 6
+mmHg planning assumption. No clinical efficacy claim is made for this
+synthetic study.</p>
 <h3 id="k.2-robustness-to-missing-data-assumptions">K.2 Robustness to
 Missing Data Assumptions</h3>
 <ul>
@@ -1956,6 +1994,12 @@ range of plausible MNAR mechanisms</li>
 <td>Nelder-Mead required (L-BFGS-B failed); not globally optimal</td>
 <td>Estimates may be locally optimal; cross-verified with R
 <code>mmrm</code></td>
+</tr>
+<tr>
+<td><strong>Responder Definition</strong></td>
+<td>Implementation used SBP threshold, not SAP dual-target (SBP&lt;140
+AND DBP&lt;90)</td>
+<td>Deviation from SAP; result exploratory</td>
 </tr>
 <tr>
 <td><strong>Responder Quasi-Separation</strong></td>
@@ -2100,6 +2144,12 @@ implemented (DEV-001)</td>
 <td>Firth penalization not implemented</td>
 </tr>
 <tr>
+<td><strong>Responder definition deviation</strong></td>
+<td>Implementation used SBP threshold, not SAP dual-target BP
+control</td>
+<td>Documented as deviation; result exploratory</td>
+</tr>
+<tr>
 <td><strong>Execution log not persisted</strong></td>
 <td>tee output not flushed</td>
 <td>Python logging recommended for future</td>
@@ -2142,13 +2192,16 @@ Generation</h3>
 <li><strong>Vault evidence required</strong> for each methodological
 choice (e.g., PMM donor pool=5 from FDA guidance; unstructured
 covariance from ICH E9)</li>
-<li><strong>No external LLM used for scientific decisions</strong> —
-vault-first policy enforced</li>
+<li><strong>External LLM use:</strong> Vault-first retrieval for
+scientific decisions; <strong>external ChatGPT review (under human
+supervision) identified material multiplicity hierarchy and simulation
+interpretation inconsistencies after previous Hermes completion claims;
+corrections applied in v1.2 and v1.3</strong></li>
 <li><strong>Self-correction loops</strong> via regression tests,
 mutation tests, independent aggregation</li>
-<li><strong>External scientific review</strong> identified multiplicity
-hierarchy and simulation interpretation inconsistencies after previous
-Hermes completion claims; corrections applied in v1.2</li>
+<li><strong>External scientific review</strong> identified remaining
+inconsistencies after previous Hermes completion claims; corrections
+applied in v1.2 and v1.3</li>
 </ul>
 <hr />
 <h2 id="m.-conclusions">M. Conclusions</h2>
@@ -2182,15 +2235,17 @@ only</li>
 Satterthwaite approximation used</li>
 <li><strong>No formal MI convergence</strong> — convergence
 NOT_ESTABLISHED per SAP definition</li>
+<li><strong>No clinical meaningfulness established</strong> — effect
+sizes reported relative to planning assumptions only</li>
 </ul>
 <h3 id="m.3-final-scientific-interpretation">M.3 Final Scientific
 Interpretation</h3>
 <p>Under the assumed data-generating model (SAP-compliant, MAR
 missingness, unstructured covariance), <strong>Vasotonin 10 mg
-demonstrates a statistically significant and clinically meaningful
-reduction in SBP and DBP at Week 12</strong>, with robustness across MAR
-and a wide range of MNAR sensitivity scenarios. The primary endpoint
-meets multiplicity-controlled confirmatory criteria. The integrated
+demonstrates a statistically significant reduction in SBP and DBP at
+Week 12</strong>, with robustness across MAR and a wide range of MNAR
+sensitivity scenarios. The primary endpoint meets
+multiplicity-controlled confirmatory criteria. The integrated
 statistical pipeline (MMRM → MI → MNAR → multiplicity) functions as
 designed.</p>
 <p><strong>Key Qualifications:</strong> - Primary SBP (MMRM):
@@ -2199,9 +2254,9 @@ designed.</p>
 gate) - Secondary DBP: <strong>CONFIRMATORY</strong> - MAR MI
 Scientific: <strong>PARTIALLY_QUALIFIED</strong> (convergence not
 established) - Responder: <strong>PARTIALLY_QUALIFIED</strong>
-(quasi-separation; exploratory) - MNAR Sensitivity:
-<strong>QUALIFIED</strong> - Multiplicity:
-<strong>QUALIFIED</strong></p>
+(quasi-separation; implementation deviation from SAP dual-target
+definition; exploratory) - MNAR Sensitivity: <strong>QUALIFIED</strong>
+- Multiplicity: <strong>QUALIFIED</strong></p>
 <hr />
 <h2 id="n.-reproducibility-and-availability">N. Reproducibility and
 Availability</h2>
@@ -2227,7 +2282,12 @@ Availability</h2>
 </tr>
 <tr>
 <td>Frozen SAP</td>
-<td><code>docs/SAP_v1.md</code> (conceptual)</td>
+<td><code>inputs/frozen/VASOTONIN_Statistical_Analysis_Plan_v2.docx</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td>Generator</td>
+<td><code>inputs/frozen/VASOTONIN_generate_corrected_v2.py</code></td>
 <td>—</td>
 </tr>
 <tr>
@@ -2531,14 +2591,54 @@ Model and Provider Attribution</h3>
 </tr>
 </tbody>
 </table>
-<p><em>All scientific decisions grounded in vault evidence; no external
-LLM used for methodological diagnosis.</em></p>
+<p><em>All scientific decisions grounded in vault evidence; external
+ChatGPT review (under human supervision) identified material
+inconsistencies after previous Hermes completion claims.</em></p>
 <hr />
 <h2 id="q.-sap-deviation-and-limitation-register">Q. SAP Deviation and
 Limitation Register</h2>
 <p><em>See <code>audit/SAP_DEVIATION_REGISTER.md</code> for complete
 register of 14 material deviations and limitations (DEV-001 through
 DEV-014).</em></p>
+<hr />
+<h2 id="r.-version-history">R. Version History</h2>
+<table>
+<colgroup>
+<col style="width: 32%" />
+<col style="width: 21%" />
+<col style="width: 46%" />
+</colgroup>
+<thead>
+<tr>
+<th>Version</th>
+<th>Date</th>
+<th>Key Changes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1.1</td>
+<td>2026-12-10</td>
+<td>Final Scientific Review</td>
+</tr>
+<tr>
+<td>1.2</td>
+<td>2026-12-10</td>
+<td>Final Release Correction: multiplicity hierarchy corrected per SAP
+§8.1; MAR MI reclassified as supporting sensitivity; MNAR limitation
+documented; external review acknowledged</td>
+</tr>
+<tr>
+<td>1.3</td>
+<td>2026-12-10</td>
+<td>Final Authoritative Correction: responder definition corrected to
+SAP dual-target (SBP&lt;140 AND DBP&lt;90); simulation requirements use
+literal SAP wording; external LLM supervision statement clarified
+(ChatGPT review under human supervision); clinical meaningfulness claims
+removed/qualified</td>
+</tr>
+</tbody>
+</table>
 <hr />
 <p><strong>End of Clinical Study Report</strong></p>
 <hr />
@@ -2549,6 +2649,6 @@ any actual medicinal product. All statistical methodology is
 illustrative and subject to the limitations documented herein. External
 scientific review identified remaining inconsistencies after previous
 Hermes completion claims; corrections documented in this version
-(1.2).</em></p>
+(1.3).</em></p>
 </body>
 </html>

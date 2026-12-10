@@ -1,9 +1,9 @@
 # VASOTONIN V2 — Reproduction Instructions
 
-**Report Version:** 1.1 (Final Scientific Review)  
+**Report Version:** 1.3 (Final Authoritative Correction)  
 **Repository:** https://github.com/mobaradez314/vasotonin-synthetic-sap-reproducible-analysis  
 **Branch:** `science/v2-sap-conformant-mi`  
-**Commit:** `a536cfe`
+**Commit:** `3686648`
 
 ---
 
@@ -18,6 +18,7 @@ This repository provides two distinct pathways for independent verification.
 **Use this pathway to verify the published clinical study report without re-running the full simulation.**
 
 ### Prerequisites
+
 - Python 3.12+ with standard scientific stack (NumPy, SciPy, pandas)
 - No R, no simulation execution required
 - ~50 MB disk space for repository clone
@@ -32,7 +33,7 @@ git checkout science/v2-sap-conformant-mi
 
 # 2. Verify commit
 git log --oneline -1
-# Expected: a536cfe Preserve full Vasotonin R37 simulation evidence and R38 scientific qualification checkpoint
+# Expected: 3686648 Regenerate Word, PDF, HTML reports from corrected v1.2 Markdown
 
 # 3. Verify key result files exist
 ls results/*.json
@@ -100,15 +101,17 @@ print(f'J2R: {j2r[\"mean_treatment_effect\"]:.2f} mmHg (95% CI: {j2r[\"ci_95\"][
 ```
 
 ### Expected Outputs
-All numerical values must match the published report (v1.1) exactly within rounding.
+
+All numerical values must match the published report (v1.3) exactly within rounding.
 
 ### Verification Checklist
+
 - [ ] Primary MMRM: -3.39 mmHg, CI (-5.36, -1.42), p=0.0008
 - [ ] MAR MI: -3.33 mmHg, CI (-5.32, -1.33), p=0.0012
 - [ ] DBP: -2.51 mmHg, CI (-3.72, -1.30), p=0.00006
 - [ ] HR: +1.01 bpm, CI (-0.17, +2.19), p=0.095
 - [ ] Responder: OR 2.09, CI (0.98, 4.47), p=0.058
-- [ ] Multiplicity: 3 confirmatory, 1 not confirmatory, 1 not tested
+- [ ] Multiplicity: 2 confirmatory (Primary SBP MMRM, DBP), 1 not confirmatory (Responder), 1 not tested (HR)
 - [ ] MNAR δ=+10: -2.19 mmHg, p=0.038 (significant)
 - [ ] J2R: -6.47 mmHg, p=0.00037
 
@@ -121,12 +124,14 @@ All numerical values must match the published report (v1.1) exactly within round
 ### Prerequisites
 
 #### System Requirements
+
 - Linux (WSL on Windows supported) or macOS
 - 16 GB RAM recommended (8 GB minimum)
 - 12+ CPU cores recommended for parallel simulation
 - 50 GB free disk space for simulation outputs
 
 #### Python Environment
+
 ```bash
 # Use the established venv path or create equivalent
 python -m venv venv
@@ -136,6 +141,7 @@ pip install numpy scipy pandas statsmodels scikit-learn pyyaml pypandoc weasypri
 ```
 
 #### R Environment (Required for MMRM cross-validation)
+
 ```bash
 # R 4.3+ with packages in /home/mobaradez/R/library (or equivalent)
 # Required: mmrm (via TMB), mice, sandwich, emmeans, jsonlite, numDeriv
@@ -248,6 +254,7 @@ print(f'Convergence: {all(p[\"convergence_rate\"]==1.0 for p in d[\"performance\
 | MAR MI Iterations | 10 |
 
 ### Worker Settings
+
 - **Workers:** 6 (validated optimal)
 - **Thread Control:** `OMP_NUM_THREADS=1`, `OPENBLAS_NUM_THREADS=1`, `MKL_NUM_THREADS=1`, `NUMEXPR_NUM_THREADS=1` per worker
 - **Memory:** ~250 MB peak aggregate
@@ -265,6 +272,7 @@ print(f'Convergence: {all(p[\"convergence_rate\"]==1.0 for p in d[\"performance\
 ## Verification of Reproduction
 
 ### Pathway A Verification (Completed)
+
 ```bash
 # From restored final archive - all checks PASS
 cd /tmp/vasotonin_final_restore_test
@@ -282,6 +290,7 @@ for f, expected in [
 ```
 
 ### Pathway B Verification
+
 Not performed during final review (user-authorized only). If executed, compare:
 - Simulation summary statistics (Type I, coverage, power, bias)
 - All 12 scenario performance measures
@@ -292,6 +301,7 @@ Not performed during final review (user-authorized only). If executed, compare:
 ## Support
 
 For issues with reproduction:
+
 1. Check Python/R versions match specifications
 2. Verify frozen dataset SHA256: `82abced9da313661308b71d27e2c9164b06229cec45264fb19678d52beaf50fd`
 3. Ensure cache `4e2f0e36` is accessible for MAR MI

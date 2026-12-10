@@ -1,10 +1,10 @@
 # VASOTONIN V2 — Release Notes
 
-**Release:** v2.1-final-review (Final Release Correction)  
+**Release:** v2.1-final-review (Final Authoritative Correction)  
 **Date:** 2026-12-10  
-**Commit:** `6bc3045`  
+**Commit:** `3686648` (and successor)  
 **Branch:** `science/v2-sap-conformant-mi`  
-**Report Version:** 1.2 (Final Release Correction)
+**Report Version:** 1.3 (Final Authoritative Correction)
 
 ---
 
@@ -16,7 +16,7 @@ This release corrects material reporting inconsistencies identified during exter
 
 ---
 
-## Major Corrections (v1.1 → v1.2)
+## Major Corrections (v1.1 → v1.2 → v1.3)
 
 ### 1. Fixed-Sequence Multiplicity Hierarchy Corrected
 
@@ -39,8 +39,36 @@ This release corrects material reporting inconsistencies identified during exter
 ### 3. External Scientific Review Acknowledged
 
 - External review identified remaining multiplicity and simulation interpretation inconsistencies after previous Hermes completion claims
-- Corrections applied in v1.2 report
+- Corrections applied in v1.2 and v1.3 reports
 - AI methodology transparency updated to reflect this
+
+### 4. Responder Definition Corrected to SAP Dual-Target (v1.3)
+
+**Previous (incorrect):** "Responder = SBP reduction ≥ threshold at Week 12 (binary)"  
+**Corrected (per SAP §8.3):** "Responder = measured Week 12 SBP <140 **AND** DBP <90 mmHg. Do not convert missing BP values to a negative responder."
+
+- Implementation used single SBP threshold, not SAP dual-target BP control criterion
+- Documented as Deviation DEV-010; result is exploratory
+- Risk difference primary for clinical interpretation, odds ratio supportive (per SAP)
+
+### 5. Simulation Requirements Use Literal SAP Wording (v1.3)
+
+**Previous (derived criterion):** "≥2,000 null + ≥1,000 non-null replicates per method"  
+**Corrected (literal SAP §11):** "For methodological evaluation, rerun ≥2,000 independent simulation replicates for null and non-null scenarios, evaluating rejection rates, effect bias, coverage, convergence and Type-I error under MAR and MNAR conditions."
+
+- "Per method" criterion is subsequently derived, not original SAP wording
+- MAR denominators reported explicitly as scenario-specific (500 per scenario)
+
+### 6. External LLM Supervision Statement Clarified (v1.3)
+
+**Previous:** "None for scientific decisions (vault-first policy)"  
+**Corrected:** "Vault-first retrieval for scientific decisions; external ChatGPT review (under human supervision) identified material multiplicity and simulation interpretation inconsistencies after previous Hermes completion claims; corrections applied in v1.2 and v1.3"
+
+### 7. Clinical Meaningfulness Claims Removed/Qualified (v1.3)
+
+- Removed unsupported claim "The treatment effect is clinically meaningful"
+- Replaced with: "The treatment effect magnitude is reported relative to the original 6 mmHg planning assumption; no clinical efficacy claim is made for this synthetic study"
+- Added to Conclusions: "No clinical meaningfulness established — effect sizes reported relative to planning assumptions only"
 
 ---
 
@@ -56,7 +84,7 @@ This release corrects material reporting inconsistencies identified during exter
 | Primary SBP (MMRM) | ✅ CONFIRMATORY |
 | Supporting MAR MI SBP | ✅ SUPPORTING SENSITIVITY |
 | Secondary DBP | ✅ CONFIRMATORY |
-| Secondary Responder | ⚠️ PARTIALLY_QUALIFIED (quasi-separation) |
+| Secondary Responder | ⚠️ PARTIALLY_QUALIFIED (quasi-separation; implementation deviation) |
 | Secondary HR | ❌ NOT TESTED |
 | Multiplicity | ✅ QUALIFIED |
 | Integrated V2 | ⚠️ PARTIALLY_QUALIFIED |
@@ -70,7 +98,7 @@ This release corrects material reporting inconsistencies identified during exter
 | DEV-001 | Kenward-Roger DF not implemented (SAP specifies Kenward-Roger/Satterthwaite) |
 | DEV-002 | MAR MI convergence NOT_ESTABLISHED (R-hat > 1.01 at 10 iterations) |
 | DEV-003 | UNPAIRED simulation design (independent datasets per scenario) |
-| DEV-010 | Responder quasi-separation at SITE-03 (0 events in placebo) |
+| DEV-010 | Responder quasi-separation at SITE-03; implementation deviation from SAP dual-target BP control |
 | DEV-013 | Convergence diagnostics not exercised at required scale |
 
 Full register: `audit/SAP_DEVIATION_REGISTER.md` (14 total deviations)
@@ -122,7 +150,7 @@ Full register: `audit/SAP_DEVIATION_REGISTER.md` (14 total deviations)
 - **Test suite:** 164 regression tests, mutation testing (11/11 killed), fixtures
 - **Final integrated results:** 9 JSON result files
 - **Full simulation evidence:** 4,000 NPZ replicates + 12 checkpoints + summary/results JSON
-- **Clinical study report:** v1.2 (Markdown, Word, PDF, HTML)
+- **Clinical study report:** v1.3 (Markdown, Word, PDF, HTML)
 - **Verification artifacts:** FINAL_VERIFICATION_SUMMARY.md, FINAL_RECOVERY_RECEIPT.md
 - **Deviation register:** SAP_DEVIATION_REGISTER.md (14 deviations)
 
@@ -133,7 +161,7 @@ Full register: `audit/SAP_DEVIATION_REGISTER.md` (14 total deviations)
 ```bash
 git clone https://github.com/mobaradez314/vasotonin-synthetic-sap-reproducible-analysis.git
 cd vasotonin-synthetic-sap-reproducible-analysis
-git checkout 6bc3045
+git checkout 3686648
 # Run verification commands from REPRODUCTION_INSTRUCTIONS.md
 ```
 
@@ -146,7 +174,7 @@ See `REPRODUCTION_INSTRUCTIONS.md` for complete environment specifications.
 | Archive | SHA256 | Contents |
 |---------|--------|----------|
 | `vasotonin_R37_R38_backup_20261210.tar.gz` | `85b1f4da2d186a73...` | Complete: 4,000 NPZ, 12 checkpoints, audit R37/R38 |
-| `vasotonin_FINAL_v1.2_20261210.tar.gz` | (new) | Final reports v1.2, key results, deviation register |
+| `vasotonin_FINAL_v1.3_20261210.tar.gz` | (new) | Final reports v1.3, key results, deviation register |
 
 Both verified with recovery test: **PASS**
 
@@ -163,13 +191,14 @@ Both verified with recovery test: **PASS**
 
 ## File Checksums
 
-### Final Report Files (v1.2)
+### Final Report Files (v1.3)
 
 | File | SHA256 |
 |------|--------|
-| `reports/VASOTONIN_Clinical_Study_Report.md` | `450584599570818c3880749863846c234f2a96dd90d98cd653abfc7a7b2a3ab9` |
-| `reports/VASOTONIN_Clinical_Study_Report.docx` | `138eb40bd385682cccb577e191f686e349c9e636a0a7fcec3b50dd82ab6432de` |
-| `reports/VASOTONIN_Clinical_Study_Report.pdf` | `71807a4df61f80a064cd94c746239d929f16ee59ba21893d4e1d6164119501ba` |
+| `reports/VASOTONIN_Clinical_Study_Report.md` | `ac84804d90d9845032dc8a835855bfa7534b11e81e402d924142543f5364702b` |
+| `reports/VASOTONIN_Clinical_Study_Report.docx` | `6ba260a6719d77b0dccc8aad207fd5d4c83453c7d3ccc3fc18256170e5204bbe` |
+| `reports/VASOTONIN_Clinical_Study_Report.pdf` | `76ad5753ddcf6a29c877acdedfa8493c1ae01733f845ff903ca7f96dfb9ffa2e` |
+| `reports/VASOTONIN_Clinical_Study_Report.html` | `bc8542ef3db379e3b6b342059432021821f763d3002fb86c33bd1dd3bc3e7dca` |
 
 ### Key Artifacts
 
@@ -194,7 +223,7 @@ MIT License — see [LICENSE](LICENSE)
 @software{vasotonin_v2_2026,
   author       = {Marc-Olivier Baradez},
   title        = {VASOTONIN V2: Synthetic Clinical Trial Statistical Analysis},
-  version      = {1.2},
+  version      = {1.3},
   year         = {2026},
   url          = {https://github.com/mobaradez314/vasotonin-synthetic-sap-reproducible-analysis},
   note         = {Synthetic clinical trial with AI-agent statistical analysis and full simulation validation}
