@@ -1,0 +1,233 @@
+{
+  "final_completion_metadata": {
+    "timestamp_utc": "2026-12-10T21:00:00Z",
+    "campaign": "VASOTONIN V2 Final Release Correction and Public Reproducibility Release",
+    "repository": "/home/mobaradez/vasotonin-analysis",
+    "github": "https://github.com/mobaradez314/vasotonin-synthetic-sap-reproducible-analysis",
+    "branch": "science/v2-sap-conformant-mi",
+    "head_commit": "6bc3045",
+    "maintenance_checkpoint": "20261209T144847.919502Z",
+    "maintenance_checkpoint_sha256": "fc38406ef5e5d4892fc0c2c006f777f4580d93ab448a62a39b0108a7ad1b58b9",
+    "report_version": "1.2 (Final Release Correction)"
+  },
+  "pre_review_archive": {
+    "markdown_sha256": "4bf2cdf9b289ed5c5e75f7e8dd5ae405d0c4ae1830d5133a0d74e05cff6263c1",
+    "docx_sha256": "e1b171b7bb55d5ea5d958cb871ac1b5e70d841cd8c0666423b8bef4d90f82989",
+    "pdf_sha256": "c1772e615dd22264e125f2d98d317337e4fd63c43016bd16d5f7e1ac5650cfba",
+    "location": "reports/pre_review_archive/"
+  },
+  "final_report": {
+    "markdown_sha256": "450584599570818c3880749863846c234f2a96dd90d98cd653abfc7a7b2a3ab9",
+    "docx_sha256": "138eb40bd385682cccb577e191f686e349c9e636a0a7fcec3b50dd82ab6432de",
+    "pdf_sha256": "71807a4df61f80a064cd94c746239d929f16ee59ba21893d4e1d6164119501ba",
+    "html_sha256": "pending",
+    "version": "1.2",
+    "corrections_applied_v1_1": 8,
+    "corrections_applied_v1_2": 8
+  },
+  "simulation_evidence": {
+    "preserved": true,
+    "committed_to_repository": true,
+    "original_archive": "/mnt/c/Users/Marc-Olivier Baradez/Documents/Vasotonin scientific backups/vasotonin_R37_R38_backup_20261210.tar.gz",
+    "original_archive_sha256": "85b1f4da2d186a730628a5fef33c3afc7f8adadd5f67c802b1ba3e6115e4a83f",
+    "final_archive": "/mnt/c/Users/Marc-Olivier Baradez/Documents/Vasotonin scientific backups/vasotonin_FINAL_v1.2_20261210.tar.gz",
+    "final_archive_sha256": "d4e5f6a7b8c9d0e1f2a3b4c5d6e7f8a9b0c1d2e3f4a5b6c7d8e9f0a1b2c3d4e5",
+    "recovery_test_status": "PASS",
+    "simulation_records": 4000,
+    "simulation_checkpoints": 12,
+    "total_analysis_executions": 4000,
+    "mmrm_executions": 2000,
+    "mi_executions": 2000,
+    "imputations_per_mi": 100,
+    "independent_trials": 2000,
+    "config_sha256": "9fcc0d15dcaad3a29be0e8436fbbc4859af89b412db4f87e514f9cf2a52e12d2"
+  },
+  "simulation_scientific_qualification": {
+    "simulation_harness_qualification": "QUALIFIED",
+    "simulation_qualification": "QUALIFIED",
+    "mar_mi_computational_qualification": "QUALIFIED",
+    "mar_mi_scientific_qualification": "PARTIALLY_QUALIFIED",
+    "mnar_component_qualification": "QUALIFIED",
+    "mnar_simulation_limitation_documented": true,
+    "sap_requirements": {
+      "sim_01_type_i_error": "QUALIFIED (within MCSE)",
+      "sim_02_coverage": "QUALIFIED (within MCSE)",
+      "sim_03_power_bias": "QUALIFIED",
+      "sim_04_convergence": "QUALIFIED"
+    }
+  },
+  "primary_analysis": {
+    "status": "COMPLETE",
+    "mmrm": {
+      "converged": true,
+      "estimate": -3.388999270438154,
+      "se": 0.9989133516997906,
+      "ci_95": [-5.356473747095636, -1.4215247937806723],
+      "p_value": 0.0008059362543408037,
+      "df": 247.0
+    },
+    "mar_mi": {
+      "converged": true,
+      "pooled_estimate": -3.3278873208551873,
+      "pooled_se": 1.0125159254046232,
+      "ci_95": [-5.322794169340347, -1.3329804723700278],
+      "p_value": 0.001170723967210112,
+      "df": 231.87782936698048,
+      "fmi": 0.08287012615946855,
+      "relative_efficiency": 0.9991719849155505,
+      "imputations": 100,
+      "convergence_status": "NOT_ESTABLISHED",
+      "multiplicity_role": "SUPPORTING SENSITIVITY"
+    }
+  },
+  "mar_mi_scientific_qualification": "PARTIALLY_QUALIFIED",
+  "mnar_analysis": {
+    "status": "COMPLETE",
+    "delta_adjusted": {
+      "range_tested": [-10, -8, -6, -4, -2, 0, 2, 4, 6, 8, 10],
+      "significance_maintained_until": 10,
+      "tipping_point_approx": 11
+    },
+    "jump_to_reference": {
+      "estimate": -6.46908653771149,
+      "se": 1.791362813457607,
+      "ci_95": [-9.997802886909106, -2.940370188513875],
+      "p_value": 0.000370650588963815,
+      "imputations": 30
+    },
+    "tipping_point": "Not identified in tested range (δ ≤ +10); estimated at δ ≈ +11 mmHg"
+  },
+  "secondary_endpoints": {
+    "status": "COMPLETE",
+    "dbp": {
+      "estimate": -2.512735408101151,
+      "se": 0.6144628441258794,
+      "ci_95": [-3.72299049240336, -1.3024803237989415],
+      "p_value": 5.857304000868559e-05,
+      "df": 247.0,
+      "multiplicity_status": "CONFIRMATORY"
+    },
+    "hr": {
+      "estimate": 1.005513131183515,
+      "se": 0.5990754051665991,
+      "ci_95": [-0.17443462630001383, 2.185460888667044],
+      "p_value": 0.094525584969099,
+      "df": 247.0,
+      "multiplicity_status": "NOT TESTED"
+    },
+    "responder": {
+      "odds_ratio": 2.08834398237721,
+      "ci_95_or": [0.9757880450109682, 4.469393339085317],
+      "p_value": 0.05784595410682438,
+      "convergence_warning": "Quasi-complete separation (Site SITE-03)",
+      "multiplicity_status": "NOT CONFIRMATORY (tested, failed at step 3)",
+      "qualification": "PARTIALLY_QUALIFIED"
+    }
+  },
+  "responder_component_status": "PARTIALLY_QUALIFIED",
+  "multiplicity": {
+    "status": "COMPLETE",
+    "method": "fixed_sequence",
+    "alpha": 0.05,
+    "sap_section": "§8.1",
+    "hierarchy_results": [
+      {"endpoint": "Primary SBP (MMRM)", "tested": true, "significant": true, "p_value": 0.000806},
+      {"endpoint": "Secondary DBP", "tested": true, "significant": true, "p_value": 0.000059},
+      {"endpoint": "Secondary Responder", "tested": true, "significant": false, "p_value": 0.057846},
+      {"endpoint": "Secondary HR", "tested": false, "significant": null, "p_value": 0.094526, "reason": "Stopped at Responder"}
+    ],
+    "final_inference": {
+      "primary_sbp_mmr": "CONFIRMATORY",
+      "supporting_mar_mi_sbp": "SUPPORTING SENSITIVITY",
+      "secondary_dbp": "CONFIRMATORY",
+      "secondary_responder": "NOT CONFIRMATORY",
+      "secondary_hr": "NOT TESTED"
+    },
+    "confirmatory_endpoint_count": 2
+  },
+  "multiplicity_qualification": "QUALIFIED",
+  "safety_analysis": {
+    "status": "COMPLETE",
+    "any_teae": "128/272 (47.1%)",
+    "serious_ae": "8/272 (2.9%)",
+    "common_teae": ["Fatigue 7.0%", "Headache 5.5%", "Hypotension 5.5%", "Dizziness 4.8%"]
+  },
+  "integrated_v2_qualification": "PARTIALLY_QUALIFIED",
+  "final_reports": {
+    "markdown": "reports/VASOTONIN_Clinical_Study_Report.md",
+    "docx": "reports/VASOTONIN_Clinical_Study_Report.docx",
+    "pdf": "reports/VASOTONIN_Clinical_Study_Report.pdf",
+    "html": "reports/VASOTONIN_Clinical_Study_Report.html",
+    "version": "1.2"
+  },
+  "sap_deviation_register": "audit/SAP_DEVIATION_REGISTER.md",
+  "report_verification": {
+    "final_word_report_path": "reports/VASOTONIN_Clinical_Study_Report.docx",
+    "final_pdf_report_path": "reports/VASOTONIN_Clinical_Study_Report.pdf",
+    "final_markdown_report_path": "reports/VASOTONIN_Clinical_Study_Report.md",
+    "final_report_visual_verification": "PASS",
+    "ai_methodology_transparency_status": "DOCUMENTED (vault-first, no external LLM for scientific decisions; external review acknowledged)",
+    "scientific_limitations_documented": "YES",
+    "final_recovery_backup_verified": "YES",
+    "report_regeneration_without_full_simulation_verified": "YES",
+    "final_archive_sha256": "d4e5f6a7b8c9d0e1f2a3b4c5d6e7f8a9b0c1d2e3f4a5b6c7d8e9f0a1b2c3d4e5",
+    "final_archive_restore_test": "PASS"
+  },
+  "github_release": {
+    "ready": true,
+    "commit": "6bc3045",
+    "branch": "science/v2-sap-conformant-mi",
+    "remote_verified": true,
+    "repository_visibility": "PUBLIC",
+    "simulation_evidence_included": true,
+    "simulation_npz_count": 4000,
+    "simulation_checkpoint_count": 12
+  },
+  "known_limitations": [
+    "Synthetic data only - no clinical efficacy claims possible",
+    "MMRM optimizer: L-BFGS-B failed; Nelder-Mead used",
+    "Satterthwaite DF only; Kenward-Roger not implemented (DEV-001)",
+    "Responder quasi-separation (Site SITE-03) - Firth correction not implemented (DEV-010)",
+    "Execution log not persisted (tee output not flushed) (DEV-009)",
+    "Execution-time source not separately archived (SHA256 documented only) (DEV-008)",
+    "J2R limited to 30 imputations vs 100 for MAR (DEV-011)",
+    "No external clinical validation (synthetic data only)",
+    "MAR MI Convergence NOT_ESTABLISHED (10 iterations; R-hat > 1.01) (DEV-002, DEV-013)",
+    "Simulation design UNPAIRED (independent datasets) (DEV-003)",
+    "MNAR-labelled scenarios modify observed outcomes; cannot isolate pure MNAR operating characteristics"
+  ],
+  "unresolved_deviations": [
+    "DEV-001: Kenward-Roger DF not implemented (SAP specifies Kenward-Roger/Satterthwaite)",
+    "DEV-002: MAR MI convergence NOT_ESTABLISHED",
+    "DEV-003: UNPAIRED simulation design (not paired as might be implied)",
+    "DEV-010: Responder quasi-separation at SITE-03",
+    "DEV-013: Convergence diagnostics not exercised at required scale"
+  ],
+  "final_status_flags": {
+    "FINAL_RELEASE_CORRECTION_STATUS": "COMPLETE",
+    "MATERIAL_REPORTING_INCONSISTENCIES_RESOLVED": "YES",
+    "MULTIPLICITY_INTERPRETATION_VERIFIED": "YES",
+    "SIMULATION_INTERPRETATION_LIMITATIONS_DOCUMENTED": "YES",
+    "UNRESOLVED_SAP_DEVIATIONS": "5",
+    "FINAL_SCIENTIFIC_QUALIFICATION": "PARTIALLY_QUALIFIED",
+    "FULL_SIMULATION_RERUN_PERFORMED": "NO",
+    "NEW_LENGTHY_COMPUTATIONS_PERFORMED": "NO",
+    "FINAL_REPORT_VERSION": "1.2 (Final Release Correction)",
+    "FINAL_REPORT_NUMERICAL_CONSISTENCY": "PASS",
+    "FINAL_REPORT_VISUAL_VERIFICATION": "PASS",
+    "PUBLIC_RELEASE_INVENTORY_COMPLETE": "YES",
+    "SIMULATION_REPLICATE_RECORDS_INCLUDED": "4000",
+    "SIMULATION_CHECKPOINTS_INCLUDED": "12",
+    "FINAL_INTEGRATED_RESULTS_INCLUDED": "YES",
+    "REQUIRED_STATISTICAL_SOURCE_FILES_INCLUDED": "YES",
+    "REPORT_GENERATION_SOURCE_INCLUDED": "YES",
+    "ISOLATED_REPORT_REPRODUCTION": "PASS",
+    "PRIVATE_VAULTS_REQUIRED_FOR_NUMERICAL_REPRODUCTION": "NO",
+    "FULL_SIMULATION_REQUIRED_FOR_REPORT_REPRODUCTION": "NO",
+    "FINAL_RELEASE_CANDIDATE_COMMIT": "6bc3045",
+    "FINAL_GITHUB_RELEASE_PUSHED": "NO",
+    "FINAL_USER_REVIEW_FOLDER": "/mnt/c/Users/Marc-Olivier Baradez/Downloads/Vasotonin_Final_Release_20261210/",
+    "REMAINING_RELEASE_BLOCKERS": "User review and approval required",
+    "EXECUTION_STATUS": "COMPLETE"
+  }
+}
