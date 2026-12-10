@@ -119,7 +119,7 @@ Hermes produced a canonical responder implementation with the intended SAP-defin
 | Simulation Harness | ✅ QUALIFIED |
 | Simulation (SAP §11) | ✅ QUALIFIED (within MCSE) |
 | MAR MI Computational | ✅ QUALIFIED |
-| MAR MI Scientific | ⚠️ PARTIALLY_QUALIFIED (convergence NOT_ESTABLISHED) |
+| MAR MI Scientific | ⚠️ PARTIALLY_QUALIFIED (convergence NOT_ESTABLISHED: 7 of 8 R-hat > 1.01 at 10 iterations; DBP Week 2 R-hat ≈ 1.005; all 8 convergence flags false) |
 | MNAR Components | ✅ QUALIFIED |
 | Primary SBP (MMRM) | ✅ CONFIRMATORY |
 | Supporting MAR MI SBP | ✅ SUPPORTING SENSITIVITY |
@@ -137,7 +137,7 @@ Hermes produced a canonical responder implementation with the intended SAP-defin
 | ID | Deviation |
 |----|-----------|
 | DEV-001 | Kenward-Roger DF not implemented (SAP specifies Kenward-Roger/Satterthwaite) |
-| DEV-002 | MAR MI convergence NOT_ESTABLISHED (R-hat > 1.01 at 10 iterations) |
+| DEV-002 | MAR MI convergence NOT_ESTABLISHED (7 of 8 R-hat > 1.01 at 10 iterations; DBP Week 2 R-hat ≈ 1.005; all 8 convergence flags false) |
 | DEV-003 | UNPAIRED simulation design (independent datasets per scenario) |
 | DEV-010 | Responder provenance discrepancy: canonical implementation exists with SAP dual-target endpoint and MI-aware pooling; persisted result uses different endpoint and simple logistic regression; no established execution-to-result provenance |
 | DEV-013 | Convergence diagnostics not exercised at required scale |
@@ -166,7 +166,7 @@ Full register: `audit/SAP_DEVIATION_REGISTER.md` (14 total deviations)
 ### MNAR Sensitivity
 
 - Delta-adjusted (δ = -10 to +10): all nominally significant for δ ≤ +10 (p=0.038 at δ=+10)
-- Tipping point: δ ≈ +11 mmHg
+- No tipping point identified in tested range (δ ≈ +11 is an extrapolation beyond tested values; actual artifact reports tipping_point_delta = null)
 - J2R: -6.47 mmHg (95% CI: -9.99, -2.94), p=0.00037 (30 imputations)
 
 ---
@@ -234,7 +234,7 @@ Full register: `audit/SAP_DEVIATION_REGISTER.md` (14 total deviations)
 ```bash
 git clone https://github.com/mobaradez314/vasotonin-synthetic-sap-reproducible-analysis.git
 cd vasotonin-synthetic-sap-reproducible-analysis
-git checkout a4bb759
+git checkout 46f890e
 # Run verification commands from REPRODUCTION_INSTRUCTIONS.md
 ```
 

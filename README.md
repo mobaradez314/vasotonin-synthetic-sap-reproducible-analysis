@@ -43,7 +43,7 @@
 
 ### Missing-Data Sensitivity (MNAR)
 
-- **Delta-adjusted (δ = -10 to +10):** Treatment effects -4.47 to -2.19 mmHg; all nominally significant (p < 0.05) for **δ ≤ +10** (p=0.038 at δ=+10); tipping point ≈ +11 mmHg
+- **Delta-adjusted (δ = -10 to +10):** Treatment effects -4.47 to -2.19 mmHg; all nominally significant (p < 0.05) for **δ ≤ +10** (p=0.038 at δ=+10); no tipping point identified in tested range (δ ≈ +11 is an extrapolation beyond tested values)
 - **Jump-to-Reference (J2R):** -6.47 mmHg (95% CI: -9.99, -2.94), p=0.00037 (30 imputations)
 
 ### Safety
@@ -105,7 +105,7 @@ A comprehensive 4,000-analysis simulation campaign was executed. The actual scen
 | Simulation Harness | ✅ QUALIFIED | Mechanically correct, proper stochastic MAR/MNAR |
 | Simulation (SAP §11) | ✅ QUALIFIED | All minimums met; Type I/coverage within MCSE |
 | MAR MI Computational | ✅ QUALIFIED | Model-based variance, PMM, Rubin's rules, Barnard-Rubin DF |
-| MAR MI Scientific | ⚠️ PARTIALLY_QUALIFIED | Convergence NOT_ESTABLISHED (R-hat > 1.01 at 10 iterations) |
+| MAR MI Scientific | ⚠️ PARTIALLY_QUALIFIED | Convergence NOT_ESTABLISHED (7 of 8 R-hat values > 1.01 at 10 iterations; DBP Week 2 R-hat ≈ 1.005; all 8 convergence flags false) |
 | MNAR Components | ✅ QUALIFIED | Delta, J2R, tipping point all verified |
 | Primary SBP (MMRM) | ✅ CONFIRMATORY | Multiplicity-controlled |
 | Supporting MAR MI SBP | ✅ SUPPORTING SENSITIVITY | Not a separate confirmatory gate |
@@ -213,7 +213,7 @@ git checkout science/v2-sap-conformant-mi
 
 # 2. Verify commit
 git log --oneline -1
-# Expected: fbd10f0 (or successor commit)
+# Expected: 46f890e (or successor commit)
 
 # 3. Verify key result files exist
 ls results/*.json
@@ -333,4 +333,4 @@ Requires ~11 hours on 6 workers. See `REPRODUCTION_INSTRUCTIONS.md` for full env
 
 **Repository State:** Definitive publication-quality complete (v1.5). Responder provenance discrepancy documented (canonical implementation exists with SAP endpoint and MI-aware pooling; persisted result uses different endpoint and simple logistic regression; no established execution-to-result provenance); valid confirmatory inference at responder gate NOT ESTABLISHED; AI workflow limitation documented; multiplicity algorithm verified but integrated qualification PARTIAL. Report numerically consistent with machine-readable evidence. Recovery archives verified. Public release published.
 
-*Commit: `fbd10f0` | Branch: `science/v2-sap-conformant-mi` | Report Version: 1.5 (Definitive Publication-Quality)*
+*Commit: `46f890e` | Branch: `science/v2-sap-conformant-mi` | Report Version: 1.5 (Definitive Publication-Quality)*

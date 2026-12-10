@@ -3,7 +3,7 @@
 **Report Version:** 1.5 (Definitive Publication-Quality)  
 **Repository:** https://github.com/mobaradez314/vasotonin-synthetic-sap-reproducible-analysis  
 **Branch:** `science/v2-sap-conformant-mi`  
-**Commit:** `a4bb759`
+**Commit:** `46f890e`
 
 ---
 
@@ -33,7 +33,7 @@ git checkout science/v2-sap-conformant-mi
 
 # 2. Verify commit
 git log --oneline -1
-# Expected: a4bb759 Correct README, REPRODUCTION_INSTRUCTIONS, RELEASE_NOTES: fix version to v1.5, correct simulation denominators, update responder provenance statements
+# Expected: 46f890e Update commit references to a4bb759 in REPRODUCTION_INSTRUCTIONS and RELEASE_NOTES
 
 # 3. Verify key result files exist
 ls results/*.json
@@ -117,7 +117,38 @@ All numerical values must match the published report (v1.5) exactly within round
 
 ---
 
-## Pathway B — Optional Full Computational Re-execution
+## Pathway C — Regenerate Full Report (All Formats + Figures)
+
+**Use this pathway to regenerate the complete clinical study report (Markdown, HTML, DOCX, PDF) and all 11 figures from the authoritative source.**
+
+### Prerequisites
+
+- Python 3.12+ with standard scientific stack (NumPy, SciPy, pandas, matplotlib)
+- Pandoc with weasyprint (for PDF generation)
+- ~100 MB disk space for output
+
+### Steps
+
+```bash
+# 1. Clone repository (or use existing)
+git clone https://github.com/mobaradez314/vasotonin-synthetic-sap-reproducible-analysis.git
+cd vasotonin-synthetic-sap-reproducible-analysis
+git checkout science/v2-sap-conformant-mi
+
+# 2. Verify commit
+git log --oneline -1
+# Expected: 46f890e
+
+# 3. Run report reproduction script
+# This generates all 11 figures + Markdown, HTML, DOCX, PDF reports
+/home/mobaradez/hermes-work/vasotonin-recovery/campaign-resume-20261208T070553Z/venv/bin/python scripts/reproduce_report.py --output reproduction_output
+
+# 4. Verify outputs
+ls reproduction_output/
+# Should contain: VASOTONIN_Clinical_Study_Report.md/.html/.docx/.pdf + figures/
+```
+
+The `reproduce_report.py` script uses only the frozen dataset, preserved numerical evidence, and authoritative scientific text. It does not fit statistical models, execute simulations, or perform imputations.
 
 **Use this pathway only if you explicitly want to regenerate all statistical analyses and/or the full simulation campaign.**
 
