@@ -1,9 +1,9 @@
 # VASOTONIN V2 — Reproduction Instructions
 
-**Report Version:** 1.3 (Final Authoritative Correction)  
+**Report Version:** 1.4 (Final Provenance Disclosure)  
 **Repository:** https://github.com/mobaradez314/vasotonin-synthetic-sap-reproducible-analysis  
 **Branch:** `science/v2-sap-conformant-mi`  
-**Commit:** `3686648`
+**Commit:** `b85cec9`
 
 ---
 
@@ -33,7 +33,7 @@ git checkout science/v2-sap-conformant-mi
 
 # 2. Verify commit
 git log --oneline -1
-# Expected: 3686648 Regenerate Word, PDF, HTML reports from corrected v1.2 Markdown
+# Expected: b85cec9 Final Vasotonin V2 clinical study report v1.4 (provenance disclosure)
 
 # 3. Verify key result files exist
 ls results/*.json
@@ -102,7 +102,7 @@ print(f'J2R: {j2r[\"mean_treatment_effect\"]:.2f} mmHg (95% CI: {j2r[\"ci_95\"][
 
 ### Expected Outputs
 
-All numerical values must match the published report (v1.3) exactly within rounding.
+All numerical values must match the published report (v1.4) exactly within rounding.
 
 ### Verification Checklist
 
@@ -266,6 +266,7 @@ print(f'Convergence: {all(p[\"convergence_rate\"]==1.0 for p in d[\"performance\
 2. **Execution Log:** No detailed `execution.log` persisted (tee output not flushed).
 3. **Exact Environment:** Python/R package versions frozen but OS-level dependencies (BLAS, libc) may vary.
 4. **R mmrm Package:** Requires TMB compilation; results may vary slightly with compiler version.
+5. **Responder Provenance Discrepancy:** Canonical implementation exists with SAP endpoint and MI-aware pooling; persisted result uses different endpoint and simple logistic regression; no established execution-to-result provenance.
 
 ---
 

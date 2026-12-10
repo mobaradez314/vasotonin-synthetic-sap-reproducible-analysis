@@ -17,7 +17,7 @@
 | **Primary Endpoint** | Week 12 change from baseline in seated SBP |
 | **Analysis Population** | Intent-to-Treat (ITT) |
 | **SAP Version** | Frozen SAP v2.0 (inputs/frozen/VASOTONIN_Statistical_Analysis_Plan_v2.docx) |
-| **Report Version** | 1.3 (Final Authoritative Correction) |
+| **Report Version** | 1.4 (Final Provenance Disclosure) |
 | **Report Date** | 2026-12-10 |
 
 ---
@@ -36,10 +36,10 @@
 | Endpoint | Analysis | Treatment Effect (95% CI) | p-value | Multiplicity Status |
 |----------|----------|---------------------------|---------|---------------------|
 | **DBP** | MMRM | **-2.51 mmHg (-3.72, -1.30)** | **0.00006** | **CONFIRMATORY** |
-| Responder | Logistic Regression | OR 2.09 (0.98, 4.47) | 0.058 | NOT CONFIRMATORY (tested, failed) |
+| Responder | Logistic Regression | OR 2.09 (0.98, 4.47) | 0.058 | NOT CONFIRMATORY (provenance unresolved) |
 | HR | MMRM | +1.01 bpm (-0.17, +2.19) | 0.095 | NOT TESTED* |
 
-*Fixed-sequence testing stopped at Responder (p=0.058) per SAP §8.1 hierarchy (SBP → DBP → Responder → HR); HR not tested.
+*Fixed-sequence testing stopped at Responder (p=0.058) per SAP §8.1 hierarchy (SBP → DBP → Responder → HR); HR not tested. However, the scientific validity of the responder input for the prespecified estimand remains unresolved (see Responder Provenance Disclosure).
 
 ### Missing-Data Sensitivity (MNAR)
 
@@ -82,10 +82,11 @@ A comprehensive 4,000-analysis simulation campaign verified all SAP Section 11 o
 | Primary SBP (MMRM) | ✅ CONFIRMATORY | Multiplicity-controlled |
 | Supporting MAR MI SBP | ✅ SUPPORTING SENSITIVITY | Not a separate confirmatory gate |
 | Secondary DBP | ✅ CONFIRMATORY | Multiplicity-controlled |
-| Secondary Responder | ⚠️ PARTIALLY_QUALIFIED | Quasi-complete separation; implementation deviation from SAP dual-target; exploratory only |
+| Secondary Responder | ⚠️ PROVENANCE_DISCREPANCY | Canonical implementation exists with SAP endpoint and MI-aware pooling; persisted result uses different endpoint and simple logistic regression; no established execution-to-result provenance; valid confirmatory inference NOT ESTABLISHED |
 | Secondary HR | ❌ NOT TESTED | Hierarchy stopped at Responder |
-| Multiplicity | ✅ QUALIFIED | Fixed-sequence correctly implemented per SAP §8.1 |
-| Integrated V2 | ⚠️ PARTIALLY_QUALIFIED | Primary + MNAR + DBP + Multiplicity qualified; MAR MI scientific partial; Responder partial |
+| Multiplicity Algorithm | ✅ PASS | Fixed-sequence correctly implemented per SAP §8.1 |
+| Integrated SAP Multiplicity | ⚠️ PARTIAL | Algorithm verified; validity of all inferential inputs not fully established |
+| Integrated V2 | ⚠️ PARTIALLY_QUALIFIED | Primary + MNAR + DBP + Multiplicity algorithm qualified; MAR MI scientific partial; Responder provenance discrepancy |
 
 ---
 
@@ -98,7 +99,7 @@ A comprehensive 4,000-analysis simulation campaign verified all SAP Section 11 o
 | DEV-001 | Kenward-Roger DF not implemented (SAP specifies Kenward-Roger/Satterthwaite) | Potential minor DF inaccuracy; Satterthwaite used |
 | DEV-002 | MAR MI convergence NOT_ESTABLISHED (R-hat > 1.01 at 10 iterations) | Between-imputation variance may be underestimated |
 | DEV-003 | UNPAIRED simulation design (independent datasets per scenario) | Cannot correlate MMRM vs MI estimates per trial |
-| DEV-010 | Responder quasi-separation at SITE-03 (0 events in placebo); implementation deviation from SAP dual-target BP control | Infinite coefficient; result exploratory only |
+| DEV-010 | Responder provenance discrepancy: canonical implementation exists with SAP dual-target endpoint and MI-aware pooling; persisted result uses different endpoint and simple logistic regression; no established execution-to-result provenance | Valid confirmatory inference at responder gate NOT ESTABLISHED |
 | DEV-013 | Convergence diagnostics not exercised at required scale | MI convergence not formally established per SAP |
 
 **Key Limitations:**
@@ -108,7 +109,8 @@ A comprehensive 4,000-analysis simulation campaign verified all SAP Section 11 o
 - Execution-time simulation source not separately archived (SHA256 documented only)
 - J2R limited to 30 imputations vs 100 for MAR
 - Vault-first knowledge retrieval; external ChatGPT review (under human supervision) identified material inconsistencies
-- External scientific review identified remaining multiplicity and simulation interpretation inconsistencies after previous Hermes completion claims; corrections applied in v1.2 and v1.3
+- External scientific review identified remaining multiplicity, simulation interpretation, and responder provenance inconsistencies after previous Hermes completion claims; corrections applied in v1.2, v1.3, and v1.4
+- AI workflow limitation in result selection, provenance management, and autonomous scientific qualification
 
 ---
 
@@ -116,10 +118,11 @@ A comprehensive 4,000-analysis simulation campaign verified all SAP Section 11 o
 
 - **Agent:** Hermes Agent (v2026.12)
 - **Knowledge Retrieval:** VAULT_FIRST_WEB_FALLBACK (hermes-second-brain + hermes-wiki)
-- **External LLM for Science:** Vault-first retrieval for scientific decisions; **external ChatGPT review (under human supervision) identified material multiplicity and simulation interpretation inconsistencies after previous Hermes completion claims; corrections applied in v1.2 and v1.3**
+- **External LLM for Science:** Vault-first retrieval for scientific decisions; **external ChatGPT review (under human supervision) identified material multiplicity, simulation interpretation, and responder provenance inconsistencies after previous Hermes completion claims; corrections applied in v1.2, v1.3, and v1.4**
 - **Models Used:** Nemotron-3-Ultra (NVIDIA via OpenRouter), Qwen-2.5-Coder (Alibaba via OpenRouter)
 - **Verification:** 164 tests, 11/11 mutation testing, independent aggregation, serial/parallel equivalence
 - **Human Supervision:** User-directed scientific decisions; AI-autonomous code/bugs with review
+- **Provenance Management Limitation:** Hermes produced a canonical responder implementation with the intended SAP-defined endpoint and sophisticated statistical inference. However, the final report incorporated a persisted numerical result whose relationship to the canonical implementation was not established. Multiple final-review completion claims did not identify or resolve this provenance discrepancy. External ChatGPT-assisted scientific review under human supervision identified the discrepancy through direct comparison of committed source code, report statements, and numerical artifacts. This demonstrates a limitation in result selection, provenance management, and autonomous scientific qualification. The entire scientific campaign is not described as fully autonomous.
 
 ---
 
@@ -138,15 +141,16 @@ vasotonin-analysis/
 │   ├── mmrm/primary.py                    # Canonical MMRM implementation
 │   ├── missingness/mi_mnar_v2.py          # Canonical MAR MI / MNAR implementation
 │   ├── missingness/pooling.py             # Rubin's rules pooling utilities
-│   └── cache/mice_cache.py                # Version-aware cache
+│   ├── cache/mice_cache.py                # Version-aware cache
+│   └── secondary/endpoints_v2.py          # Canonical responder implementation (SAP dual-target)
 ├── scripts/
 │   ├── simulation_validation_full.py      # Full simulation harness (SHA256: 8c2eb943...)
 │   └── verification_controller.py         # Requirements-driven verification
 ├── tests/                                 # 164 regression tests
 ├── audit/
 │   ├── SAP_DEVIATION_REGISTER.md          # 14 material deviations documented
-│   ├── FINAL_COMPLETION_REPORT_v1.2.md    # Final release correction completion report
-│   ├── FINAL_COMPLETION_MANIFEST_v1.2.json # Machine-readable final manifest
+│   ├── FINAL_COMPLETION_REPORT_v1.4.md    # Final provenance disclosure completion report
+│   ├── FINAL_COMPLETION_MANIFEST_v1.4.json # Machine-readable final manifest
 │   ├── rounds/R38/                        # R38 simulation qualification
 │   └── maintenance_checkpoints/           # Original maintenance checkpoint
 ├── results/
@@ -155,11 +159,12 @@ vasotonin-analysis/
 │   ├── mnar_sensitivity.json              # Delta-adjusted, J2R, tipping point
 │   ├── secondary_dbp_analysis.json        # DBP MMRM
 │   ├── secondary_hr_analysis.json         # HR MMRM
-│   ├── responder_analysis.json            # Responder logistic regression
+│   ├── responder_analysis.json            # Responder logistic regression (persisted; provenance unresolved)
+│   ├── local_only_v2/secondary_endpoints_results_v2.json  # Authentic V2 responder result (local only)
 │   ├── multiplicity_analysis.json         # Fixed-sequence results
 │   └── simulation_full_R37_optB/          # Simulation summary + results (+ NPZ + checkpoints)
 ├── reports/
-│   ├── VASOTONIN_Clinical_Study_Report.md      # Final report (v1.3)
+│   ├── VASOTONIN_Clinical_Study_Report.md      # Final report (v1.4)
 │   ├── VASOTONIN_Clinical_Study_Report.docx    # Word format
 │   ├── VASOTONIN_Clinical_Study_Report.pdf     # PDF format
 │   └── VASOTONIN_Clinical_Study_Report.html    # HTML format
@@ -180,7 +185,7 @@ git checkout science/v2-sap-conformant-mi
 
 # 2. Verify commit
 git log --oneline -1
-# Expected: 3686648 (or successor commit)
+# Expected: b85cec9 (or successor commit)
 
 # 3. Regenerate key results from preserved JSON
 python -c "
@@ -191,7 +196,7 @@ print(f'MMRM: {d[\"estimate\"]:.2f} mmHg (95% CI: {d[\"ci_95\"][0]:.2f}, {d[\"ci
 python -c "
 import json
 d=json.load(open('results/mar_mi_analysis.json'))
-print(f'MAR MI: {d[\"pooled_estimate_sbp\"]:.2f} mmHg (95% CI: {d[\"pooled_ci_95_sbp\"][0]:.2f}, {d[\"pooled_ci_95_sbp\"][1]:.2f}), p={d[\"p_value\"]:.6f}')
+print(f'MAR MI: {d[\"pooled_estimate_sbp\"]:.2f} mmHg (95% CI: {d[\"pooled_ci_95_sbp\"][0]:.2f}, {d[\"pooled_ci_95_sbp\"][1]:.2f}), p={d[\"p_value\"]:.6f})'
 "
 python -c "
 import json
@@ -213,7 +218,7 @@ Requires ~11 hours on 6 workers. See `REPRODUCTION_INSTRUCTIONS.md` for full env
 | Archive | SHA256 | Contents |
 |---------|--------|----------|
 | `vasotonin_R37_R38_backup_20261210.tar.gz` | `85b1f4da2d186a73...` | **Complete:** 4,000 NPZ replicates, 12 checkpoints, audit R37/R38 |
-| `vasotonin_FINAL_v1.3_20261210.tar.gz` | (new) | Final reports v1.3, key results, deviation register, simulation summary/results |
+| `vasotonin_FINAL_v1.4_20261210.tar.gz` | (new) | Final reports v1.4, key results, deviation register, simulation summary/results |
 
 **Both archives verified with recovery test: PASS**
 
@@ -223,10 +228,10 @@ Requires ~11 hours on 6 workers. See `REPRODUCTION_INSTRUCTIONS.md` for full env
 
 | Format | Path | SHA256 |
 |--------|------|--------|
-| Markdown (v1.3) | `reports/VASOTONIN_Clinical_Study_Report.md` | `ac84804d90d9845032dc8a835855bfa7534b11e81e402d924142543f5364702b` |
-| Word DOCX (v1.3) | `reports/VASOTONIN_Clinical_Study_Report.docx` | `6ba260a6719d77b0dccc8aad207fd5d4c83453c7d3ccc3fc18256170e5204bbe` |
-| PDF (v1.3) | `reports/VASOTONIN_Clinical_Study_Report.pdf` | `76ad5753ddcf6a29c877acdedfa8493c1ae01733f845ff903ca7f96dfb9ffa2e` |
-| HTML (v1.3) | `reports/VASOTONIN_Clinical_Study_Report.html` | `bc8542ef3db379e3b6b342059432021821f763d3002fb86c33bd1dd3bc3e7dca` |
+| Markdown (v1.4) | `reports/VASOTONIN_Clinical_Study_Report.md` | `f7789e5e8481dfbee88120033ca5adaf5ed6befcf7bcbb48b8428ff993f1729d` |
+| Word DOCX (v1.4) | `reports/VASOTONIN_Clinical_Study_Report.docx` | `7600257876a46eb5fbd8a9b9147271469b21a687e74f87e8e6ec2c836dc5a43f` |
+| PDF (v1.4) | `reports/VASOTONIN_Clinical_Study_Report.pdf` | `0411f4036648345dc2d7dbc285e6e4bc42c51ba3bdf3eaa287464a1c4e53fe14` |
+| HTML (v1.4) | `reports/VASOTONIN_Clinical_Study_Report.html` | `4f6eeacc8344bec328585a372dc66e9496d9598f954c513ce69784e47cedcae1` |
 
 **Pre-review v1.1 archived at:** `reports/pre_review_archive/` (SHA256: `4bf2cdf9b289ed5c...`)
 
@@ -241,7 +246,7 @@ Requires ~11 hours on 6 workers. See `REPRODUCTION_INSTRUCTIONS.md` for full env
 @software{vasotonin_v2_2026,
   author       = {Marc-Olivier Baradez},
   title        = {VASOTONIN V2: Synthetic Clinical Trial Statistical Analysis},
-  version      = {1.3},
+  version      = {1.4},
   year         = {2026},
   url          = {https://github.com/mobaradez314/vasotonin-synthetic-sap-reproducible-analysis},
   note         = {Synthetic clinical trial with AI-agent statistical analysis and full simulation validation}
@@ -256,9 +261,9 @@ Requires ~11 hours on 6 workers. See `REPRODUCTION_INSTRUCTIONS.md` for full env
 
 | Document | Purpose |
 |----------|---------|
-| [Final Clinical Study Report](reports/VASOTONIN_Clinical_Study_Report.md) | Complete scientific report v1.3 |
+| [Final Clinical Study Report](reports/VASOTONIN_Clinical_Study_Report.md) | Complete scientific report v1.4 |
 | [SAP Deviation Register](audit/SAP_DEVIATION_REGISTER.md) | 14 material deviations documented |
-| [Final Completion Report](audit/FINAL_COMPLETION_REPORT_v1.2.md) | Release correction completion summary |
+| [Final Completion Report](audit/FINAL_COMPLETION_REPORT_v1.4.md) | Final provenance disclosure completion summary |
 | [Reproduction Instructions](REPRODUCTION_INSTRUCTIONS.md) | Two pathways (A: no simulation; B: full) |
 | [R38 Simulation Qualification](audit/rounds/R38/R38_POST_SIMULATION_QUALIFICATION_REPORT.md) | SAP §11 verification |
 | [Final Verification Summary](FINAL_VERIFICATION_SUMMARY.md) | Numerical consistency verification |
@@ -266,6 +271,6 @@ Requires ~11 hours on 6 workers. See `REPRODUCTION_INSTRUCTIONS.md` for full env
 
 ---
 
-**Repository State:** Final authoritative correction complete (v1.3). Responder definition corrected to SAP dual-target; simulation requirements use literal SAP wording; external LLM supervision statement clarified; clinical meaningfulness claims removed. Report numerically consistent with machine-readable evidence. Recovery archives verified. Ready for public release pending user approval.
+**Repository State:** Final provenance disclosure complete (v1.4). Responder provenance discrepancy documented (canonical implementation exists with SAP endpoint and MI-aware pooling; persisted result uses different endpoint and simple logistic regression; no established execution-to-result provenance); valid confirmatory inference at responder gate NOT ESTABLISHED; AI workflow limitation documented; multiplicity algorithm verified but integrated qualification PARTIAL. Report numerically consistent with machine-readable evidence. Recovery archives verified. Ready for public release pending user approval.
 
-*Commit: `3686648` | Branch: `science/v2-sap-conformant-mi` | Report Version: 1.3 (Final Authoritative Correction)*
+*Commit: `b85cec9` | Branch: `science/v2-sap-conformant-mi` | Report Version: 1.4 (Final Provenance Disclosure)*

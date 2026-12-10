@@ -1,10 +1,10 @@
 # VASOTONIN V2 — Release Notes
 
-**Release:** v2.1-final-review (Final Authoritative Correction)  
+**Release:** v2.1-final-review (Final Provenance Disclosure)  
 **Date:** 2026-12-10  
-**Commit:** `3686648` (and successor)  
+**Commit:** `b85cec9`  
 **Branch:** `science/v2-sap-conformant-mi`  
-**Report Version:** 1.3 (Final Authoritative Correction)
+**Report Version:** 1.4 (Final Provenance Disclosure)
 
 ---
 
@@ -16,7 +16,7 @@ This release corrects material reporting inconsistencies identified during exter
 
 ---
 
-## Major Corrections (v1.1 → v1.2 → v1.3)
+## Major Corrections (v1.1 → v1.2 → v1.3 → v1.4)
 
 ### 1. Fixed-Sequence Multiplicity Hierarchy Corrected
 
@@ -70,6 +70,37 @@ This release corrects material reporting inconsistencies identified during exter
 - Replaced with: "The treatment effect magnitude is reported relative to the original 6 mmHg planning assumption; no clinical efficacy claim is made for this synthetic study"
 - Added to Conclusions: "No clinical meaningfulness established — effect sizes reported relative to planning assumptions only"
 
+### 8. Responder Provenance Discrepancy Documented (v1.4)
+
+**Canonical Implementation:** `src/secondary/endpoints_v2.py` (SHA256 `bc18e2b470456d0b5217a38681ff652c01e8e884a9e6b834c4529ace1b9379b2`) defines the SAP dual-target endpoint (SBP<140 & DBP<90) with MI-aware marginal standardization and Barnard-Rubin pooling.
+
+**Authentic V2 Result (Local):** An authentic V2 responder result exists in `results/local_only_v2/secondary_endpoints_results_v2.json` with the SAP-defined endpoint. It yields:
+- Odds Ratio: 2.247 (95% CI: 1.049, 4.811), p=0.037
+- Risk Difference: 0.099 (95% CI: 0.006, 0.193), p=0.037
+- MI-aware logistic regression with Barnard-Rubin pooling (100 imputations, 10 iterations)
+
+**Persisted Final Result:** The final persisted responder result (`results/responder_analysis.json`) uses a different endpoint label ("Responder (SBP reduction >= threshold)"), simple logistic regression without MI pooling, and yields:
+- Odds Ratio: 2.088 (95% CI: 0.976, 4.469), p=0.058
+- No risk difference, no MI pooling evidence
+
+**Provenance Discrepancy:** No verified execution-to-result provenance links the persisted result to the canonical implementation. The canonical implementation was not used to generate the final integrated analysis result.
+
+**Scientific Disposition:** The prespecified SAP-defined responder estimand was **not validly tested** in the final integrated analysis. A scientifically qualified result for the prespecified responder hypothesis was not established. The OR of approximately 2.09 and nominal p-value of approximately 0.058 are retained as historical exploratory evidence only. Valid confirmatory inference at the responder gate was **NOT ESTABLISHED**. Subsequent confirmatory HR inference cannot proceed.
+
+### 9. Multiplicity Algorithm Verification vs. Integrated Qualification (v1.4)
+
+- **Fixed-sequence algorithm verification:** PASS — algorithm correctly implements SAP ordering and stopping rule
+- **Validity of all inferential inputs:** Not fully established — responder input provenance unresolved
+- **Integrated SAP-defined multiplicity qualification:** PARTIAL
+
+### 10. External LLM Supervision Statement Updated (v1.4)
+
+**Updated:** "Vault-first retrieval for scientific decisions; external ChatGPT review (under human supervision) identified material multiplicity, simulation interpretation, and responder provenance inconsistencies after previous Hermes completion claims; corrections applied in v1.2, v1.3, and v1.4"
+
+### 11. AI Workflow Limitation Documented (v1.4)
+
+Hermes produced a canonical responder implementation with the intended SAP-defined endpoint and sophisticated statistical inference. However, the final report incorporated a persisted numerical result whose relationship to the canonical implementation was not established. Multiple final-review completion claims did not identify or resolve this provenance discrepancy. External ChatGPT-assisted scientific review under human supervision identified the discrepancy through direct comparison of committed source code, report statements, and numerical artifacts. This demonstrates a limitation in result selection, provenance management, and autonomous scientific qualification. The entire scientific campaign is not described as fully autonomous.
+
 ---
 
 ## Scientific Qualification Status
@@ -84,9 +115,10 @@ This release corrects material reporting inconsistencies identified during exter
 | Primary SBP (MMRM) | ✅ CONFIRMATORY |
 | Supporting MAR MI SBP | ✅ SUPPORTING SENSITIVITY |
 | Secondary DBP | ✅ CONFIRMATORY |
-| Secondary Responder | ⚠️ PARTIALLY_QUALIFIED (quasi-separation; implementation deviation) |
+| Secondary Responder | ⚠️ PROVENANCE_DISCREPANCY (canonical implementation exists; persisted result not linked; valid confirmatory inference NOT ESTABLISHED) |
 | Secondary HR | ❌ NOT TESTED |
-| Multiplicity | ✅ QUALIFIED |
+| Multiplicity Algorithm | ✅ PASS |
+| Integrated SAP Multiplicity | ⚠️ PARTIAL |
 | Integrated V2 | ⚠️ PARTIALLY_QUALIFIED |
 
 ---
@@ -98,7 +130,7 @@ This release corrects material reporting inconsistencies identified during exter
 | DEV-001 | Kenward-Roger DF not implemented (SAP specifies Kenward-Roger/Satterthwaite) |
 | DEV-002 | MAR MI convergence NOT_ESTABLISHED (R-hat > 1.01 at 10 iterations) |
 | DEV-003 | UNPAIRED simulation design (independent datasets per scenario) |
-| DEV-010 | Responder quasi-separation at SITE-03; implementation deviation from SAP dual-target BP control |
+| DEV-010 | Responder provenance discrepancy: canonical implementation exists with SAP dual-target endpoint and MI-aware pooling; persisted result uses different endpoint and simple logistic regression; no established execution-to-result provenance |
 | DEV-013 | Convergence diagnostics not exercised at required scale |
 
 Full register: `audit/SAP_DEVIATION_REGISTER.md` (14 total deviations)
@@ -119,7 +151,7 @@ Full register: `audit/SAP_DEVIATION_REGISTER.md` (14 total deviations)
 | Endpoint | Analysis | Treatment Effect (95% CI) | p-value | Multiplicity Status |
 |----------|----------|---------------------------|---------|---------------------|
 | **DBP** | MMRM | **-2.51 mmHg (-3.72, -1.30)** | **0.00006** | **CONFIRMATORY** |
-| Responder | Logistic Regression | OR 2.09 (0.98, 4.47) | 0.058 | NOT CONFIRMATORY (tested, failed) |
+| Responder | Logistic Regression | OR 2.09 (0.98, 4.47) | 0.058 | NOT CONFIRMATORY (provenance unresolved) |
 | HR | MMRM | +1.01 bpm (-0.17, +2.19) | 0.095 | NOT TESTED |
 
 ### MNAR Sensitivity
@@ -146,11 +178,11 @@ Full register: `audit/SAP_DEVIATION_REGISTER.md` (14 total deviations)
 ### Artifacts Included in This Release
 
 - **Frozen inputs:** SAP v2.0, synthetic dataset (272 subjects), dataset generator
-- **Canonical source code:** MMRM, MAR MI/MNAR, caching, pooling utilities
+- **Canonical source code:** MMRM, MAR MI/MNAR, caching, pooling utilities, responder implementation
 - **Test suite:** 164 regression tests, mutation testing (11/11 killed), fixtures
-- **Final integrated results:** 9 JSON result files
+- **Final integrated results:** 9 JSON result files + local V2 responder result
 - **Full simulation evidence:** 4,000 NPZ replicates + 12 checkpoints + summary/results JSON
-- **Clinical study report:** v1.3 (Markdown, Word, PDF, HTML)
+- **Clinical study report:** v1.4 (Markdown, Word, PDF, HTML)
 - **Verification artifacts:** FINAL_VERIFICATION_SUMMARY.md, FINAL_RECOVERY_RECEIPT.md
 - **Deviation register:** SAP_DEVIATION_REGISTER.md (14 deviations)
 
@@ -161,7 +193,7 @@ Full register: `audit/SAP_DEVIATION_REGISTER.md` (14 total deviations)
 ```bash
 git clone https://github.com/mobaradez314/vasotonin-synthetic-sap-reproducible-analysis.git
 cd vasotonin-synthetic-sap-reproducible-analysis
-git checkout 3686648
+git checkout b85cec9
 # Run verification commands from REPRODUCTION_INSTRUCTIONS.md
 ```
 
@@ -174,7 +206,7 @@ See `REPRODUCTION_INSTRUCTIONS.md` for complete environment specifications.
 | Archive | SHA256 | Contents |
 |---------|--------|----------|
 | `vasotonin_R37_R38_backup_20261210.tar.gz` | `85b1f4da2d186a73...` | Complete: 4,000 NPZ, 12 checkpoints, audit R37/R38 |
-| `vasotonin_FINAL_v1.3_20261210.tar.gz` | (new) | Final reports v1.3, key results, deviation register |
+| `vasotonin_FINAL_v1.4_20261210.tar.gz` | (new) | Final reports v1.4, key results, deviation register |
 
 Both verified with recovery test: **PASS**
 
@@ -186,19 +218,20 @@ Both verified with recovery test: **PASS**
 2. **Execution log:** Not persisted (tee output not flushed).
 3. **Exact environment:** Python/R package versions frozen but OS-level dependencies may vary.
 4. **R mmrm package:** Requires TMB compilation; results may vary with compiler version.
+5. **Responder provenance discrepancy:** Canonical implementation exists with SAP endpoint and MI-aware pooling; persisted result uses different endpoint and simple logistic regression; no established execution-to-result provenance.
 
 ---
 
 ## File Checksums
 
-### Final Report Files (v1.3)
+### Final Report Files (v1.4)
 
 | File | SHA256 |
 |------|--------|
-| `reports/VASOTONIN_Clinical_Study_Report.md` | `ac84804d90d9845032dc8a835855bfa7534b11e81e402d924142543f5364702b` |
-| `reports/VASOTONIN_Clinical_Study_Report.docx` | `6ba260a6719d77b0dccc8aad207fd5d4c83453c7d3ccc3fc18256170e5204bbe` |
-| `reports/VASOTONIN_Clinical_Study_Report.pdf` | `76ad5753ddcf6a29c877acdedfa8493c1ae01733f845ff903ca7f96dfb9ffa2e` |
-| `reports/VASOTONIN_Clinical_Study_Report.html` | `bc8542ef3db379e3b6b342059432021821f763d3002fb86c33bd1dd3bc3e7dca` |
+| `reports/VASOTONIN_Clinical_Study_Report.md` | `f7789e5e8481dfbee88120033ca5adaf5ed6befcf7bcbb48b8428ff993f1729d` |
+| `reports/VASOTONIN_Clinical_Study_Report.docx` | `7600257876a46eb5fbd8a9b9147271469b21a687e74f87e8e6ec2c836dc5a43f` |
+| `reports/VASOTONIN_Clinical_Study_Report.pdf` | `0411f4036648345dc2d7dbc285e6e4bc42c51ba3bdf3eaa287464a1c4e53fe14` |
+| `reports/VASOTONIN_Clinical_Study_Report.html` | `4f6eeacc8344bec328585a372dc66e9496d9598f954c513ce69784e47cedcae1` |
 
 ### Key Artifacts
 
@@ -223,7 +256,7 @@ MIT License — see [LICENSE](LICENSE)
 @software{vasotonin_v2_2026,
   author       = {Marc-Olivier Baradez},
   title        = {VASOTONIN V2: Synthetic Clinical Trial Statistical Analysis},
-  version      = {1.3},
+  version      = {1.4},
   year         = {2026},
   url          = {https://github.com/mobaradez314/vasotonin-synthetic-sap-reproducible-analysis},
   note         = {Synthetic clinical trial with AI-agent statistical analysis and full simulation validation}
