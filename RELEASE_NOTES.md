@@ -1,22 +1,22 @@
 # VASOTONIN V2 — Release Notes
 
-**Release:** v2.1-final-review (Final Provenance Disclosure)  
+**Release:** v2.1-final-review (Definitive Publication-Quality)  
 **Date:** 2026-12-10  
-**Commit:** `b85cec9`  
+**Commit:** `e1dc924`  
 **Branch:** `science/v2-sap-conformant-mi`  
-**Report Version:** 1.4 (Final Provenance Disclosure)
+**Report Version:** 1.5 (Definitive Publication-Quality)
 
 ---
 
 ## Overview
 
-This release corrects material reporting inconsistencies identified during external scientific review of the Vasotonin V2 synthetic clinical trial analysis. The study demonstrates a complete statistical analysis pipeline for a hypothetical hypertension trial, with full simulation validation and computational reproducibility.
+This release publishes the definitive publication-quality scientific report for the Vasotonin V2 synthetic clinical trial analysis, correcting all material reporting inconsistencies identified during external scientific review. The study demonstrates a complete statistical analysis pipeline for a hypothetical hypertension trial, with full simulation validation and computational reproducibility.
 
-**Important:** This is a **synthetic clinical trial** using artificially generated data. No clinical conclusions about Vasotonin efficacy or safety can be drawn.
+**Important:** This is a **synthetic clinical trial** using artificially generated data. No clinical conclusions about Vasotonin efficacy or safety can be drawn. Overall scientific qualification: **PARTIALLY_QUALIFIED**.
 
 ---
 
-## Major Corrections (v1.1 → v1.2 → v1.3 → v1.4)
+## Major Corrections (v1.1 → v1.2 → v1.3 → v1.4 → v1.5)
 
 ### 1. Fixed-Sequence Multiplicity Hierarchy Corrected
 
@@ -39,7 +39,7 @@ This release corrects material reporting inconsistencies identified during exter
 ### 3. External Scientific Review Acknowledged
 
 - External review identified remaining multiplicity and simulation interpretation inconsistencies after previous Hermes completion claims
-- Corrections applied in v1.2 and v1.3 reports
+- Corrections applied in v1.2, v1.3, and v1.4 reports
 - AI methodology transparency updated to reflect this
 
 ### 4. Responder Definition Corrected to SAP Dual-Target (v1.3)
@@ -100,6 +100,15 @@ This release corrects material reporting inconsistencies identified during exter
 ### 11. AI Workflow Limitation Documented (v1.4)
 
 Hermes produced a canonical responder implementation with the intended SAP-defined endpoint and sophisticated statistical inference. However, the final report incorporated a persisted numerical result whose relationship to the canonical implementation was not established. Multiple final-review completion claims did not identify or resolve this provenance discrepancy. External ChatGPT-assisted scientific review under human supervision identified the discrepancy through direct comparison of committed source code, report statements, and numerical artifacts. This demonstrates a limitation in result selection, provenance management, and autonomous scientific qualification. The entire scientific campaign is not described as fully autonomous.
+
+### 12. Definitive Publication-Quality Report (v1.5)
+
+- **11 publication-quality figures** generated from frozen dataset and preserved numerical evidence
+- **18 professionally formatted tables** with cross-references
+- Complete document structure: TOC, List of Tables, List of Figures, Abbreviations, Executive Summary
+- All figures/tables properly numbered and referenced
+- PDF: 42 pages, no clipped content, readable equations, professional typography
+- Vector (PDF) and raster (PNG) formats for all figures
 
 ---
 
@@ -182,7 +191,7 @@ Full register: `audit/SAP_DEVIATION_REGISTER.md` (14 total deviations)
 - **Test suite:** 164 regression tests, mutation testing (11/11 killed), fixtures
 - **Final integrated results:** 9 JSON result files + local V2 responder result
 - **Full simulation evidence:** 4,000 NPZ replicates + 12 checkpoints + summary/results JSON
-- **Clinical study report:** v1.4 (Markdown, Word, PDF, HTML)
+- **Clinical study report:** v1.5 (Markdown, Word, PDF, HTML)
 - **Verification artifacts:** FINAL_VERIFICATION_SUMMARY.md, FINAL_RECOVERY_RECEIPT.md
 - **Deviation register:** SAP_DEVIATION_REGISTER.md (14 deviations)
 
@@ -193,7 +202,7 @@ Full register: `audit/SAP_DEVIATION_REGISTER.md` (14 total deviations)
 ```bash
 git clone https://github.com/mobaradez314/vasotonin-synthetic-sap-reproducible-analysis.git
 cd vasotonin-synthetic-sap-reproducible-analysis
-git checkout b85cec9
+git checkout e1dc924
 # Run verification commands from REPRODUCTION_INSTRUCTIONS.md
 ```
 
@@ -206,7 +215,7 @@ See `REPRODUCTION_INSTRUCTIONS.md` for complete environment specifications.
 | Archive | SHA256 | Contents |
 |---------|--------|----------|
 | `vasotonin_R37_R38_backup_20261210.tar.gz` | `85b1f4da2d186a73...` | Complete: 4,000 NPZ, 12 checkpoints, audit R37/R38 |
-| `vasotonin_FINAL_v1.4_20261210.tar.gz` | (new) | Final reports v1.4, key results, deviation register |
+| `vasotonin_FINAL_v1.5_20261210.tar.gz` | `289f6cd16fc7e691...` | Final reports v1.5, key results, deviation register |
 
 Both verified with recovery test: **PASS**
 
@@ -224,14 +233,14 @@ Both verified with recovery test: **PASS**
 
 ## File Checksums
 
-### Final Report Files (v1.4)
+### Final Report Files (v1.5)
 
 | File | SHA256 |
 |------|--------|
-| `reports/VASOTONIN_Clinical_Study_Report.md` | `f7789e5e8481dfbee88120033ca5adaf5ed6befcf7bcbb48b8428ff993f1729d` |
-| `reports/VASOTONIN_Clinical_Study_Report.docx` | `7600257876a46eb5fbd8a9b9147271469b21a687e74f87e8e6ec2c836dc5a43f` |
-| `reports/VASOTONIN_Clinical_Study_Report.pdf` | `0411f4036648345dc2d7dbc285e6e4bc42c51ba3bdf3eaa287464a1c4e53fe14` |
-| `reports/VASOTONIN_Clinical_Study_Report.html` | `4f6eeacc8344bec328585a372dc66e9496d9598f954c513ce69784e47cedcae1` |
+| `reports/VASOTONIN_Clinical_Study_Report.md` | `f6984982609aa3cbb7289e6927e19610b21467e210d189aafa60c87e50aa4611` |
+| `reports/VASOTONIN_Clinical_Study_Report.docx` | `23c5f8ecb093f96a377fa24370753bd578f2c5622e8bfdd0ac562c4c8103c673` |
+| `reports/VASOTONIN_Clinical_Study_Report.pdf` | `c780780ad043b53e37462d095033c4eb2e3b6b9102f25fd528dea6eee025d37a` |
+| `reports/VASOTONIN_Clinical_Study_Report.html` | `86538acad208e2e7c2014b3076cfe2607b3476923b63b827f53c5a8a9f5064fb` |
 
 ### Key Artifacts
 
@@ -240,7 +249,7 @@ Both verified with recovery test: **PASS**
 | `inputs/frozen/VASOTONIN_synthetic_corrected_v2.csv` | `82abced9da313661308b71d27e2c9164b06229cec45264fb19678d52beaf50fd` |
 | `results/simulation_full_R37_optB/simulation_summary.json` | `e1425307ed99993ffca33d5f3508e0bd1485713129aa06edd81f70f5266f8824` |
 | `results/simulation_full_R37_optB/simulation_results.json` | `6a91fae395af5b87435ee1256040fca58ffa2190e42ad4437db086efe5e33fc6` |
-| `audit/SAP_DEVIATION_REGISTER.md` | `5baa0a3954bb99f318578e7029d288c680d15eee1529f1ba72ea7888e3d255fe` |
+| `audit/SAP_DEVIATION_REGISTER.md` | `bc07a941c3e399c86ca9c5b666e5eb11438a91f51b8334af135922b7a1b8cd5c` |
 
 ---
 
@@ -256,7 +265,7 @@ MIT License — see [LICENSE](LICENSE)
 @software{vasotonin_v2_2026,
   author       = {Marc-Olivier Baradez},
   title        = {VASOTONIN V2: Synthetic Clinical Trial Statistical Analysis},
-  version      = {1.4},
+  version      = {1.5},
   year         = {2026},
   url          = {https://github.com/mobaradez314/vasotonin-synthetic-sap-reproducible-analysis},
   note         = {Synthetic clinical trial with AI-agent statistical analysis and full simulation validation}
