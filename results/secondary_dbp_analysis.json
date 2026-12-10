@@ -1,0 +1,17 @@
+{
+  "endpoint": "DBP",
+  "converged": true,
+  "estimate": -2.512735408101151,
+  "se": 0.6144628441258794,
+  "df": 247.0,
+  "ci_95": [
+    -3.72299049240336,
+    -1.3024803237989415
+  ],
+  "t_stat": -4.0893203423483,
+  "p_value": 5.857304000868559e-05,
+  "covariance": "unstructured",
+  "df_method": "satterthwaite",
+  "reml_loglik": -3020.213742586532,
+  "n_iter": 980
+}

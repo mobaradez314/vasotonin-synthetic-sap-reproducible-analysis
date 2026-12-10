@@ -1,0 +1,48 @@
+{
+  "method": "fixed_sequence",
+  "alpha": 0.05,
+  "hierarchy": [
+    {
+      "endpoint": "Primary SBP (MMRM)",
+      "p_value": 0.000806,
+      "tested": true,
+      "significant": true,
+      "reason": "Tested in sequence"
+    },
+    {
+      "endpoint": "Primary SBP (MAR MI)",
+      "p_value": 0.001171,
+      "tested": true,
+      "significant": true,
+      "reason": "Tested in sequence"
+    },
+    {
+      "endpoint": "Secondary DBP",
+      "p_value": 5.9e-05,
+      "tested": true,
+      "significant": true,
+      "reason": "Tested in sequence"
+    },
+    {
+      "endpoint": "Secondary HR",
+      "p_value": 0.094526,
+      "tested": true,
+      "significant": false,
+      "reason": "Tested in sequence"
+    },
+    {
+      "endpoint": "Secondary Responder",
+      "p_value": 0.057846,
+      "tested": false,
+      "significant": null,
+      "reason": "Testing stopped at previous non-significant endpoint"
+    }
+  ],
+  "final_inference": {
+    "primary_sbp_mmr": "CONFIRMATORY (p=0.0008)",
+    "primary_sbp_mi": "CONFIRMATORY (p=0.0012)",
+    "secondary_dbp": "CONFIRMATORY (p=0.00006)",
+    "secondary_hr": "NOT CONFIRMATORY (p=0.095)",
+    "secondary_responder": "NOT TESTED (stopped at HR)"
+  }
+}

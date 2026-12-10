@@ -1,0 +1,32 @@
+{
+  "endpoint": "Responder (SBP reduction >= threshold)",
+  "converged": true,
+  "model": "logistic_regression",
+  "n": 240,
+  "responder_rate": 0.17083333333333334,
+  "log_odds_treatment": 0.7363713989696548,
+  "se": 0.3882047357754209,
+  "odds_ratio": 2.08834398237721,
+  "ci_95_or": [
+    0.9757880450109682,
+    4.469393339085317
+  ],
+  "p_value": 0.05784595410682438,
+  "covariates": [
+    "treatment",
+    "sbp_baseline",
+    "stratum_sbp_high",
+    "stratum_age_old",
+    "site_SITE-02",
+    "site_SITE-03",
+    "site_SITE-04",
+    "site_SITE-05",
+    "site_SITE-06",
+    "site_SITE-07",
+    "site_SITE-08",
+    "site_SITE-09",
+    "site_SITE-10",
+    "site_SITE-11",
+    "site_SITE-12"
+  ]
+}

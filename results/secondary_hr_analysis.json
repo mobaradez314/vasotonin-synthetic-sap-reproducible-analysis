@@ -1,0 +1,17 @@
+{
+  "endpoint": "Heart Rate",
+  "converged": true,
+  "estimate": 1.005513131183515,
+  "se": 0.5990754051665991,
+  "df": 247.0,
+  "ci_95": [
+    -0.17443462630001383,
+    2.185460888667044
+  ],
+  "t_stat": 1.6784416828193576,
+  "p_value": 0.094525584969099,
+  "covariance": "unstructured",
+  "df_method": "satterthwaite",
+  "reml_loglik": -3024.132186971124,
+  "n_iter": 1648
+}
