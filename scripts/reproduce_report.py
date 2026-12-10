@@ -55,8 +55,13 @@ def generate_figures(output_dir):
     print("# Generating Figures")
     print(f"{'#'*60}")
     
-    # Create a modified version of generate_figures.py that uses the output directory
-    fig_script = SCRIPTS_DIR / 'generate_figures.py'
+    # Find generate_figures.py relative to this script
+    script_dir = Path(__file__).parent
+    fig_script = script_dir / 'generate_figures.py'
+    
+    if not fig_script.exists():
+        print(f"FAILED: generate_figures.py not found at {fig_script}")
+        return False
     
     # Read the original script
     with open(fig_script, 'r') as f:
