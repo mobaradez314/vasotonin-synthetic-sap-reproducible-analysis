@@ -2,7 +2,7 @@
 
 **Release:** v2.1-final-review (Definitive Publication-Quality)  
 **Date:** 2026-12-10  
-**Commit:** `fbd10f0`  
+**Commit:** `a4bb759`  
 **Branch:** `science/v2-sap-conformant-mi`  
 **Report Version:** 1.5 (Definitive Publication-Quality)
 
@@ -234,7 +234,7 @@ Full register: `audit/SAP_DEVIATION_REGISTER.md` (14 total deviations)
 ```bash
 git clone https://github.com/mobaradez314/vasotonin-synthetic-sap-reproducible-analysis.git
 cd vasotonin-synthetic-sap-reproducible-analysis
-git checkout fbd10f0
+git checkout a4bb759
 # Run verification commands from REPRODUCTION_INSTRUCTIONS.md
 ```
 

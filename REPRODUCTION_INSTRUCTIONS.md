@@ -3,7 +3,7 @@
 **Report Version:** 1.5 (Definitive Publication-Quality)  
 **Repository:** https://github.com/mobaradez314/vasotonin-synthetic-sap-reproducible-analysis  
 **Branch:** `science/v2-sap-conformant-mi`  
-**Commit:** `fbd10f0`
+**Commit:** `a4bb759`
 
 ---
 
@@ -33,7 +33,7 @@ git checkout science/v2-sap-conformant-mi
 
 # 2. Verify commit
 git log --oneline -1
-# Expected: fbd10f0 Update RELEASE_NOTES.md to v1.5 and commit e1dc924
+# Expected: a4bb759 Correct README, REPRODUCTION_INSTRUCTIONS, RELEASE_NOTES: fix version to v1.5, correct simulation denominators, update responder provenance statements
 
 # 3. Verify key result files exist
 ls results/*.json
