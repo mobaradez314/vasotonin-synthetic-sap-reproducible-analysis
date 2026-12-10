@@ -1,9 +1,9 @@
 # VASOTONIN V2 — Reproduction Instructions
 
-**Report Version:** 1.4 (Final Provenance Disclosure)  
+**Report Version:** 1.5 (Definitive Publication-Quality)  
 **Repository:** https://github.com/mobaradez314/vasotonin-synthetic-sap-reproducible-analysis  
 **Branch:** `science/v2-sap-conformant-mi`  
-**Commit:** `b85cec9`
+**Commit:** `fbd10f0`
 
 ---
 
@@ -33,48 +33,48 @@ git checkout science/v2-sap-conformant-mi
 
 # 2. Verify commit
 git log --oneline -1
-# Expected: b85cec9 Final Vasotonin V2 clinical study report v1.4 (provenance disclosure)
+# Expected: fbd10f0 Update RELEASE_NOTES.md to v1.5 and commit e1dc924
 
 # 3. Verify key result files exist
 ls results/*.json
 
 # 4. Regenerate key report tables from preserved JSON
-# Primary MMRM (Table E.1)
+# Primary MMRM
 python -c "
 import json
 d=json.load(open('results/primary_mmr_analysis.json'))
 print(f'MMRM: {d[\"estimate\"]:.2f} mmHg (95% CI: {d[\"ci_95\"][0]:.2f}, {d[\"ci_95\"][1]:.2f}), p={d[\"p_value\"]:.6f}')
 "
 
-# MAR MI (Table E.2)
+# MAR MI
 python -c "
 import json
 d=json.load(open('results/mar_mi_analysis.json'))
-print(f'MAR MI: {d[\"pooled_estimate_sbp\"]:.2f} mmHg (95% CI: {d[\"pooled_ci_95_sbp\"][0]:.2f}, {d[\"pooled_ci_95_sbp\"][1]:.2f}), p={d[\"p_value\"]:.6f}')
+print(f'MAR MI: {d[\"pooled_estimate_sbp\"]:.2f} mmHg (95% CI: {d[\"pooled_ci_95_sbp\"][0]:.2f}, {d[\"pooled_ci_95_sbp\"][1]:.2f}), p={d[\"p_value\"]:.6f})'
 "
 
-# DBP (Table F.1)
+# DBP
 python -c "
 import json
 d=json.load(open('results/secondary_dbp_analysis.json'))
-print(f'DBP: {d[\"estimate\"]:.2f} mmHg (95% CI: {d[\"ci_95\"][0]:.2f}, {d[\"ci_95\"][1]:.2f}), p={d[\"p_value\"]:.6f}')
+print(f'DBP: {d[\"estimate\"]:.2f} mmHg (95% CI: {d[\"ci_95\"][0]:.2f}, {d[\"ci_95\"][1]:.2f}), p={d[\"p_value\"]:.6f})'
 "
 
-# HR (Table F.2)
+# HR
 python -c "
 import json
 d=json.load(open('results/secondary_hr_analysis.json'))
-print(f'HR: {d[\"estimate\"]:.2f} bpm (95% CI: {d[\"ci_95\"][0]:.2f}, {d[\"ci_95\"][1]:.2f}), p={d[\"p_value\"]:.6f}')
+print(f'HR: {d[\"estimate\"]:.2f} bpm (95% CI: {d[\"ci_95\"][0]:.2f}, {d[\"ci_95\"][1]:.2f}), p={d[\"p_value\"]:.6f})'
 "
 
-# Responder (Table F.3)
+# Responder
 python -c "
 import json
 d=json.load(open('results/responder_analysis.json'))
 print(f'Responder OR: {d[\"odds_ratio\"]:.2f} (95% CI: {d[\"ci_95_or\"][0]:.2f}, {d[\"ci_95_or\"][1]:.2f}), p={d[\"p_value\"]:.6f}')
 "
 
-# Multiplicity (Table G.1)
+# Multiplicity
 python -c "
 import json
 d=json.load(open('results/multiplicity_analysis.json'))
@@ -82,7 +82,7 @@ import json as json_mod
 print(json_mod.dumps(d['final_inference'], indent=2))
 "
 
-# MNAR Sensitivity (Table H.1)
+# MNAR Sensitivity
 python -c "
 import json
 d=json.load(open('results/mnar_sensitivity.json'))
@@ -91,18 +91,18 @@ for delta in [-10, -8, -6, -4, -2, 0, 2, 4, 6, 8, 10]:
     print(f'δ={delta:+3d}: {dd[\"treatment_effect\"]:.2f} mmHg (95% CI: {dd[\"ci_95\"][0]:.2f}, {dd[\"ci_95\"][1]:.2f}), p={dd[\"p_value\"]:.6f}')
 "
 
-# J2R (Table H.3)
+# J2R
 python -c "
 import json
 d=json.load(open('results/mnar_sensitivity.json'))
 j2r = d['jump_to_reference']
-print(f'J2R: {j2r[\"mean_treatment_effect\"]:.2f} mmHg (95% CI: {j2r[\"ci_95\"][0]:.2f}, {j2r[\"ci_95\"][1]:.2f}), p={j2r[\"p_value\"]:.6f}')
+print(f'J2R: {j2r[\"mean_treatment_effect\"]:.2f} mmHg (95% CI: {j2r[\"ci_95\"][0]:.2f}, {j2r[\"ci_95\"][1]:.2f}), p={j2r[\"p_value\"]:.6f})'
 "
 ```
 
 ### Expected Outputs
 
-All numerical values must match the published report (v1.4) exactly within rounding.
+All numerical values must match the published report (v1.5) exactly within rounding.
 
 ### Verification Checklist
 
