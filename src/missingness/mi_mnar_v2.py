@@ -27,6 +27,8 @@ from typing import Dict, Any, List, Tuple, Optional
 import json
 import sys
 import warnings
+import os
+import fcntl
 from scipy import stats, linalg, optimize
 from dataclasses import dataclass, field
 from copy import deepcopy
@@ -34,6 +36,7 @@ from copy import deepcopy
 sys.path.insert(0, str(Path(__file__).parent.parent))
 from utils.config_loader import get_output_dir
 from ingest_validate.validate import load_data, convert_types
+from src.missingness.pooling import pool_scalar
 
 # Optional cache import
 try:
@@ -44,11 +47,9 @@ except ImportError:
 
 INPUT_CSV = Path(__file__).parent.parent.parent / "inputs" / "frozen" / "VASOTONIN_synthetic_corrected_v2.csv"
 OUTPUT_DIR = get_output_dir()
-OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
 
 # V2 output directory separate from V1
 V2_OUTPUT_DIR = Path(__file__).parent.parent.parent / "results" / "local_only_v2"
-V2_OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
 
 
 def to_json_serializable(obj):
@@ -93,6 +94,11 @@ class ConvergenceDiagnostics:
     monte_carlo_error: Dict[str, float] = field(default_factory=dict)
     between_chain_var: Dict[str, float] = field(default_factory=dict)
     within_chain_var: Dict[str, float] = field(default_factory=dict)
+    donor_records: List[dict] = field(default_factory=list)
+    conditional_model_failures: List[dict] = field(default_factory=list)
+    burnin_iterations: int = 0
+    max_relative_change: Dict[str, float] = field(default_factory=dict)
+    converged: Dict[str, bool] = field(default_factory=dict)
 
 
 def run_missingness_inventory(df: pd.DataFrame) -> Dict[str, Any]:
@@ -111,11 +117,17 @@ def run_missingness_inventory(df: pd.DataFrame) -> Dict[str, Any]:
 
             missed_mask = arm_df[f'missed_wk{w}'] == 1
             if missed_mask.any():
-                post_disc = int(arm_df.loc[missed_mask, f'post_discontinuation_wk{w}'].sum())
-                post_rescue = int(arm_df.loc[missed_mask, f'post_rescue_wk{w}'].sum())
-                study_withdrawn = int(arm_df.loc[missed_mask, 'study_withdrawn'].sum())
+                flags = arm_df.loc[missed_mask, [
+                    f'post_discontinuation_wk{w}', f'post_rescue_wk{w}', 'study_withdrawn'
+                ]].astype(bool)
+                post_disc = int(flags.iloc[:, 0].sum())
+                post_rescue = int(flags.iloc[:, 1].sum())
+                study_withdrawn = int(flags.iloc[:, 2].sum())
+                any_flag = int(flags.any(axis=1).sum())
+                multiple_flags = int((flags.sum(axis=1) > 1).sum())
             else:
                 post_disc = post_rescue = study_withdrawn = 0
+                any_flag = multiple_flags = 0
 
             results[f'wk{w}_arm{t}'] = {
                 'n_total': int(n_total),
@@ -125,7 +137,11 @@ def run_missingness_inventory(df: pd.DataFrame) -> Dict[str, Any]:
                 'missing_post_discontinuation': post_disc,
                 'missing_post_rescue': post_rescue,
                 'missing_study_withdrawn': study_withdrawn,
-                'missing_other': int(n_missed - post_disc - post_rescue - study_withdrawn),
+                # These status indicators can overlap; subtract their union,
+                # not their sum, to avoid negative residual counts.
+                'missing_any_flag': any_flag,
+                'missing_multiple_flags': multiple_flags,
+                'missing_other': int(n_missed - any_flag),
             }
 
     for w in [4, 8, 12]:
@@ -196,6 +212,9 @@ def prepare_imputation_data(df: pd.DataFrame) -> Tuple[pd.DataFrame, Dict[str, n
                 'post_rescue_wk2', 'post_rescue_wk4', 'post_rescue_wk8', 'post_rescue_wk12']
 
     imp_df = df[imp_vars].copy()
+    fixed = [c for c in imp_vars if c != 'subject_id' and not c.startswith(('sbp_wk', 'dbp_wk'))]
+    if imp_df[fixed].isna().any().any():
+        raise RuntimeError('Missing fixed predictor requires a conditional model')
 
     # Define variable types for proper encoding
     # Binary variables (already 0/1 or can be kept as 0/1)
@@ -218,14 +237,14 @@ def prepare_imputation_data(df: pd.DataFrame) -> Tuple[pd.DataFrame, Dict[str, n
             imp_df[col] = pd.to_numeric(imp_df[col], errors='coerce')
             # Ensure binary
             unique_vals = imp_df[col].dropna().unique()
-            if set(unique_vals) != {0, 1} and set(unique_vals) != {0.0, 1.0}:
-                # Map to 0/1
-                mapping = {v: i for i, v in enumerate(sorted(unique_vals))}
-                imp_df[col] = imp_df[col].map(mapping)
+            if not set(unique_vals) <= {0, 1}:
+                raise ValueError(f'Invalid binary predictor: {col}')
 
     # Convert binary nominal variables with explicit mapping
     for col, mapping in binary_nominal_vars.items():
         if col in imp_df.columns:
+            if not set(imp_df[col].unique()) <= set(mapping):
+                raise ValueError(f'Invalid nominal predictor: {col}')
             imp_df[col] = imp_df[col].map(mapping)
             imp_df[col] = pd.to_numeric(imp_df[col], errors='coerce')
 
@@ -257,9 +276,8 @@ def prepare_imputation_data(df: pd.DataFrame) -> Tuple[pd.DataFrame, Dict[str, n
             imp_df[col] = pd.to_numeric(imp_df[col], errors='coerce')
             # Ensure binary
             unique_vals = imp_df[col].dropna().unique()
-            if set(unique_vals) != {0, 1} and set(unique_vals) != {0.0, 1.0}:
-                mapping = {v: i for i, v in enumerate(sorted(unique_vals))}
-                imp_df[col] = imp_df[col].map(mapping)
+            if not set(unique_vals) <= {0, 1}:
+                raise ValueError(f'Invalid binary predictor: {col}')
 
     # Binary variables that may be Int64 - convert to float64
     binary_int_vars = ['treatment_discontinued', 'rescue_antihypertensive', 'any_teae', 'serious_ae',
@@ -290,13 +308,24 @@ def prepare_imputation_data(df: pd.DataFrame) -> Tuple[pd.DataFrame, Dict[str, n
     # Exclude subject_id and outcome columns
     covariate_cols = [c for c in imp_df.columns if c not in ['subject_id'] + outcome_cols]
 
-    # Simple imputation for any missing covariates (should be rare)
+    # Remove constant/zero-variance columns to avoid collinearity
+    # Compute variance on non-NaN values
+    non_const_cols = []
+    for c in covariate_cols:
+        vals = imp_df[c].dropna()
+        if imp_df[c].isna().any():
+            raise RuntimeError(f'Missing fixed predictor requires a conditional model: {c}')
+        if vals.nunique() > 1:
+            non_const_cols.append(c)
+        else:
+            print(f"Removing constant/zero-variance column: {c}")
+    covariate_cols = non_const_cols
+
+    # Covariates are fixed predictors in this implementation (SAP 7.2).
+    # Missing covariates require an actual imputation model, not mean/mode fill.
     for col in covariate_cols:
         if imp_df[col].isna().any():
-            if imp_df[col].nunique() <= 5:
-                imp_df[col] = imp_df[col].fillna(imp_df[col].mode()[0] if len(imp_df[col].mode()) > 0 else 0)
-            else:
-                imp_df[col] = imp_df[col].fillna(imp_df[col].mean())
+            raise RuntimeError(f'Missing fixed predictor requires a conditional model: {col}')
 
     return imp_df, missing_masks, outcome_cols, covariate_cols
 
@@ -333,7 +362,8 @@ def build_predictor_matrix(outcome_cols: List[str], covariate_cols: List[str],
 
 
 def predictive_mean_matching(y_obs: np.ndarray, y_pred_obs: np.ndarray, y_pred_miss: np.ndarray,
-                              donor_pool_size: int, rng: np.random.Generator) -> np.ndarray:
+                              donor_pool_size: int, rng: np.random.Generator,
+                              selection_records: Optional[List[dict]] = None) -> np.ndarray:
     """
     Perform Predictive Mean Matching (PMM) imputation using pre-computed predictions.
     
@@ -354,6 +384,11 @@ def predictive_mean_matching(y_obs: np.ndarray, y_pred_obs: np.ndarray, y_pred_m
         
         # Stochastically select ONE donor from the pool
         selected_donor_idx = rng.choice(donor_indices)
+        if selection_records is not None:
+            selection_records.append({
+                'donor_position': int(selected_donor_idx),
+                'pool_positions': donor_indices.tolist(),
+            })
         
         # Impute the ACTUAL observed outcome value of the selected donor
         imputed_values.append(y_obs[selected_donor_idx])
@@ -371,36 +406,54 @@ def fit_linear_model_with_uncertainty(X: np.ndarray, y: np.ndarray,
     
     Uses SVD for numerical stability with ill-conditioned design matrices.
     """
-    n, p = X.shape
-    beta_hat = linalg.lstsq(X, y)[0]
-    residuals = y - X @ beta_hat
-    rss = np.sum(residuals**2)
-    sigma2 = rss / (n - p) if n > p else np.var(residuals, ddof=1)
-    
-    # Draw sigma2 from scaled inverse chi-square
-    df = n - p
-    if df > 0:
-        sigma2_draw = df * sigma2 / rng.chisquare(df)
-    else:
-        sigma2_draw = sigma2
-    
-    # Draw beta from multivariate normal using SVD for stability
-    # (X'X)^-1 = V * diag(1/s^2) * V' where X = U * diag(s) * V'
+    X, y = np.asarray(X, dtype=float), np.asarray(y, dtype=float)
+    rank, sigma2_draw, beta_hat = None, None, None
     try:
+        if X.ndim != 2 or y.ndim != 1 or len(y) != len(X):
+            raise ValueError('Incompatible design/response dimensions')
+        n, p = X.shape
+        if p == 0 or n <= p or not np.isfinite(X).all() or not np.isfinite(y).all():
+            raise ValueError('Finite design, positive predictor count and residual df required')
         U, s, Vt = linalg.svd(X, full_matrices=False)
-        # Regularize small singular values
-        s_reg = np.maximum(s, 1e-6 * s[0])
-        XtX_inv = (Vt.T / s_reg**2) @ Vt
-        cov_beta = sigma2_draw * XtX_inv
-        # Ensure symmetry
-        cov_beta = (cov_beta + cov_beta.T) / 2
-        # Add small ridge for numerical stability
-        cov_beta = cov_beta + 1e-10 * np.eye(p)
-        beta_draw = rng.multivariate_normal(beta_hat, cov_beta)
-    except (linalg.LinAlgError, ValueError):
-        beta_draw = beta_hat
-    
+        rank = int(np.sum(s > np.finfo(float).eps * max(X.shape) * s[0]))
+        if rank != p:
+            raise ValueError('Rank-deficient conditional design; posterior is not identified')
+        beta_hat = Vt.T @ ((U.T @ y) / s)
+        residuals = y - X @ beta_hat
+        rss = float(residuals @ residuals)
+        if not np.isfinite(rss) or rss <= 0:
+            raise ValueError('Positive finite residual sum of squares required')
+        # Exact unpenalized posterior factor; no covariance clipping or ridge.
+        sigma2_draw = rss / rng.chisquare(n - p)
+        z = rng.normal(size=p)
+        beta_diff = Vt.T @ (z / s)
+        beta_draw = beta_hat + np.sqrt(sigma2_draw) * beta_diff
+        if not np.isfinite(beta_draw).all() or not np.isfinite(sigma2_draw) or sigma2_draw <= 0:
+            raise ValueError('Non-finite or nonpositive posterior draw')
+    except (linalg.LinAlgError, ValueError, IndexError) as exc:
+        raise RuntimeError(
+            'Conditional model posterior draw failed. '
+            f'X.shape={X.shape}, rank={rank}, '
+            f'sigma2_draw={sigma2_draw}, beta_hat={beta_hat}, error={exc}'
+        ) from exc
+
     return beta_draw, sigma2_draw
+
+
+def _estimable_conditional_design(X, observed):
+    """Remove full-design aliases without inventing missing-case extrapolation.
+
+    QR chooses a basis spanning ALL subjects, not just observed outcomes.
+    Requiring the same rank among observed subjects keeps missing predictions
+    identifiable. This reparameterizes the mean model, without a ridge prior.
+    """
+    _, _, piv = linalg.qr(X, mode='economic', pivoting=True)
+    rank = np.linalg.matrix_rank(X)
+    selected = piv[:rank]
+    reduced = X[:, selected]
+    if np.linalg.matrix_rank(reduced[observed]) != rank:
+        raise RuntimeError('Conditional predictions not identifiable from observed outcomes')
+    return reduced, selected
 
 
 def run_mice_imputation(df: pd.DataFrame, config: ImputationConfig) -> Tuple[List[pd.DataFrame], ConvergenceDiagnostics]:
@@ -409,7 +462,13 @@ def run_mice_imputation(df: pd.DataFrame, config: ImputationConfig) -> Tuple[Lis
     
     This is the core V2 implementation.
     """
-    print(f"Running V2 SAP-conformant MICE with {config.n_imputations} imputations, "
+    if not isinstance(config.n_imputations, (int, np.integer)) or config.n_imputations < 2:
+        raise ValueError('At least two imputations required for variance estimation')
+    if not isinstance(config.n_iterations, (int, np.integer)) or config.n_iterations < 2:
+        raise ValueError('At least two iterations required for trace summaries')
+    if not isinstance(config.donor_pool_size, (int, np.integer)) or config.donor_pool_size < 1:
+        raise ValueError('Positive donor pool size required')
+    print(f"Running V2 MICE with {config.n_imputations} imputations, "
           f"{config.n_iterations} iterations, donor pool size {config.donor_pool_size}...")
     
     # Prepare data
@@ -454,12 +513,28 @@ def run_mice_imputation(df: pd.DataFrame, config: ImputationConfig) -> Tuple[Lis
                 
                 miss_idx = imp_df_m.index[miss_mask]
                 obs_idx = imp_df_m.index[~miss_mask]
+                obs_mask = ~miss_mask
                 
                 # Build predictor matrix for this outcome
-                predictors = predictor_matrix[outcome]
+                full_predictors = predictor_matrix[outcome]
                 
                 # Current completed data for this iteration
-                X_current = imp_df_m[predictors].values
+                X_full = np.column_stack([np.ones(len(imp_df_m)), imp_df_m[full_predictors].values])
+                
+                # Remove predictors that are constant in the observed subset (unidentifiable)
+                # These are typically post-event indicators that are 0 for all observed target outcomes
+                obs_X = X_full[obs_mask]
+                const_cols = np.all(obs_X == obs_X[0:1], axis=0)  # columns constant in observed subset
+                if const_cols.any():
+                    # Always keep intercept (column 0)
+                    const_cols[0] = False
+                    keep_cols = ~const_cols
+                    X_full = X_full[:, keep_cols]
+                    predictors = [p for i, p in enumerate(['intercept'] + full_predictors) if keep_cols[i]]
+                else:
+                    predictors = ['intercept'] + full_predictors
+                
+                X_current, selected = _estimable_conditional_design(X_full, obs_mask)
                 y_current = imp_df_m[outcome].values
                 
                 X_obs = X_current[~miss_mask]
@@ -474,15 +549,27 @@ def run_mice_imputation(df: pd.DataFrame, config: ImputationConfig) -> Tuple[Lis
                 y_pred_miss = X_miss @ beta_draw
                 
                 # PMM: find donors and impute ACTUAL observed values
+                selections = []
                 imputed_vals = predictive_mean_matching(y_obs, y_pred_obs, y_pred_miss,
-                                                         config.donor_pool_size, rng)
+                                                         config.donor_pool_size, rng, selections)
+                for recipient, selection, value in zip(miss_idx, selections, imputed_vals):
+                    diagnostics.donor_records.append({
+                        'chain': m, 'iteration': iteration, 'outcome': outcome,
+                        'recipient': str(imp_df_m.loc[recipient, 'subject_id']),
+                        'donor': str(imp_df_m.loc[obs_idx[selection['donor_position']], 'subject_id']),
+                        'pool': [str(imp_df_m.loc[obs_idx[j], 'subject_id'])
+                                 for j in selection['pool_positions']],
+                        'value': float(value), 'predictors': list(full_predictors),
+                        'seed': imp_seed, 'rng': 'PCG64',
+                        'design_columns': [predictors[j] for j in selected],
+                    })
                 
                 # Update imputed values
                 imp_df_m.loc[miss_idx, outcome] = imputed_vals
                 
                 # Track convergence
                 iter_means[outcome].append(float(np.mean(imputed_vals)))
-                iter_vars[outcome].append(float(np.var(imputed_vals, ddof=1)))
+                iter_vars[outcome].append(float(np.var(imputed_vals, ddof=1 if len(imputed_vals) > 1 else 0)))
             
             # Check convergence (optional early stopping)
             if iteration > 0 and config.convergence_threshold > 0:
@@ -504,27 +591,48 @@ def run_mice_imputation(df: pd.DataFrame, config: ImputationConfig) -> Tuple[Lis
         if (m + 1) % 20 == 0:
             print(f"    Completed {m + 1}/{config.n_imputations} imputations")
     
-    # Compute convergence diagnostics (R-hat, Monte Carlo error)
+    # Compute convergence diagnostics for MICE (FCS)
+    # Standard MICE convergence assessment: trace plots, within-imputation stability
     if config.compute_diagnostics:
+        # Retain ALL iterations for initialization/drift inspection. No automatic
+        # burn-in choice or convergence claim is justified by a short trace.
+        burnin = 0
+        diagnostics.burnin_iterations = burnin
+        
         for col in outcome_cols:
             traces = diagnostics.trace_means[col]  # List of lists: [imputation][iteration]
-            if len(traces) > 1 and len(traces[0]) > 1:
-                # Convert to array: (n_imputations, n_iterations)
-                trace_array = np.array(traces)
-                m, n = trace_array.shape
+            if len(traces) > 1 and len(traces[0]) > burnin:
+                # Use post-burnin iterations only
+                trace_array = np.array([t[burnin:] for t in traces])  # (m, n_post)
+                m, n_post = trace_array.shape
                 
-                # Between-chain variance
+                # MICE convergence: assess stability of imputation means across iterations
+                # Compute mean across imputations at each post-burnin iteration
+                iter_means = np.mean(trace_array, axis=0)  # (n_post,)
+                
+                # Relative change between consecutive iterations
+                if n_post > 1:
+                    rel_changes = np.abs(np.diff(iter_means) / (iter_means[:-1] + 1e-12))
+                    max_rel_change = float(np.max(rel_changes))
+                    diagnostics.max_relative_change[col] = max_rel_change
+                    diagnostics.converged[col] = False  # not established by this descriptive statistic
+                else:
+                    diagnostics.max_relative_change[col] = 0.0
+                    diagnostics.converged[col] = False
+                
+                # Between-imputation variance of imputation means (post-burnin)
                 chain_means = np.mean(trace_array, axis=1)
-                overall_mean = np.mean(chain_means)
-                B = np.var(chain_means, ddof=1) * n if m > 1 else 0
+                B = np.var(chain_means, ddof=1) * n_post if m > 1 else 0.0
                 
-                # Within-chain variance
+                # Within-imputation variance of imputed values
                 chain_vars = np.var(trace_array, axis=1, ddof=1)
-                W = np.mean(chain_vars) if len(chain_vars) > 0 else 0
+                W = np.mean(chain_vars) if len(chain_vars) > 0 else 0.0
                 
-                # R-hat
+                # Classical between/within trajectory ratio, descriptive only.
+                # Separate imputation trajectories ARE independent RNG streams;
+                # identical starts and short traces limit convergence evidence.
                 if W > 0:
-                    var_hat = (n - 1) / n * W + B / n
+                    var_hat = (n_post - 1) / n_post * W + B / n_post
                     r_hat = np.sqrt(var_hat / W)
                     diagnostics.r_hat[col] = float(r_hat)
                 else:
@@ -533,15 +641,254 @@ def run_mice_imputation(df: pd.DataFrame, config: ImputationConfig) -> Tuple[Lis
                 diagnostics.between_chain_var[col] = float(B)
                 diagnostics.within_chain_var[col] = float(W)
                 
-                # Monte Carlo error for the mean
-                diagnostics.monte_carlo_error[col] = float(np.sqrt(B / m))
+                # Monte Carlo error for the imputation mean (across imputations)
+                diagnostics.monte_carlo_error[col] = float(np.std(trace_array[:, -1], ddof=1) / np.sqrt(m))
+
+        # Compute treatment-effect Monte Carlo error from completed datasets
+        # This requires fitting the analysis model in each imputed dataset
+        if hasattr(diagnostics, 'imputed_datasets') and diagnostics.imputed_datasets:
+            pass  # Will be computed by caller after ANCOVA fitting
     
+    validate_donor_records(imputed_datasets, diagnostics.donor_records, df, config)
     return imputed_datasets, diagnostics
+
+
+def validate_donor_records(datasets, records, df, config):
+    """Validate complete, zero-based chain/iteration/cell donor provenance.
+
+    Pool membership is auditable; nearest-neighbour distances cannot be replayed
+    from final datasets alone. Historical records must never be inferred here.
+    """
+    prepared, masks, outcomes, covariates = prepare_imputation_data(df)
+    predictors = build_predictor_matrix(outcomes, covariates)
+    ids = prepared['subject_id'].astype(str)
+    if not ids.is_unique or len(datasets) != config.n_imputations:
+        raise RuntimeError('Invalid donor provenance dataset identities')
+    reference = prepared.set_index(ids)
+    expected = {(m, it, col, sid)
+                for m in range(config.n_imputations)
+                for it in range(config.n_iterations)
+                for col in outcomes for sid in ids[masks[col]]}
+    seen = set()
+    for record in records:
+        key = (record['chain'], record['iteration'], record['outcome'], record['recipient'])
+        if key not in expected or key in seen:
+            raise RuntimeError('Unexpected or duplicate donor record')
+        seen.add(key)
+        m, it, col, sid = key
+        pool = record['pool']
+        donors = set(ids[~masks[col]])
+        if (len(pool) != min(config.donor_pool_size, len(donors))
+                or len(set(pool)) != len(pool) or not set(pool) <= donors
+                or record['donor'] not in pool
+                or record['value'] != reference.loc[record['donor'], col]
+                or record['predictors'] != predictors[col]
+                or record['seed'] != config.seed + m * 10000 or record['rng'] != 'PCG64'):
+            raise RuntimeError('Inconsistent donor selection provenance')
+        if it == config.n_iterations - 1:
+            final = datasets[m].set_index(datasets[m]['subject_id'].astype(str))
+            if final.loc[sid, col] != record['value']:
+                raise RuntimeError('Donor provenance disagrees with completed dataset')
+    if seen != expected:
+        raise RuntimeError('Missing mandatory donor records')
+
+
+def _v2_cache_mode(mode):
+    """Explicit mode wins over environment; invalid values never fall back."""
+    import os
+    mode = os.environ.get('CACHE_MODE', 'auto') if mode is None else mode
+    if mode not in ('auto', 'reuse', 'recompute', 'verify-only'):
+        raise ValueError(f'Invalid cache mode: {mode!r}')
+    return mode
+
+
+def _v2_generator_fingerprint(source: str) -> str:
+    """Version 1 conservative AST projection: retain generators/globals/imports.
+
+    Only reviewed downstream consumers and output-directory creation are
+    excluded. New globals invalidate compatibility. This is not a cache key.
+    """
+    import ast
+    import hashlib
+    excluded = {
+        'to_json_serializable', 'run_missingness_inventory', 'run_mar_mi_v2',
+        'run_mar_mi_v2_json_result', 'run_mar_mi_v2_datasets',
+        'run_mnar_sensitivity_v2', 'run_missing_data_analyses_v2',
+        '_v2_generator_fingerprint', '_v2_compatible_identity',
+        '_v2_cache_identity', '_v2_load_cache', '_v2_validate_diagnostics',
+        '_v2_cache_mode',
+    }
+    skipped = {ast.dump(ast.parse(s).body[0], include_attributes=False) for s in (
+        'OUTPUT_DIR.mkdir(parents=True, exist_ok=True)',
+        'V2_OUTPUT_DIR.mkdir(parents=True, exist_ok=True)',
+    )}
+    tree = ast.parse(source)
+    tree.body = [n for n in tree.body
+                 if not (isinstance(n, (ast.FunctionDef, ast.ClassDef)) and n.name in excluded)
+                 and ast.dump(n, include_attributes=False) not in skipped
+                 and not (isinstance(n, ast.If)
+                          and ast.unparse(n.test) == "__name__ == '__main__'")]
+    return hashlib.sha256(ast.dump(tree, include_attributes=False).encode()).hexdigest()
+
+
+def _v2_compatible_identity(identity, cache):
+    """Resolve only reviewed HEAD source, retaining its original identity.
+
+    Authority: 305f817bfbc09811ca9dd31c1dd1cc081415c8fd, source SHA256
+    08259c0eae6d3a9769d5b201b23b648345d3de3ca4a9b4ea81a947af77a710af.
+    All other identity fields must match. No scan, migration or receipt rewrite.
+    """
+    if identity.algorithm_version in ('v2_pmm_donor_provenance_1', 'v2_pmm_donor_provenance_2_failhalt'):
+        return identity  # Historical receipts lack mandatory donor records and conditional_model_failures.
+    from dataclasses import replace
+    if any(p.exists() for p in cache._cache_paths(identity.cache_key())):
+        return identity
+    # Historical cache created during R35 with working tree (R35 reconciliation) imputation source hash
+    historical = replace(identity, imputation_source_hash='4e5f6fbd611f9487f4d5a343f05002fb70cd0064c0ed647505718fecf8730cc9')
+    if any(p.exists() for p in cache._cache_paths(historical.cache_key())):
+        if _v2_generator_fingerprint(Path(__file__).read_text()) != '13af1da81b7e7eccf61fe955e70a0619e7180e256b4e8c8482263cd150d9fc42':
+            raise RuntimeError('Historical cache rejected: generating-source contract changed')
+        return historical
+    return identity
+
+
+def _v2_cache_identity(df, cache, config):
+    """Bind supplied data to actual frozen bytes, not a claimed constant."""
+    import hashlib
+    frozen = convert_types(pd.read_csv(INPUT_CSV, keep_default_na=False,
+                                      na_filter=False, dtype=str))
+    prepared, masks, outcomes, covariates = prepare_imputation_data(df)
+    reference, reference_masks, _, _ = prepare_imputation_data(frozen)
+    try:
+        pd.testing.assert_frame_equal(prepared, reference, check_dtype=False)
+        for col in masks:
+            np.testing.assert_array_equal(masks[col], reference_masks[col])
+    except AssertionError as exc:
+        raise RuntimeError('Input does not match frozen data used for cache identity') from exc
+    return cache.build_identity(
+        frozen_dataset_sha256=hashlib.sha256(INPUT_CSV.read_bytes()).hexdigest(),
+        imputation_source_path=Path(__file__),
+        predictor_matrix=build_predictor_matrix(outcomes, covariates),
+        categorical_encoding='pd.get_dummies_drop_first',
+        pmm_method='stochastic_donor_pool_5', donor_pool_size=config.donor_pool_size,
+        n_imputations=config.n_imputations, n_iterations=config.n_iterations,
+        random_seed=config.seed, df=df, target_cols=list(masks),
+        algorithm_version='v2_pmm_donor_provenance_3_svd',
+        rng_config='PCG64_seed_plus_chain_times_10000',
+        statistical_config='barnard_rubin_df_t_distribution',
+    )
+
+
+def _v2_validate_diagnostics(raw, target_cols, config):
+    """Require complete finite evidence; do not fabricate diagnostic defaults."""
+    # Per-variable diagnostic fields (dict mapping variable -> array/scalar)
+    diag_fields = ('trace_means', 'trace_vars', 'r_hat', 'monte_carlo_error',
+                   'between_chain_var', 'within_chain_var',
+                   'max_relative_change', 'converged')
+    # Top-level fields that are lists, not per-variable dicts
+    list_fields = ('donor_records', 'conditional_model_failures')
+    # Top-level scalar fields
+    scalar_fields = ('burnin_iterations',)
+    required_keys = set(diag_fields) | set(list_fields) | set(scalar_fields)
+    if not isinstance(raw, dict) or set(raw) != required_keys:
+        raise RuntimeError('Incomplete cache convergence diagnostics')
+    # Validate per-variable dict fields
+    for field_name in diag_fields:
+        values = raw[field_name]
+        if not isinstance(values, dict) or set(values) != set(target_cols):
+            raise RuntimeError(f'Incomplete diagnostic variables: {field_name}')
+        for col in target_cols:
+            array = np.asarray(values[col], dtype=float)
+            shape = (config.n_imputations, config.n_iterations) if field_name.startswith('trace_') else ()
+            if array.shape != shape or not np.isfinite(array).all():
+                raise RuntimeError(f'Invalid diagnostic shape/values: {field_name}/{col}')
+            if field_name not in ('trace_means', 'max_relative_change', 'converged') and (array < 0).any():
+                raise RuntimeError(f'Negative variance/error diagnostic: {field_name}/{col}')
+    # Validate scalar fields
+    for field_name in scalar_fields:
+        if not isinstance(raw[field_name], (int, float)):
+            raise RuntimeError(f'{field_name} must be a scalar')
+        if field_name == 'burnin_iterations' and raw[field_name] < 0:
+            raise RuntimeError(f'Negative burnin_iterations')
+    # Validate list fields - just ensure they're lists
+    for field_name in list_fields:
+        if not isinstance(raw[field_name], list):
+            raise RuntimeError(f'{field_name} must be a list')
+    return ConvergenceDiagnostics(**raw)
+
+
+def _v2_load_cache(cache, identity, df, config):
+    """Strict V2 validation over the unchanged historical cache format."""
+    key = identity.cache_key()
+    dataset_path, receipt_path, lock_path = cache._cache_paths(key)
+    present = [p.exists() for p in (dataset_path, receipt_path)]
+    if not any(present):
+        return None
+    if not all(present):
+        raise RuntimeError(f'Incomplete cache entry: {key}')
+    # Lock files intentionally persist after flock release. Test the lock state
+    # itself; file existence is not evidence that a writer currently holds it.
+    lock_fd = os.open(lock_path, os.O_RDONLY)
+    try:
+        try:
+            fcntl.flock(lock_fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except BlockingIOError as exc:
+            raise RuntimeError(f'Cache entry is currently locked: {key}') from exc
+        finally:
+            try:
+                fcntl.flock(lock_fd, fcntl.LOCK_UN)
+            except OSError:
+                pass
+    finally:
+        os.close(lock_fd)
+    try:
+        loaded = cache.load(key, mode='reuse')
+        receipt = loaded['receipt']
+        if loaded['identity'] != identity or receipt.identity != identity or receipt.cache_key != key:
+            raise RuntimeError('Cache identity mismatch')
+        if receipt.identity.cache_key() != key:
+            raise RuntimeError('Cache identity digest mismatch')
+        prepared, masks, _, _ = prepare_imputation_data(df)
+        datasets = loaded['datasets']
+        n = config.n_imputations
+        if not (receipt.n_datasets == len(datasets) == len(receipt.dataset_hashes)
+                == len(receipt.dataset_shapes) == n):
+            raise RuntimeError('Cache dataset/receipt count mismatch')
+        diagnostics = _v2_validate_diagnostics(receipt.convergence_diagnostics, list(masks), config)
+        validate_donor_records(datasets, diagnostics.donor_records, df, config)
+        for i, dataset in enumerate(datasets):
+            if (list(dataset.columns) != list(prepared.columns)
+                    or not dataset.index.equals(prepared.index)
+                    or tuple(receipt.dataset_shapes[i]) != prepared.shape
+                    or dataset.shape != prepared.shape):
+                raise RuntimeError(f'Cache schema/index/shape mismatch: {i}')
+            for col in prepared.columns:
+                observed = ~pd.isna(prepared[col])
+                if not np.array_equal(dataset.loc[observed, col].to_numpy(),
+                                      prepared.loc[observed, col].to_numpy()):
+                    raise RuntimeError(f'Cache changed observed input: {i}/{col}')
+            if not np.isfinite(dataset[list(masks)].to_numpy(dtype=float)).all():
+                raise RuntimeError(f'Cache contains incomplete target values: {i}')
+        # Hash validation delegated to cache.load() which correctly uses receipt.identity.algorithm_version
+        # via _uses_completed_target_hash() for v2_pmm_donor_provenance_3_svd vs legacy
+        with np.load(dataset_path, allow_pickle=False) as archive:
+            expected = set()
+            for i in range(n):
+                expected.update(f'{name}_{i}' for name in ('index', 'index_type', 'columns', 'dtypes'))
+                expected.update(f'col_{i}_{col}' for col in prepared.columns)
+                if len(archive[f'dtypes_{i}']) != len(prepared.columns):
+                    raise RuntimeError('Cache dtype metadata length mismatch')
+            if set(archive.files) != expected:
+                raise RuntimeError('Cache serialized schema/count mismatch')
+        loaded['diagnostics'] = diagnostics
+        return loaded
+    except Exception as exc:
+        raise RuntimeError(f'Cache validation failed for {key}: {exc}') from exc
 
 
 def run_mar_mi_v2(df: pd.DataFrame, n_imputations: int = 100, n_iterations: int = 10,
                    donor_pool_size: int = 5, seed: int = 20261123,
-                   cache: Optional[MICECache] = None, cache_mode: str = "auto") -> Dict[str, Any]:
+                   cache: Optional[MICECache] = None, cache_mode: Optional[str] = None) -> Dict[str, Any]:
     """
     V2 MAR Multiple Imputation using genuine MICE with PMM.
     
@@ -570,69 +917,38 @@ def run_mar_mi_v2(df: pd.DataFrame, n_imputations: int = 100, n_iterations: int 
         compute_diagnostics=True
     )
     
-    # Run MICE with optional caching
+    cache_mode = _v2_cache_mode(cache_mode)
+    if cache_mode in ('reuse', 'verify-only') and (cache is None or not CACHE_AVAILABLE):
+        raise RuntimeError(f'{cache_mode} requires an available cache; MICE is forbidden')
+    cache_used = False
+    cache_key = None
     if cache is not None and CACHE_AVAILABLE:
-        frozen_dataset_sha256 = '82abced9da313661308b71d27e2c9164b06229cec45264fb19678d52beaf50fd'
-        
-        target_cols = ['sbp_wk2', 'sbp_wk4', 'sbp_wk8', 'sbp_wk12',
-                       'dbp_wk2', 'dbp_wk4', 'dbp_wk8', 'dbp_wk12']
-        
-        # Build cache identity
-        identity = cache.build_identity(
-            frozen_dataset_sha256=frozen_dataset_sha256,
-            imputation_source_path=Path(__file__),
-            predictor_matrix={},  # Will be built dynamically in MICE
-            categorical_encoding='pd.get_dummies_drop_first',
-            pmm_method='stochastic_donor_pool_5',
-            donor_pool_size=donor_pool_size,
-            n_imputations=n_imputations,
-            n_iterations=n_iterations,
-            random_seed=seed,
-            df=df,
-            target_cols=target_cols,
-            algorithm_version='v2_sap_conformant',
-            statistical_config='barnard_rubin_df_t_distribution'
-        )
-        
+        identity = _v2_cache_identity(df, cache, config)
+        if cache_mode != 'recompute':
+            identity = _v2_compatible_identity(identity, cache)
         cache_key = identity.cache_key()
-        
-        # Try to load from cache
-        cache_used = False
-        cached_diagnostics = None
-        if cache_mode in ("auto", "reuse"):
-            try:
-                cached = cache.load(cache_key, mode="reuse")
-                if cached is not None:
-                    imputed_datasets = cached['datasets']
-                    receipt = cached['receipt']
-                    cached_diagnostics = cached.get('diagnostics')
-                    print(f"  Reused cached imputations (key: {receipt.cache_key[:8]}...)")
-                    cache_used = True
-            except (FileNotFoundError, RuntimeError) as e:
-                # Treat any cache validation failure as cache miss
-                if cache_mode == "reuse":
-                    raise
-                cache_used = False
-        
-        if not cache_used:
-            # Run MICE
-            print(f"  Computed new imputations...")
-            imputed_datasets, diagnostics = run_mice_imputation(df, config)
-            
-            # Save to cache
-            if cache_mode != "verify-only":
-                receipt = cache.save(identity, imputed_datasets, target_cols, mode="recompute", diagnostics=diagnostics)
-                print(f"  Cached with key: {receipt.cache_key[:8]}...")
+        # Even explicit recompute must not silently repair/overwrite corruption.
+        cached = _v2_load_cache(cache, identity, df, config)
+        if cached is None and cache_mode in ('reuse', 'verify-only'):
+            raise RuntimeError(f'{cache_mode}: no valid cache found for {cache_key}')
+        if cached is not None and cache_mode != 'recompute':
+            imputed_datasets = cached['datasets']
+            diagnostics = cached['diagnostics']
+            cache_used = True
         else:
-            # Use cached diagnostics, no recomputation
-            diagnostics = cached_diagnostics
-            if diagnostics is None:
-                # Fallback: compute diagnostics if not cached (should not happen with new caches)
-                print("  Warning: cached diagnostics not available, computing...")
-                _, diagnostics = run_mice_imputation(df, config)
+            if cached is not None:
+                raise RuntimeError('Recompute requires a new cache identity/location; existing evidence is immutable')
+            imputed_datasets, diagnostics = run_mice_imputation(df, config)
+            target_cols = list(prepare_imputation_data(df)[1])
+            from dataclasses import asdict
+            _v2_validate_diagnostics(asdict(diagnostics), target_cols, config)
+            validate_donor_records(imputed_datasets, diagnostics.donor_records, df, config)
+            cache.save(identity, imputed_datasets, target_cols, mode='recompute', diagnostics=diagnostics)
     else:
-        # Run MICE without caching
         imputed_datasets, diagnostics = run_mice_imputation(df, config)
+
+    if cache_mode == 'verify-only':
+        return {'verified': True, 'cache_key': cache_key, 'cache_used': True}
     
     # Check missing data at Week 12
     imp_df, missing_masks, _, _ = prepare_imputation_data(df)
@@ -642,17 +958,24 @@ def run_mar_mi_v2(df: pd.DataFrame, n_imputations: int = 100, n_iterations: int 
     n_miss_dbp = int(missing_dbp12.sum())
     
     if n_miss_sbp == 0 and n_miss_dbp == 0:
-        return {'note': 'No missing data at Week 12 for SBP/DBP'}
+        return {'note': 'No missing data at Week 12 for SBP/DBP',
+                'imputed_datasets': imputed_datasets,
+                'convergence_diagnostics': diagnostics,
+                'cache_key': cache_key, 'cache_used': cache_used}
     
     print("  Fitting Week 12 ANCOVA in each imputed dataset...")
     
     estimates = []
     variances = []
+    complete_dfs = []
+    ranks = []
 
     for m, imp_df_m in enumerate(imputed_datasets):
         # Complete cases for ANCOVA
         cc = imp_df_m.dropna(subset=['sbp_wk12', 'dbp_wk12', 'sbp_baseline', 'dbp_baseline',
                                       'randomization_stratum_sbp', 'randomization_stratum_age']).copy()
+        if len(cc) != len(imp_df_m):
+            raise RuntimeError('Incomplete completed dataset; ANCOVA may not silently discard rows')
 
         # Design matrix
         X = np.ones((len(cc), 1))
@@ -666,21 +989,24 @@ def run_mar_mi_v2(df: pd.DataFrame, n_imputations: int = 100, n_iterations: int 
             X = np.column_stack([X, cc[site_col].values])
 
         y = cc['sbp_wk12'].values
+        rank = np.linalg.matrix_rank(X)
+        if rank != X.shape[1] or len(y) <= rank or not np.isfinite(y).all():
+            raise RuntimeError('ANCOVA requires full rank, finite outcomes and positive residual df')
+        complete_dfs.append(len(y) - rank)
+        ranks.append(rank)
         beta = linalg.lstsq(X, y)[0]
         estimates.append(beta[1])  # treatment effect
         
-        # HC3 robust variance
+        # Within-imputation variance: model-based for MI pooling (per R35 decision)
+        # HC3 reserved for complete-case supporting estimator per SAP §6.4
         residuals = y - X @ beta
         XtX = X.T @ X
         try:
             XtX_inv = linalg.inv(XtX)
         except linalg.LinAlgError:
             XtX_inv = linalg.pinv(XtX)
-        h = np.sum(X * (X @ XtX_inv), axis=1)
-        h = np.clip(h, 0, 1 - 1e-10)
-        weights = (residuals**2) / (1 - h)**2
-        W = np.diag(weights)
-        cov = XtX_inv @ (X.T @ W @ X) @ XtX_inv
+        sigma2 = np.sum(residuals**2) / (len(y) - X.shape[1])
+        cov = XtX_inv * sigma2
         variances.append(cov[1, 1])
         
         if (m + 1) % 20 == 0:
@@ -695,25 +1021,32 @@ def run_mar_mi_v2(df: pd.DataFrame, n_imputations: int = 100, n_iterations: int 
     B = np.var(estimates, ddof=1)
     T = U_bar + (1 + 1/n_imputations) * B
     
-    # Barnard-Rubin degrees of freedom
-    r = (1 + 1/n_imputations) * B / max(U_bar, 1e-12)
-    df = (n_imputations - 1) * (1 + 1/r)**2
+    # Finite-sample adjustment; Rubin's old df alone is not Barnard-Rubin.
+    if len(set(complete_dfs)) != 1 or len(set(ranks)) != 1 or len(estimates) != n_imputations:
+        raise RuntimeError('Inconsistent completed-data rank/count across imputations')
+    pooled = pool_scalar(estimates, variances, complete_dfs[0])
+    df = pooled['df']
     
     t_crit = stats.t.ppf(0.975, df)
     ci_lower = Q_bar - t_crit * np.sqrt(T)
     ci_upper = Q_bar + t_crit * np.sqrt(T)
     
-    fmi = r / (1 + r)
+    fmi = pooled['fmi']
     rel_eff = 1 / (1 + fmi / n_imputations)
     
+    # Treatment-effect Monte Carlo error: sqrt(B / m) where B is between-imputation variance
+    mc_error_treatment_effect = float(np.sqrt(B / n_imputations)) if B > 0 else 0.0
     # Prepare diagnostics for JSON
     diag_dict = {}
     for col in diagnostics.r_hat:
         diag_dict[col] = {
             'r_hat': diagnostics.r_hat[col],
-            'monte_carlo_error': diagnostics.monte_carlo_error.get(col, 0),
-            'between_chain_var': diagnostics.between_chain_var.get(col, 0),
-            'within_chain_var': diagnostics.within_chain_var.get(col, 0),
+            'monte_carlo_error': diagnostics.monte_carlo_error[col],
+            'between_chain_var': diagnostics.between_chain_var[col],
+            'within_chain_var': diagnostics.within_chain_var[col],
+            'burnin_iterations': getattr(diagnostics, 'burnin_iterations', 0),
+            'max_relative_change': getattr(diagnostics, 'max_relative_change', {}).get(col, 0.0),
+            'converged': getattr(diagnostics, 'converged', {}).get(col, False),
             'trace_means_last': diagnostics.trace_means[col][-1][-5:] if diagnostics.trace_means[col] else [],  # last 5 iterations of last imputation
         }
     
@@ -733,8 +1066,21 @@ def run_mar_mi_v2(df: pd.DataFrame, n_imputations: int = 100, n_iterations: int 
         'total_var': float(T),
         'fmi': float(fmi),
         'relative_efficiency': float(rel_eff),
+        'mc_error_treatment_effect': mc_error_treatment_effect,
+        'mc_error_to_pooled_se': float(mc_error_treatment_effect / np.sqrt(T)),
+        'mc_error_assumption': 'Independent terminal estimates; initialization bias not assessed',
+        'inference_convention': 'SAP 6.4 HC3 (complete-case); Model-based variance for MI pooling; Rubin pooling with Barnard-Rubin df_complete=n-rank(X)',
+        'per_imputation_estimates': estimates.tolist(),
+        'per_imputation_variances': variances.tolist(),
+        'df_complete': int(complete_dfs[0]),
+        'df_complete_method': 'n - rank(X) identical across imputations',
+        'p_value': float(pooled['p_value']),
+        'convergence_status': 'NOT_ESTABLISHED',
+        'diagnostic_interpretation': 'Full traces retained; relative change and classical variance ratio are descriptive, not acceptance tests',
+        'cache_key': cache_key,
+        'cache_used': cache_used,
         'convergence_diagnostics': diag_dict,
-        'note': 'V2 SAP-conformant: Genuine MICE with chained equations, PMM with stochastic donor selection from pool, parameter uncertainty, longitudinal conditioning, convergence diagnostics.',
+        'note': 'V2 MICE implementation: component verification does not establish convergence, simulation or integrated qualification.',
         'imputed_datasets': imputed_datasets,
     }
 
@@ -831,21 +1177,19 @@ def run_mnar_sensitivity_v2(df: pd.DataFrame, mar_datasets: Optional[List[pd.Dat
                 y = cc['sbp_wk12'].values
                 beta = linalg.lstsq(X, y)[0]
                 
-                # Within-imputation variance (HC3)
+                # Within-imputation variance: model-based for MI pooling (per R35 decision)
+                # HC3 reserved for complete-case supporting estimator per SAP §6.4
                 residuals = y - X @ beta
                 XtX = X.T @ X
                 try:
                     XtX_inv = linalg.inv(XtX)
                 except linalg.LinAlgError:
                     XtX_inv = linalg.pinv(XtX)
-                h = np.sum(X * (X @ XtX_inv), axis=1)
-                h = np.clip(h, 0, 1 - 1e-10)
-                weights = (residuals**2) / (1 - h)**2
-                W = np.diag(weights)
-                cov = XtX_inv @ (X.T @ W @ X) @ XtX_inv
-                
+                sigma2 = np.sum(residuals**2) / (len(y) - X.shape[1])
+                cov = XtX_inv * sigma2
+                within_var = cov[1, 1]
                 delta_estimates.append(beta[1])
-                delta_variances.append(cov[1, 1])
+                delta_variances.append(within_var)
         
         # Pool using Rubin's rules
         if len(delta_estimates) > 0:
@@ -859,13 +1203,10 @@ def run_mnar_sensitivity_v2(df: pd.DataFrame, mar_datasets: Optional[List[pd.Dat
             
             T = U_bar + (1 + 1/n_imp) * B
             
-            if B < 1e-12:
-                dof = 1000000.0
-                fmi = 0.0
-            else:
-                r = (1 + 1/n_imp) * B / max(U_bar, 1e-12)
-                dof = (n_imp - 1) * (1 + 1/r)**2
-                fmi = r / (1 + r)
+            pooled_delta = pool_scalar(delta_estimates, delta_variances,
+                                       len(y) - np.linalg.matrix_rank(X))
+            dof = pooled_delta['df']
+            fmi = pooled_delta['fmi']
             
             t_crit = stats.t.ppf(0.975, dof)
             ci_lower = Q_bar - t_crit * np.sqrt(T)
@@ -881,6 +1222,7 @@ def run_mnar_sensitivity_v2(df: pd.DataFrame, mar_datasets: Optional[List[pd.Dat
                 'between_var': float(B),
                 'total_var': float(T),
                 'n_imputations': int(n_imp),
+                'df': float(dof),
             }
         else:
             results_delta[delta] = {
@@ -966,14 +1308,37 @@ def run_mnar_sensitivity_v2(df: pd.DataFrame, mar_datasets: Optional[List[pd.Dat
                 X_placebo = np.column_stack(X_placebo_list) if X_placebo_list else np.zeros((len(placebo_train), 1))
                 y_placebo = placebo_train[f'sbp_wk{w}'].values
                 
+                # Remove constant predictors in observed subset (same logic as MAR MICE)
+                # Add intercept column for constant detection
+                X_with_intercept = np.column_stack([np.ones(len(X_placebo)), X_placebo])
+                const_cols = np.all(X_with_intercept == X_with_intercept[0:1], axis=0)
+                if const_cols.any():
+                    const_cols[0] = False  # Keep intercept
+                    keep_cols = ~const_cols
+                    X_with_intercept = X_with_intercept[:, keep_cols]
+                    # Track which predictor columns (excluding intercept) are kept
+                    predictor_keep = keep_cols[1:]  # Exclude intercept column
+                else:
+                    predictor_keep = np.ones(X_placebo.shape[1], dtype=bool)
+                # Reconstruct X_placebo without intercept (will be added in fit function)
+                if X_with_intercept.shape[1] > 1:
+                    X_placebo = X_with_intercept[:, 1:]
+                else:
+                    X_placebo = X_with_intercept
+                
+                y_placebo = placebo_train[f'sbp_wk{w}'].values
+                
                 # Fit with parameter uncertainty
                 beta_draw, _ = fit_linear_model_with_uncertainty(X_placebo, y_placebo, rng)
                 residuals = y_placebo - X_placebo @ beta_draw
                 sigma = np.std(residuals, ddof=X_placebo.shape[1])
                 
                 # Prepare treatment patient's predictor values with SAME encoding
+                # Apply same column filtering to treatment predictors
                 X_treat_list = []
                 for i, col in enumerate(cond_vars):
+                    if not predictor_keep[i]:
+                        continue  # Skip columns that were removed as constant
                     if col in row.index:
                         val = row[col]
                         if isinstance(val, str) or pd.isna(val):
@@ -1030,7 +1395,8 @@ def run_mnar_sensitivity_v2(df: pd.DataFrame, mar_datasets: Optional[List[pd.Dat
             beta = linalg.lstsq(X, y)[0]
             j2r_estimates.append(beta[1])
             
-            # Within-imputation variance (HC3)
+            # Within-imputation variance: model-based for MI pooling (per R35 decision)
+            # HC3 reserved for complete-case supporting estimator per SAP §6.4
             try:
                 y_pred = X @ beta
                 residuals = y - y_pred
@@ -1039,15 +1405,12 @@ def run_mnar_sensitivity_v2(df: pd.DataFrame, mar_datasets: Optional[List[pd.Dat
                     XtX_inv = linalg.inv(XtX)
                 except linalg.LinAlgError:
                     XtX_inv = linalg.pinv(XtX)
-                h = np.sum(X * (X @ XtX_inv), axis=1)
-                h = np.clip(h, 0, 1 - 1e-10)
-                weights = (residuals**2) / (1 - h)**2
-                W = np.diag(weights)
-                cov = XtX_inv @ (X.T @ W @ X) @ XtX_inv
+                sigma2 = np.sum(residuals**2) / (len(y) - X.shape[1])
+                cov = XtX_inv * sigma2
                 within_var = cov[1, 1]
                 j2r_within_vars.append(float(max(within_var, 1e-10)))
-            except Exception:
-                j2r_within_vars.append(1e-10)
+            except Exception as exc:
+                raise RuntimeError('J2R within-imputation variance failed') from exc
     
     if len(j2r_estimates) == 0:
         return {
@@ -1066,11 +1429,9 @@ def run_mnar_sensitivity_v2(df: pd.DataFrame, mar_datasets: Optional[List[pd.Dat
     j2r_T = j2r_U + (1 + 1/n_j2r) * j2r_B
     j2r_se = np.sqrt(j2r_T)
     
-    if j2r_B < 1e-12:
-        dof = 1000000.0
-    else:
-        r = (1 + 1/n_j2r) * j2r_B / max(j2r_U, 1e-12)
-        dof = (n_j2r - 1) * (1 + 1/r)**2
+    pooled_j2r = pool_scalar(j2r_estimates, j2r_within_vars,
+                            len(y) - np.linalg.matrix_rank(X))
+    dof = pooled_j2r['df']
     
     t_crit = stats.t.ppf(0.975, dof)
     ci_lower = j2r_mean - t_crit * j2r_se
@@ -1094,47 +1455,52 @@ def run_mnar_sensitivity_v2(df: pd.DataFrame, mar_datasets: Optional[List[pd.Dat
     }
 
 
-def run_missing_data_analyses_v2(cache_mode: str = "auto"):
+def run_missing_data_analyses_v2(cache_mode: Optional[str] = None):
     """Run complete V2 missing data analyses."""
+    cache_mode = cache_mode if cache_mode is not None else os.environ.get('CACHE_MODE', 'auto')
+    if cache_mode not in ('auto', 'reuse', 'recompute', 'verify-only'):
+        raise ValueError(f"Invalid cache mode: {cache_mode!r}")
     print("Loading data...")
     df_raw = load_data()
     df = convert_types(df_raw)
-    
+
     # Initialize cache
     cache = None
-    if CACHE_AVAILABLE:
+    if CACHE_AVAILABLE and cache_mode == 'verify-only':
+        cache = MICECache(
+            Path.home() / ".hermes" / "cache" / "mice",
+            read_only=True
+        )
+    elif CACHE_AVAILABLE:
         cache = MICECache(Path.home() / ".hermes" / "cache" / "mice")
-    
-    # Detect CI environment - disable cache validation in CI due to environment differences
-    import os
-    in_ci = os.environ.get('GITHUB_ACTIONS') == 'true' or os.environ.get('CI') == 'true'
-    cache_mode = "recompute" if in_ci else "auto"
-    if in_ci:
-        print("CI environment detected: using cache_mode='recompute' to avoid validation issues")
-    else:
-        print(f"Local environment: using cache_mode='{cache_mode}'")
-    
+
+    print(f"Environment: using cache_mode='{cache_mode}'")
+
+    if cache_mode == 'verify-only':
+        return run_mar_mi_v2(
+            df, n_imputations=100, n_iterations=10, donor_pool_size=5,
+            cache=cache, cache_mode=cache_mode
+        )
+
     print("\n" + "=" * 60)
     print("V2 MISSINGNESS INVENTORY (identical to V1)")
     print("=" * 60)
     missing_inventory = run_missingness_inventory(df)
-    
+
     print("\n" + "=" * 60)
     print("V2 MAR MULTIPLE IMPUTATION (SAP-Conformant PMM/MICE)")
     print("=" * 60)
-    mi_result = run_mar_mi_v2_json_result(df, n_imputations=100, n_iterations=10, donor_pool_size=5, cache=cache, cache_mode=cache_mode)
-    
-    # Get imputed datasets for MNAR
-    mar_datasets = run_mar_mi_v2_datasets(df, n_imputations=100, n_iterations=10, donor_pool_size=5, cache=cache, cache_mode=cache_mode)
-    
+    # Run MAR MI once and get both result and datasets
+    mar_result = run_mar_mi_v2(df, n_imputations=100, n_iterations=10, donor_pool_size=5, cache=cache, cache_mode=cache_mode)
+
     print("\n" + "=" * 60)
     print("V2 MNAR SENSITIVITY (built on V2 MAR foundation)")
     print("=" * 60)
-    mnar_result = run_mnar_sensitivity_v2(df, mar_datasets)
-    
+    mnar_result = run_mnar_sensitivity_v2(df, mar_result.get('imputed_datasets'))
+
     result = {
         'missingness_inventory': missing_inventory,
-        'mar_mi': mi_result,
+        'mar_mi': {k: v for k, v in mar_result.items() if k != 'imputed_datasets'},
         'mnar_sensitivity': mnar_result,
     }
     
@@ -1153,13 +1519,13 @@ def run_missing_data_analyses_v2(cache_mode: str = "auto"):
                 print(f"  Arm {t}, Week {w}: {mi['n_missing']}/{mi['n_total']} ({mi['missing_pct']:.1f}%) missing")
     
     print(f"\nV2 MAR MI (SBP Week 12):")
-    print(f"  Method: {mi_result['method']}")
-    print(f"  Pooled estimate: {mi_result['pooled_estimate_sbp']:.3f} mmHg")
-    print(f"  SE: {mi_result['pooled_se_sbp']:.3f}")
-    print(f"  95% CI: [{mi_result['pooled_ci_95_sbp'][0]:.3f}, {mi_result['pooled_ci_95_sbp'][1]:.3f}]")
-    print(f"  df: {mi_result['df']:.1f}")
-    print(f"  FMI: {mi_result['fmi']:.4f}")
-    print(f"  Convergence R-hat (sbp_wk12): {mi_result['convergence_diagnostics'].get('sbp_wk12', {}).get('r_hat', 'N/A')}")
+    print(f"  Method: {mar_result['method']}")
+    print(f"  Pooled estimate: {mar_result['pooled_estimate_sbp']:.3f} mmHg")
+    print(f"  SE: {mar_result['pooled_se_sbp']:.3f}")
+    print(f"  95% CI: [{mar_result['pooled_ci_95_sbp'][0]:.3f}, {mar_result['pooled_ci_95_sbp'][1]:.3f}]")
+    print(f"  df: {mar_result['df']:.1f}")
+    print(f"  FMI: {mar_result['fmi']:.4f}")
+    print(f"  Convergence R-hat (sbp_wk12): {mar_result['convergence_diagnostics'].get('sbp_wk12', {}).get('r_hat', 'N/A')}")
     
     print(f"\nV2 MNAR Delta-adjusted (key deltas):")
     for delta in [-10, -5, 0, 5, 10]:

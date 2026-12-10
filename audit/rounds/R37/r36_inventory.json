@@ -1,0 +1,37 @@
+[
+  {
+    "path": "audit/rounds/R36/R36_FINAL_EXECUTION_REPORT.md",
+    "exists": true,
+    "sha256": "b88beceb71550ff0793b6a1a875bfb31fd26dff881cfc0631803f66ce9f920f5"
+  },
+  {
+    "path": "audit/rounds/R36/R36_FINAL_MANIFEST.json",
+    "exists": true,
+    "sha256": "977969b13901332af428b71cb66321b044035dabcd6d7d5d60a28b6f0dd1893e"
+  },
+  {
+    "path": "audit/rounds/R36/mutation_verification_receipt.json",
+    "exists": true,
+    "sha256": "31d6a7664336a6cedba9b230d432320d27fe2d79e37cfe4bc8a5f86a7886d433"
+  },
+  {
+    "path": "audit/rounds/R36/simulation_pilot/simulation_pilot_receipt.json",
+    "exists": true,
+    "sha256": "ef38870ef1774f36363e4026d6743a0d296ed77b39cdbfb01cab754ed3a2f706"
+  },
+  {
+    "path": "audit/rounds/R36/hc3_vs_model_based_decision.md",
+    "exists": false,
+    "sha256": null
+  },
+  {
+    "path": "audit/rounds/R36/checkpoint.json",
+    "exists": true,
+    "sha256": "1f1b5697af50c276fd2bb43e764bcefb2bc3adb06f8d95036c75f0b177c6fba3"
+  },
+  {
+    "path": "audit/rounds/R36/numerical_verification/numerical_verification_receipt.json",
+    "exists": true,
+    "sha256": "167e408e31e2b13900d209f8d813e2751890e35bc5ae0e183786dced00f2de47"
+  }
+]

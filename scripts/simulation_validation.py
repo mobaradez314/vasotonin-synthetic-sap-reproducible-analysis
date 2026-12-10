@@ -11,7 +11,7 @@ import json
 from pathlib import Path
 import sys
 import warnings
-warnings.filterwarnings('ignore')
+
 
 sys.path.insert(0, str(Path(__file__).parent.parent))
 
@@ -61,7 +61,7 @@ def simulate_null_dataset(seed: int, n_subjects: int = 272) -> pd.DataFrame:
                 'visit': w,
                 'visit_num': v_idx,
                 'sbp': y[j] + 140,
-                'sbp_baseline_centered': 0,
+                'sbp_baseline_centered': subj_long['sbp_baseline_centered'].iloc[0] if len(subj_long) else 0.0,
                 'stratum_sbp': subj_long['stratum_sbp'].iloc[0] if len(subj_long) > 0 else 'low',
                 'stratum_age': subj_long['stratum_age'].iloc[0] if len(subj_long) > 0 else 'young',
                 'site_id': subj_long['site_id'].iloc[0] if len(subj_long) > 0 else f'SITE-{(i % 12) + 1:02d}',
@@ -205,9 +205,9 @@ def run_power_simulation(n_replicates: int = 500, true_effect: float = -3.39) ->
             if len(v_indices) > 0:
                 Sigma_subj = Sigma[np.ix_(v_indices, v_indices)]
                 y = np.random.multivariate_normal(np.zeros(len(v_indices)), Sigma_subj)
-                # Add treatment effect at week 12 (last visit)
-                if treatment == 1 and len(y) > 0:
-                    y[-1] += true_effect
+                # Week 12 may be absent: never shift an earlier observed visit.
+                if treatment == 1:
+                    y[np.asarray(v_indices) == VISITS.index(12)] += true_effect
             else:
                 y = np.array([])
 
@@ -219,7 +219,7 @@ def run_power_simulation(n_replicates: int = 500, true_effect: float = -3.39) ->
                     'visit': w,
                     'visit_num': v_idx,
                     'sbp': y[k] + 140,
-                    'sbp_baseline_centered': 0,
+                    'sbp_baseline_centered': subj_long['sbp_baseline_centered'].iloc[0] if len(subj_long) else 0.0,
                     'stratum_sbp': subj_long['stratum_sbp'].iloc[0] if len(subj_long) > 0 else 'low',
                     'stratum_age': subj_long['stratum_age'].iloc[0] if len(subj_long) > 0 else 'young',
                     'site_id': subj_long['site_id'].iloc[0] if len(subj_long) > 0 else f'SITE-{(j % 12) + 1:02d}',

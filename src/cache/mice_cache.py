@@ -10,7 +10,7 @@ import os
 import fcntl
 from pathlib import Path
 from typing import Dict, Any, Optional, List, Tuple
-from dataclasses import dataclass, asdict
+from dataclasses import dataclass, asdict, fields
 import numpy as np
 import pandas as pd
 
@@ -98,15 +98,18 @@ class MICECache:
     - verify-only: inspect artifacts and provenance without executing MICE
     """
     
-    def __init__(self, cache_root: Path):
+    def __init__(self, cache_root: Path, read_only: bool = False):
         self.cache_root = Path(cache_root)
-        self.cache_root.mkdir(parents=True, exist_ok=True)
+        self.read_only = read_only
+        if not read_only:
+            self.cache_root.mkdir(parents=True, exist_ok=True)
         self.datasets_dir = self.cache_root / "datasets"
-        self.datasets_dir.mkdir(parents=True, exist_ok=True)
         self.receipts_dir = self.cache_root / "receipts"
-        self.receipts_dir.mkdir(parents=True, exist_ok=True)
         self.lock_dir = self.cache_root / "locks"
-        self.lock_dir.mkdir(parents=True, exist_ok=True)
+        if not read_only:
+            self.datasets_dir.mkdir(parents=True, exist_ok=True)
+            self.receipts_dir.mkdir(parents=True, exist_ok=True)
+            self.lock_dir.mkdir(parents=True, exist_ok=True)
     
     def _compute_missingness_mask_hash(self, df: pd.DataFrame, target_cols: List[str]) -> str:
         """Hash the missingness pattern (which values are missing)."""
@@ -127,12 +130,56 @@ class MICECache:
         return hashlib.sha256(obs).hexdigest()[:16]
     
     def _compute_imputed_values_hash(self, datasets: List[pd.DataFrame], target_cols: List[str]) -> str:
-        """Hash all imputed values across all datasets."""
+        """Legacy receipt algorithm only: retained for historical compatibility.
+
+        A completed first dataset has no missing cells, so this hashes NaNs.
+        Never use this value as evidence of imputation integrity.
+        """
         imputed_bytes = b''
         for ds in datasets:
             imputed = np.ascontiguousarray(ds[target_cols].where(ds[target_cols].notna() & datasets[0][target_cols].isna()).values).tobytes()
             imputed_bytes += imputed
         return hashlib.sha256(imputed_bytes).hexdigest()[:16]
+
+    @staticmethod
+    def _uses_completed_target_hash(identity: CacheIdentity) -> bool:
+        """New receipt semantics; do not reinterpret historical hashes."""
+        version = identity.algorithm_version
+        return version == 'v2_pmm_donor_provenance_3_svd' or version.startswith(
+            'v2_pmm_donor_provenance_3_svd_')
+
+    @staticmethod
+    def _completed_target_hash(datasets, target_cols):
+        """Full SHA256 of all completed targets, NOT an original-missing mask.
+
+        The original mask is not stored in the receipt. This intentionally
+        covers observed and imputed values and is versioned by algorithm.
+        """
+        h = hashlib.sha256()
+        for ds in datasets:
+            h.update(np.ascontiguousarray(ds[target_cols].to_numpy(dtype=np.float64)).tobytes())
+        return h.hexdigest()
+
+    @classmethod
+    def _serialized_dataset_hash(cls, arrays, i, identity):
+        columns = arrays[f'columns_{i}'].tolist()
+        if not cls._uses_completed_target_hash(identity):
+            raw = b''.join(np.ascontiguousarray(arrays[f'col_{i}_{c}']).tobytes()
+                           for c in columns)
+            return hashlib.sha256(raw).hexdigest()[:16]
+        # Bind index, names, dtypes, array dimensions and raw saved values.
+        # Length framing prevents ambiguous concatenations; retain legacy reader.
+        h = hashlib.sha256()
+        names = [f'index_{i}', f'index_type_{i}', f'columns_{i}', f'dtypes_{i}']
+        names += [f'col_{i}_{c}' for c in columns]
+        for name in names:
+            arr = np.ascontiguousarray(arrays[name])
+            metadata = json.dumps([name, arr.dtype.str, list(arr.shape)],
+                                  separators=(',', ':')).encode()
+            for part in (metadata, arr.tobytes()):
+                h.update(len(part).to_bytes(8, 'big'))
+                h.update(part)
+        return h.hexdigest()
     
     def build_identity(
         self,
@@ -154,13 +201,13 @@ class MICECache:
     ) -> CacheIdentity:
         """Build cache identity from all scientifically relevant configuration."""
         
-        # Hash imputation source code
-        imputation_source_hash = hashlib.sha256(imputation_source_path.read_bytes()).hexdigest()[:16]
+        # Hash imputation source code - use full SHA256 for reproducibility
+        imputation_source_hash = hashlib.sha256(imputation_source_path.read_bytes()).hexdigest()
         
-        # Predictor matrix specification
+        # Predictor matrix specification - use full SHA256 for reproducibility
         predictor_matrix_spec = hashlib.sha256(
             json.dumps(predictor_matrix, sort_keys=True).encode()
-        ).hexdigest()[:16]
+        ).hexdigest()
         
         # Missingness mask
         missingness_mask_hash = self._compute_missingness_mask_hash(df, target_cols)
@@ -178,6 +225,13 @@ class MICECache:
                 'statsmodels': statsmodels.__version__
             }
         
+        # Copy caller dictionaries and bind cache implementation changes too.
+        dependency_versions = dict(dependency_versions)
+        dependency_versions['mice_cache_source_sha256'] = hashlib.sha256(
+            Path(__file__).read_bytes()).hexdigest()
+        if algorithm_version == 'v2_pmm_donor_provenance_3_svd' or algorithm_version.startswith('v2_pmm_donor_provenance_3_svd_'):
+            dependency_versions['cache_target_columns'] = json.dumps(target_cols, separators=(',', ':'))
+
         return CacheIdentity(
             frozen_dataset_sha256=frozen_dataset_sha256,
             imputation_source_hash=imputation_source_hash,
@@ -246,6 +300,8 @@ class MICECache:
         Returns:
             CacheReceipt with provenance
         """
+        if self.read_only:
+            raise PermissionError('Cannot save using a read-only MICECache')
         if mode != "recompute":
             raise ValueError(f"save() requires mode='recompute', got '{mode}'")
         
@@ -274,8 +330,10 @@ class MICECache:
             # Double-check after acquiring lock
             if dataset_path.exists() and receipt_path.exists():
                 existing = self.load(cache_key, mode="verify-only")
-                if existing is not None and existing.identity == identity:
-                    return existing.receipt
+                if existing is not None:
+                    if existing['identity'] != identity:
+                        raise RuntimeError(f"Cache key collision with different identity: {cache_key}")
+                    return existing['receipt']
             
             # Prepare dataset hashes
             dataset_shapes = [(ds.shape[0], ds.shape[1]) for ds in imputed_datasets]
@@ -290,7 +348,9 @@ class MICECache:
                 dataset_hashes.append(hashlib.sha256(raw_bytes).hexdigest()[:16])
             
             observed_hash = self._compute_observed_values_hash(imputed_datasets, target_cols)
-            imputed_hash = self._compute_imputed_values_hash(imputed_datasets, target_cols)
+            imputed_hash = (self._completed_target_hash(imputed_datasets, target_cols)
+                            if self._uses_completed_target_hash(identity)
+                            else self._compute_imputed_values_hash(imputed_datasets, target_cols))
             
             # Save datasets atomically using temporary file + rename
             temp_dataset_path = dataset_path.with_suffix('.tmp.npz')
@@ -329,27 +389,16 @@ class MICECache:
             # Recompute dataset hashes from what was actually saved to npz (post-serialization)
             # This ensures hash matches what load() will compute from the npz file
             for i in range(len(imputed_datasets)):
-                columns = datasets_data[f'columns_{i}'].tolist()
-                raw_bytes = b''
-                for col in columns:
-                    col_arr = datasets_data[f'col_{i}_{col}']
-                    raw_bytes += np.ascontiguousarray(col_arr).tobytes()
-                dataset_hashes[i] = hashlib.sha256(raw_bytes).hexdigest()[:16]
+                dataset_hashes[i] = self._serialized_dataset_hash(datasets_data, i, identity)
             
             # Serialize convergence diagnostics
             diagnostics_dict = None
             if diagnostics is not None:
-                diagnostics_dict = {
-                    'trace_means': diagnostics.trace_means,
-                    'trace_vars': diagnostics.trace_vars,
-                    'r_hat': diagnostics.r_hat,
-                    'monte_carlo_error': diagnostics.monte_carlo_error,
-                    'between_chain_var': diagnostics.between_chain_var,
-                    'within_chain_var': diagnostics.within_chain_var
-                }
+                diagnostics_dict = {f.name: getattr(diagnostics, f.name)
+                                    for f in fields(diagnostics)}
             
             # Create receipt
-            from datetime import datetime
+            from datetime import datetime, timezone
             receipt = CacheReceipt(
                 cache_key=cache_key,
                 identity=identity,
@@ -358,7 +407,7 @@ class MICECache:
                 dataset_hashes=dataset_hashes,
                 observed_values_hash=observed_hash,
                 imputed_values_hash=imputed_hash,
-                timestamp_utc=datetime.utcnow().isoformat() + 'Z',
+                timestamp_utc=datetime.now(timezone.utc).isoformat(),
                 writer_pid=os.getpid(),
                 convergence_diagnostics=diagnostics_dict
             )
@@ -395,15 +444,36 @@ class MICECache:
             # Load receipt
             receipt_data = json.loads(receipt_path.read_text())
             receipt = CacheReceipt.from_dict(receipt_data)
+            # In verify-only, skip canonical key check so caller can compare identities
+            if mode != "verify-only" and receipt.identity.cache_key() != cache_key:
+                raise RuntimeError('Canonical cache identity does not match cache key')
+            if not (receipt.n_datasets > 0 and receipt.n_datasets == receipt.identity.n_imputations
+                    == len(receipt.dataset_hashes) == len(receipt.dataset_shapes)):
+                raise RuntimeError('Cache dataset/hash/shape cardinality mismatch')
             
             if receipt.cache_key != cache_key:
                 if mode == "reuse":
                     raise RuntimeError(f"Receipt cache key mismatch: {receipt.cache_key} != {cache_key}")
                 return None
-            
+
+            if mode == "verify-only":
+                return {
+                    'receipt': receipt,
+                    'identity': receipt.identity,
+                    'datasets': None,
+                    'diagnostics': receipt.convergence_diagnostics
+                }
             # Load datasets
-            npz = np.load(dataset_path)
+            npz = np.load(dataset_path, allow_pickle=False)
             n_datasets = receipt.n_datasets
+
+            expected_names = set()
+            for i in range(n_datasets):
+                columns = npz[f'columns_{i}'].tolist()
+                expected_names.update(f'{prefix}_{i}' for prefix in ('index', 'index_type', 'columns', 'dtypes'))
+                expected_names.update(f'col_{i}_{c}' for c in columns)
+            if set(npz.files) != expected_names:
+                raise RuntimeError('Cache payload member cardinality mismatch')
             
             datasets = []
             for i in range(n_datasets):
@@ -421,6 +491,8 @@ class MICECache:
                     col_arr = npz[f'col_{i}_{col}']
                     col_data[col] = col_arr
                 ds = pd.DataFrame(col_data, index=index, columns=columns)
+                if list(ds.shape) != list(receipt.dataset_shapes[i]):
+                    raise RuntimeError(f'Dataset {i} shape mismatch')
                 # Restore dtypes
                 for col, dtype_str in zip(columns, dtypes):
                     if 'int' in dtype_str:
@@ -435,11 +507,7 @@ class MICECache:
             for i, (ds, expected_hash) in enumerate(zip(datasets, receipt.dataset_hashes)):
                 # Hash the raw array from npz - reconstruct from column data to match save format
                 columns = npz[f'columns_{i}'].tolist()
-                raw_bytes = b''
-                for col in columns:
-                    col_arr = npz[f'col_{i}_{col}']
-                    raw_bytes += np.ascontiguousarray(col_arr).tobytes()
-                actual_hash = hashlib.sha256(raw_bytes).hexdigest()[:16]
+                actual_hash = self._serialized_dataset_hash(npz, i, receipt.identity)
                 if actual_hash != expected_hash:
                     if mode == "reuse":
                         raise RuntimeError(f"Dataset {i} hash mismatch: {actual_hash} != {expected_hash}")
@@ -448,6 +516,10 @@ class MICECache:
             # Validate observed values unchanged
             target_cols = [c for c in columns if c in ['sbp_wk2', 'sbp_wk4', 'sbp_wk8', 'sbp_wk12',
                                                         'dbp_wk2', 'dbp_wk4', 'dbp_wk8', 'dbp_wk12']]
+            if self._uses_completed_target_hash(receipt.identity):
+                target_cols = json.loads(receipt.identity.dependency_versions['cache_target_columns'])
+                if self._completed_target_hash(datasets, target_cols) != receipt.imputed_values_hash:
+                    raise RuntimeError('Completed target values hash mismatch')
             observed_hash = self._compute_observed_values_hash(datasets, target_cols)
             if observed_hash != receipt.observed_values_hash:
                 if mode == "reuse":
@@ -466,14 +538,11 @@ class MICECache:
             diagnostics = None
             if receipt.convergence_diagnostics:
                 from src.missingness.mi_mnar_v2 import ConvergenceDiagnostics
-                diagnostics = ConvergenceDiagnostics(
-                    trace_means=receipt.convergence_diagnostics.get('trace_means', {}),
-                    trace_vars=receipt.convergence_diagnostics.get('trace_vars', {}),
-                    r_hat=receipt.convergence_diagnostics.get('r_hat', {}),
-                    monte_carlo_error=receipt.convergence_diagnostics.get('monte_carlo_error', {}),
-                    between_chain_var=receipt.convergence_diagnostics.get('between_chain_var', {}),
-                    within_chain_var=receipt.convergence_diagnostics.get('within_chain_var', {})
-                )
+                diagnostics = ConvergenceDiagnostics(**{
+                    f.name: receipt.convergence_diagnostics[f.name]
+                    for f in fields(ConvergenceDiagnostics)
+                    if f.name in receipt.convergence_diagnostics
+                })
             
             return {
                 'datasets': datasets,

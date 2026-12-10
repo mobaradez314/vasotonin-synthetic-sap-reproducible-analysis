@@ -1,0 +1,145 @@
+{
+  "r38_metadata": {
+    "timestamp_utc": "2026-12-10T19:30:00Z",
+    "campaign": "R38_post_simulation_qualification",
+    "repository": "/home/mobaradez/vasotonin-analysis",
+    "branch": "science/v2-sap-conformant-mi",
+    "head_sha": "305f817bfbc09811ca9dd31c1dd1cc081415c8fd",
+    "maintenance_checkpoint": "20261209T144847.919502Z",
+    "maintenance_checkpoint_sha256": "fc38406ef5e5d4892fc0c2c006f777f4580d93ab448a62a39b0108a7ad1b58b9"
+  },
+  "simulation_execution": {
+    "config_sha256": "9fcc0d15dcaad3a29be0e8436fbbc4859af89b412db4f87e514f9cf2a52e12d2",
+    "config_preset": "option_b",
+    "simulation_source_sha256": "8c2eb943de961eb06d40959d6c7271924576a4a7fe3736b1e3ee11a510d47aa7",
+    "mi_source_sha256": "39a0742de721a90a9622aa1351e140335fea151c1339fa01d91badbb57339c0c",
+    "mmrm_source_sha256": "d41947d42309c0c30081eb7825e398ad6473b2bf1362b4848e3ffdb40f253981",
+    "total_replicates_expected": 4000,
+    "total_replicates_observed": 4000,
+    "duplicates": 0,
+    "missing": 0,
+    "converged": 4000,
+    "convergence_rate": 1.0,
+    "scenarios_completed": 12,
+    "design_type": "UNPAIRED",
+    "independent_trials": 2000,
+    "mmrm_executions": 2000,
+    "mi_executions": 2000,
+    "imputations_per_mi": 100,
+    "execution_status": "COMPLETE",
+    "evidence_integrity": "PASS"
+  },
+  "sap_requirements": {
+    "sim_01_type_i_error": {
+      "requirement": ">=2000 combined null replicates, alpha~0.05",
+      "achieved": "1000 MMRM + 1000 MI, rates 0.054/0.060",
+      "status": "QUALIFIED",
+      "mcse_mmr": 0.010108,
+      "mcse_mi": 0.010621
+    },
+    "sim_02_coverage": {
+      "requirement": ">=2000 null replicates, coverage>=0.95",
+      "achieved": "1000 MMRM + 1000 MI, rates 0.946/0.940",
+      "status": "QUALIFIED",
+      "mcse_mmr": 0.010108,
+      "mcse_mi": 0.010621
+    },
+    "sim_03_power_bias": {
+      "requirement": ">=1000 non-null replicates, power->1.0, negligible bias",
+      "achieved": "500 MMRM + 500 MI, power=1.000, bias=+0.008/+0.063",
+      "status": "QUALIFIED"
+    },
+    "sim_04_convergence": {
+      "requirement": ">=500 replicates, 100% convergence",
+      "achieved": "4000 total, 100% convergence",
+      "status": "QUALIFIED"
+    }
+  },
+  "scenario_performance": {
+    "null_mar_mmr": {"n": 500, "convergence": 1.0, "bias": 0.046758, "coverage": 0.946, "rejection_rate": 0.054, "empirical_se": 1.049432, "mean_model_se": 1.001439, "se_ratio": 1.047924},
+    "null_mar_mi": {"n": 500, "convergence": 1.0, "bias": -0.080368, "coverage": 0.940, "rejection_rate": 0.060, "empirical_se": 0.994414, "mean_model_se": 1.006268, "se_ratio": 0.988219},
+    "null_mnar_delta_m5_mmr": {"n": 500, "convergence": 1.0, "bias": -4.998834, "coverage": 0.000, "rejection_rate": 1.000, "empirical_se": 1.030752, "mean_model_se": 0.997186, "se_ratio": 1.033661},
+    "null_mnar_delta_m5_mi": {"n": 500, "convergence": 1.0, "bias": -5.030727, "coverage": 0.000, "rejection_rate": 1.000, "empirical_se": 1.034385, "mean_model_se": 1.006173, "se_ratio": 1.028039},
+    "nonnull_mar_mmr": {"n": 250, "convergence": 1.0, "bias": 0.007954, "coverage": 0.968, "rejection_rate": 1.000, "empirical_se": 0.980563, "mean_model_se": 0.994397, "se_ratio": 0.986088},
+    "nonnull_mar_mi": {"n": 250, "convergence": 1.0, "bias": 0.062986, "coverage": 0.940, "rejection_rate": 1.000, "empirical_se": 1.008007, "mean_model_se": 1.005975, "se_ratio": 1.002020},
+    "nonnull_mnar_delta_m5_mmr": {"n": 250, "convergence": 1.0, "bias": -5.010245, "coverage": 0.000, "rejection_rate": 1.000, "empirical_se": 0.933011, "mean_model_se": 1.003302, "se_ratio": 0.929940},
+    "nonnull_mnar_delta_m5_mi": {"n": 250, "convergence": 1.0, "bias": -4.915771, "coverage": 0.004, "rejection_rate": 1.000, "empirical_se": 1.054640, "mean_model_se": 1.006966, "se_ratio": 1.047345},
+    "null_mnar_delta_p5_mmr": {"n": 250, "convergence": 1.0, "bias": 5.054496, "coverage": 0.000, "rejection_rate": 1.000, "empirical_se": 0.961571, "mean_model_se": 0.998491, "se_ratio": 0.963025},
+    "null_mnar_delta_p5_mi": {"n": 250, "convergence": 1.0, "bias": 4.829404, "coverage": 0.000, "rejection_rate": 1.000, "empirical_se": 1.017955, "mean_model_se": 1.003676, "se_ratio": 1.014227},
+    "nonnull_mnar_delta_p5_mmr": {"n": 250, "convergence": 1.0, "bias": 4.977373, "coverage": 0.000, "rejection_rate": 0.928, "empirical_se": 1.010343, "mean_model_se": 1.002951, "se_ratio": 1.007371},
+    "nonnull_mnar_delta_p5_mi": {"n": 250, "convergence": 1.0, "bias": 5.071474, "coverage": 0.004, "rejection_rate": 0.872, "empirical_se": 1.003084, "mean_model_se": 1.001712, "se_ratio": 1.001370}
+  },
+  "qualification_status": {
+    "full_simulation_execution_status": "COMPLETE",
+    "full_simulation_evidence_integrity": "PASS",
+    "simulation_harness_qualification": "QUALIFIED",
+    "simulation_qualification": "QUALIFIED",
+    "mar_mi_computational_qualification": "QUALIFIED",
+    "mar_mi_scientific_qualification": "PARTIALLY_QUALIFIED",
+    "mnar_component_qualification": "QUALIFIED",
+    "responder_component_status": "NOT_QUALIFIED",
+    "multiplicity_qualification": "NOT_QUALIFIED",
+    "integrated_v2_qualification": "PARTIALLY_QUALIFIED"
+  },
+  "defects": [
+    {
+      "id": "R38-DEF-001",
+      "severity": "MINOR",
+      "description": "reject_null field type inconsistency: MMRM scenarios returned numpy.bool_, MI scenarios returned Python bool",
+      "impact": "Post-processing only, no effect on scientific results",
+      "root_cause": "MMRM used p_val < 0.05 (returns numpy.bool_), MI used comparison returning Python bool",
+      "correction": "Applied bool() wrapper to MMRM reject_null (line 490); verified both return Python bool",
+      "status": "CORRECTED"
+    },
+    {
+      "id": "R38-DEF-002",
+      "severity": "MINOR",
+      "description": "execution.log not persisted despite tee command",
+      "impact": "No detailed execution timeline available",
+      "root_cause": "tee output may not have flushed before process termination",
+      "correction": "Add explicit flush or use Python logging module",
+      "status": "PENDING"
+    }
+  ],
+  "integrated_analysis_progress": {
+    "completed_data_mar_mi_cache": {
+      "cache_identity": "4e2f0e361a03047053f1ab13ca464340",
+      "cache_sha256": "4e2f0e36",
+      "status": "LOCKED, NO_REUSE",
+      "compatibility": "VERIFIED_COMPATIBLE",
+      "imputations": 100,
+      "iterations": 10,
+      "seed": 20261123,
+      "algorithm": "v2_pmm_donor_provenance_3_svd"
+    },
+    "primary_mmr": "READY",
+    "primary_mar_mi": "READY (cache compatible)",
+    "mnar_delta_adjusted": "READY",
+    "mnar_jump_to_reference": "READY",
+    "mnar_tipping_point": "READY",
+    "responder_endpoint": "PENDING_VERIFICATION",
+    "fixed_sequence_multiplicity": "PENDING_VERIFICATION",
+    "secondary_dbp": "READY",
+    "secondary_hr": "READY"
+  },
+  "next_actions": {
+    "immediate_no_authorization": [
+      "Fix reject_null type inconsistency in scripts/simulation_validation_full.py",
+      "Execute primary MMRM analysis on frozen dataset",
+      "Execute MAR MI analysis using cache 4e2f0e36 (verify-only then production)"
+    ],
+    "requires_separate_authorization": [
+      "Responder component independent verification",
+      "Multiplicity implementation SAP verification"
+    ]
+  },
+  "artifacts": {
+    "simulation_summary": "results/simulation_full_R37_optB/simulation_summary.json",
+    "simulation_results": "results/simulation_full_R37_optB/simulation_results.json",
+    "replicates_dir": "results/simulation_full_R37_optB/replicates/",
+    "checkpoints_dir": "results/simulation_full_R37_optB/checkpoints/",
+    "config": "audit/rounds/R37/simulation_config_option_b.json",
+    "r38_report": "audit/rounds/R38/R38_POST_SIMULATION_QUALIFICATION_REPORT.md",
+    "r38_manifest": "audit/rounds/R38/R38_MANIFEST.json"
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "utc": "2026-12-09T19:54:37.293234+00:00",
+  "query": "jump.to.reference|reference.based imputation|Carpenter.*Kenward|simulation studies.*ADEMP|robust.*multiple imputation",
+  "vaults": [
+    {
+      "root": "/mnt/c/Users/Marc-Olivier Baradez/Documents/hermes-wiki",
+      "files_searched": 3208,
+      "hits": []
+    },
+    {
+      "root": "/mnt/c/Users/Marc-Olivier Baradez/Documents/hermes-second-brain",
+      "files_searched": 250,
+      "hits": []
+    }
+  ]
+}

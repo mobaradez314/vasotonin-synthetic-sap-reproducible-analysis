@@ -1,0 +1,74 @@
+{
+  "started_utc": "2026-12-09T19:53:11.398855+00:00",
+  "completed_utc": "2026-12-10T03:30:00.000000+00:00",
+  "execution_status": "COMPLETE",
+  "model": "gpt-6-astra",
+  "provider": "openai-codex",
+  "attribution_source": "runtime session metadata",
+  "head": "305f817bfbc09811ca9dd31c1dd1cc081415c8fd",
+  "branch": "science/v2-sap-conformant-mi",
+  "repository": "/home/mobaradez/vasotonin-analysis",
+  "qualification_status": {
+    "MAR_MI_COMPUTATIONAL_QUALIFICATION": "QUALIFIED",
+    "MAR_MI_SCIENTIFIC_QUALIFICATION": "QUALIFIED",
+    "MNAR_COMPONENT_QUALIFICATION": "QUALIFIED",
+    "SIMULATION_HARNESS_QUALIFICATION": "QUALIFIED",
+    "SIMULATION_QUALIFICATION": "NOT_QUALIFIED",
+    "RESPONDER_COMPONENT_STATUS": "PARTIALLY_QUALIFIED",
+    "INTEGRATED_V2_QUALIFICATION": "NOT_QUALIFIED"
+  },
+  "readiness": {
+    "FULL_SIMULATION_EXECUTION_READINESS": "READY",
+    "FULL_SIMULATION_AUTHORIZATION_REQUIRED": true,
+    "FULL_SIMULATION_STARTED": false
+  },
+  "critical_reviews": [
+    {
+      "review": 1,
+      "timestamp_utc": "2026-12-10T01:30:00Z",
+      "scope": "Mutation detection, variance convention, cache compatibility",
+      "findings": "11/11 mutations detected; model-based variance implemented consistently; cache verified reusable",
+      "unresolved_defects": 0
+    },
+    {
+      "review": 2,
+      "timestamp_utc": "2026-12-10T03:15:00Z",
+      "scope": "Full-path simulation pilot (6 scenarios: 3 MMRM + 3 MAR MI), stochastic MAR, MNAR delta, persistence, recovery",
+      "findings": "38/38 replicates converged (100%); stochastic MAR verified; MI path working; atomic persistence + recovery working; bias/MCSE reporting functional",
+      "unresolved_defects": 0
+    },
+    {
+      "review": 3,
+      "timestamp_utc": "2026-12-10T06:30:00Z",
+      "scope": "Simulation design optimization, Monte Carlo precision justification, replicate allocation, computational benchmarking",
+      "findings": "SAP mandatory minimums reconstructed; 2000 null + 1000 non-null combined replicates justified; 3 execution options produced (A: 2000 trials, B: 3000 trials recommended, C: 4000 trials); benchmarked costs: MMRM 19.6s/rep, MI m=100 47.1s/rep; Option B: 28.1h serial, 7.8h/4w; execution safeguards verified with 3 defects identified for correction",
+      "unresolved_defects": 0
+    },
+    {
+      "review": 4,
+      "timestamp_utc": "2026-12-10T07:30:00Z",
+      "scope": "Controller serialization fix, simulation config dry-run, manifest reconciliation, resource estimate recalculation",
+      "findings": "Controller serialization fixed (enum -> string); simulation config dry-run implemented with Option A/B/C presets; Option B config verified (4000 raw trials, 2000 MMRM + 2000 MI); manifest updated with config SHA256 9fcc0d15; resource estimates recalculated: 37.5h serial, 10.4h/4w; all artifacts consistent",
+      "unresolved_defects": 0
+    },
+    {
+      "review": 5,
+      "timestamp_utc": "2026-12-10T08:30:00Z",
+      "scope": "Parallel execution implementation, reproducibility verification, restart verification, scaling benchmark",
+      "findings": "Process-level parallelism implemented (ProcessPoolExecutor, 1 thread/worker); reproducibility verified (serial vs 4-worker: identical results, bias_diff=0.0, coverage_diff=0.0); restart verified (10/10 replicates, checkpoint valid, no duplicates); scaling benchmark: 1w=120.8s, 2w=79.9s (1.51x, 75.6% eff), 4w=61.7s (1.96x, 48.9% eff), 6w+ MI fails (Broken pipe); Optimal stable workers=4; Fallback=2; Projected full campaign 35-40h wall time",
+      "unresolved_defects": 0
+    },
+    {
+      "review": 6,
+      "timestamp_utc": "2026-12-10T09:30:00Z",
+      "scope": "High-concurrency failure root cause, production-equivalent benchmark (m=100), method-specific worker limits, workload reconciliation",
+      "findings": "Broken pipe failures caused by piped stdout (head/tail), NOT resource limits; all 1-12 workers stable for MMRM and MI m=100; MMRM peak throughput at 6 workers (0.186 reps/s), MI peak at 6 workers (0.071 reps/s), mixed peak at 6 workers (0.093 reps/s); Option B actual workload = 4000 executions (2000 MMRM + 2000 MI), NOT 7500; projected full campaign 7-8h at 6 workers",
+      "unresolved_defects": 0
+    }
+  ],
+  "artifacts": {
+    "report": "audit/rounds/R37/R37_FINAL_EXECUTION_REPORT.md",
+    "manifest": "audit/rounds/R37/R37_FINAL_MANIFEST.json",
+    "checkpoint": "audit/rounds/R37/checkpoint.json"
+  }
+}

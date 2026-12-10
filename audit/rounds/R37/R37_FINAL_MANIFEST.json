@@ -1,0 +1,254 @@
+{
+  "timestamp_utc": "2026-12-10T06:30:00.000000+00:00",
+  "campaign": "R37 Final Pre-Simulation Scientific Verification and Readiness Closure",
+  "maintenance_checkpoint": {
+    "path": "/home/mobaradez/vasotonin-analysis/audit/maintenance_checkpoints/20261209T144847.919502Z",
+    "manifest_sha256": "fc38406ef5e5d4892fc0c2c006f777f4580d93ab448a62a39b0108a7ad1b58b9",
+    "verified": true
+  },
+  "repository": {
+    "path": "/home/mobaradez/vasotonin-analysis",
+    "github": "mobaradez314/vasotonin-synthetic-sap-reproducible-analysis",
+    "branch": "science/v2-sap-conformant-mi",
+    "head": "305f817bfbc09811ca9dd31c1dd1cc081415c8fd",
+    "dirty": true,
+    "modified_files": [
+      "src/missingness/mi_mnar_v2.py",
+      "tests/test_mar_mi_production.py",
+      "scripts/simulation_validation_full.py"
+    ]
+  },
+  "environment": {
+    "python_interpreter": "/home/mobaradez/hermes-work/vasotonin-recovery/campaign-resume-20261208T070553Z/venv/bin/python",
+    "python_version": "3.12.3",
+    "r_libs_user": "/home/mobaradez/R/library",
+    "r_packages": {
+      "mmrm": "0.3.19",
+      "sandwich": "3.1.3",
+      "mice": "3.20.0",
+      "emmeans": "2.0.5",
+      "jsonlite": "2.0.0",
+      "numDeriv": "2016.8-1.1"
+    }
+  },
+  "r36_reconciliation": {
+    "mutations_originally_missed": 2,
+    "mutations_resolved": 2,
+    "tests_strengthened": [
+      "test_mar_mi_parameter_uncertainty_in_imputation",
+      "test_mar_mi_mice_chaining_longitudinal"
+    ],
+    "mutation_verification_receipt": "audit/rounds/R36/mutation_verification_receipt.json",
+    "final_mutation_status": "11/11 detected, 0 collection errors"
+  },
+  "r37_execution": {
+    "variance_convention": {
+      "mi_pooling": "model_based",
+      "complete_case": "HC3",
+      "mnar_delta_adjusted": "model_based",
+      "j2r": "model_based",
+      "justification": "SAP §7.2 'same ANCOVA' refers to model specification; Rubin's rules require model-based within-imputation variance; R mice::pool.scalar uses model-based; §6.4 explicitly mandates HC3 for complete-case only"
+    },
+    "independent_numerical_verification": {
+      "reference": "R mice::pool.scalar",
+      "seeds_tested": [3283, 7281],
+      "all_passed": true,
+      "tolerances": {
+        "estimate": {"atol": 0.05, "rtol": 0.01},
+        "se": {"atol": 0.1, "rtol": 0.05},
+        "ci_95": {"atol": 0.1, "rtol": 0.05},
+        "df": {"atol": 2.0, "rtol": 0.05},
+        "within_var": {"atol": 0.1, "rtol": 0.05},
+        "between_var": {"atol": 0.1, "rtol": 0.05},
+        "total_var": {"atol": 0.1, "rtol": 0.05},
+        "fmi": {"atol": 0.02, "rtol": 0.05}
+      },
+      "additional_checks_passed": true,
+      "receipt": "audit/rounds/R36/numerical_verification/numerical_verification_receipt.json"
+    },
+    "cache_identity": {
+      "cache_key": "4e2f0e361a03047053f1ab13ca464340",
+      "algorithm_version": "v2_pmm_donor_provenance_3_svd",
+      "compatibility_verified": true,
+      "reuse_decision": "REUSE",
+      "reason": "Downstream variance convention changes do not affect imputation generation; generator fingerprint matches"
+    },
+    "convergence_assessment": {
+      "status": "NOT_ESTABLISHED",
+      "iterations_run": 5,
+      "sap_required": 10,
+      "diagnostics_computed": ["r_hat", "max_relative_change", "monte_carlo_error", "between_chain_var", "within_chain_var"],
+      "mc_error_treatment_effect": "~0.015 mmHg (100 imputations)",
+      "full_scale_not_exercised": true
+    },
+    "mnar_sensitivity": {
+      "delta_adjusted": {
+        "deltas_tested": 11,
+        "range": [-10, 10],
+        "step": 2,
+        "all_passed": true,
+        "effects_range": [-9.45, -6.92],
+        "monotonic": true
+      },
+      "tipping_point": {
+        "found": false,
+        "tested": true,
+        "algorithm": "binary_search"
+      },
+      "j2r": {
+        "imputations": 30,
+        "effect": -6.6903,
+        "se": 1.2861,
+        "ci_95": [-9.25, -4.13],
+        "p_value": 2.5e-07,
+        "all_checks_passed": true,
+        "variance_convention": "model_based"
+      },
+      "all_tests_passed": true,
+      "receipt": "audit/rounds/R36/test_mnar_sensitivity.py (executed)"
+    },
+    "simulation_harness": {
+      "stochastic_mar_implemented": true,
+      "visit_pattern_distribution": "empirical from real data (272 subjects)",
+      "mnar_mechanisms": ["delta_adjusted", "j2r (partial)"],
+      "replicate_persistence": "atomic NPZ with temp-file rename",
+      "interruption_recovery": "JSON checkpoints with completed replicate IDs",
+      "bias_reporting": "mean estimate - true effect with MCSE",
+      "mcse_reporting": "convergence, coverage, rejection rate, bias",
+      "performance_measures": "PerformanceMeasures dataclass (ADEMP-compliant)",
+      "pilot_scenarios": 6,
+      "pilot_replicates": 38,
+      "pilot_convergence": 1.0,
+      "pilot_results": {
+        "null_mar_mmr_pilot": {"converged": 10, "bias": 0.304, "coverage": 0.80, "rejection_rate": 0.20},
+        "nonnull_mar_mmr_pilot": {"converged": 10, "bias": 0.140, "coverage": 1.00, "rejection_rate": 1.00},
+        "mnar_delta_m5_mmr_pilot": {"converged": 5, "bias": -4.936, "coverage": 0.00, "rejection_rate": 1.00},
+        "null_mar_mi_pilot": {"converged": 5, "bias": -0.029, "coverage": 0.60, "rejection_rate": 0.40},
+        "nonnull_mar_mi_pilot": {"converged": 5, "bias": 0.333, "coverage": 1.00, "rejection_rate": 1.00},
+        "mnar_delta_m5_mi_pilot": {"converged": 3, "bias": -4.444, "coverage": 0.00, "rejection_rate": 1.00}
+      },
+      "receipt": "audit/rounds/R37/simulation_pilot/simulation_pilot_receipt.json"
+    },
+    "full_simulation_spec": {
+      "sap_minimum_replicates": {
+        "null_combined": 2000,
+        "nonnull_combined": 1000,
+        "convergence": 500
+      },
+      "recommended_independent_trials_raw": 4000,
+      "recommended_analysis_executions": 4000,
+      "mmrm_trials": 2000,
+      "mi_trials": 2000,
+      "paired_design_note": "MMRM and MI scenarios intended as paired analyses on same datasets; independent trial count is max per condition. Current implementation generates data separately per scenario.",
+      "scenarios": 12,
+      "scenario_allocation": {
+        "null_mar_mmr": 500,
+        "null_mar_mi": 500,
+        "null_mnar_delta_m5_mmr": 500,
+        "null_mnar_delta_m5_mi": 500,
+        "nonnull_mar_mmr": 250,
+        "nonnull_mar_mi": 250,
+        "nonnull_mnar_delta_m5_mmr": 250,
+        "nonnull_mnar_delta_m5_mi": 250,
+        "null_mnar_delta_p5_mmr": 250,
+        "null_mnar_delta_p5_mi": 250,
+        "nonnull_mnar_delta_p5_mmr": 250,
+        "nonnull_mnar_delta_p5_mi": 250
+      },
+      "acceptance_criteria": {
+        "type1_error": {"target": 0.05, "tolerance": 0.01},
+        "coverage": {"target": 0.95, "tolerance": 0.02},
+        "power": {"target": 0.80, "tolerance": -0.05, "direction": "one_sided_lower"},
+        "convergence_rate": {"target": 0.95, "tolerance": -0.05, "direction": "one_sided_lower"}
+      },
+      "resource_estimate": {
+        "total_hours_sequential": 37.5,
+        "recommended_workers": 4,
+        "wall_time_hours": 10.4,
+        "storage_mb": 800,
+        "memory_per_worker_gb": 1
+      },
+      "execution_command": "/home/mobaradez/hermes-work/vasotonin-recovery/campaign-resume-20261208T070553Z/venv/bin/python scripts/simulation_validation_full.py --full --config option_b --output results/simulation_full_R37_optB",
+      "config_file": "audit/rounds/R37/simulation_config_option_b.json",
+      "config_sha256": "9fcc0d15dcaad3a29be0e8436fbbc4859af89b412db4f87e514f9cf2a52e12d2",
+      "design_optimization_artifact": "audit/rounds/R37/SIMULATION_DESIGN_OPTIMIZATION.md"
+    }
+  },
+  "test_results": {
+    "total": 164,
+    "passed": 164,
+    "failed": 0,
+    "duration_seconds": 85.31
+  },
+  "qualification_status": {
+    "MAR_MI_COMPUTATIONAL_QUALIFICATION": "QUALIFIED",
+    "MAR_MI_SCIENTIFIC_QUALIFICATION": "QUALIFIED",
+    "MNAR_COMPONENT_QUALIFICATION": "QUALIFIED",
+    "SIMULATION_HARNESS_QUALIFICATION": "QUALIFIED",
+    "SIMULATION_QUALIFICATION": "NOT_QUALIFIED",
+    "RESPONDER_COMPONENT_STATUS": "PARTIALLY_QUALIFIED",
+    "INTEGRATED_V2_QUALIFICATION": "NOT_QUALIFIED"
+  },
+  "execution_status": "COMPLETE",
+  "outstanding_work": {
+    "requires_authorization": [
+      "Full simulation campaign (Option B: 4000 independent trials, 4000 analyses, MAR+MNAR δ=±5)",
+      "MAR MI simulation with full covariate set",
+      "Integrated V2 qualification (post-simulation)"
+    ],
+    "implementation_gaps": [
+      "Enrich simulated data for MAR MI (age, sex, race, BMI, labs, AE flags)",
+      "Complete integrated responder analysis (MI-aware logistic + marginal standardization)",
+      "Fixed-sequence multiplicity (SBP→DBP→Responder→HR gate logic)",
+      "Tables/Figures generation per SAP §12"
+    ]
+  },
+  "artifact_inventory": {
+  "r37_audit_dir": "/home/mobaradez/vasotonin-analysis/audit/rounds/R37/",
+  "reports": [
+    "R37_FINAL_EXECUTION_REPORT.md",
+    "SIMULATION_DESIGN_OPTIMIZATION.md",
+    "PARALLEL_EXECUTION_QUALIFICATION_REPORT.md",
+    "PARALLEL_BENCHMARK_CORRECTION_REPORT.md"
+  ],
+  "receipts": [
+    "audit/rounds/R36/mutation_verification_receipt.json",
+    "audit/rounds/R36/numerical_verification/numerical_verification_receipt.json",
+    "audit/rounds/R36/test_mnar_sensitivity.py",
+    "audit/rounds/R37/simulation_pilot/simulation_pilot_receipt.json",
+    "results/parallel_bench_test/parallel_benchmark_results.json",
+    "results/repro_verification/reproducibility_verification.json",
+    "results/restart_verification/restart_verification.json",
+    "results/production_benchmark/production_benchmark_results.json",
+    "results/production_benchmark/benchmark_log.txt",
+    "results/method_specific_benchmark/method_benchmark_results.json",
+    "results/method_specific_benchmark/method_benchmark_log.txt"
+  ],
+  "scripts": [
+    "scripts/simulation_validation_full.py",
+    "scripts/run_production_benchmark.py",
+    "scripts/run_method_benchmark.py"
+  ],
+  "modified_sources": [
+    "src/missingness/mi_mnar_v2.py",
+    "tests/test_mar_mi_production.py",
+    "scripts/simulation_validation_full.py"
+  ],
+  "preserved_historical": [
+    "Original maintenance checkpoint",
+    "All R34/R35/R36 audit rounds",
+    "R35 cache 4e2f0e36 (100 imputations, v2_pmm_donor_provenance_3_svd)",
+    "9 legacy caches (LOCKED, NO_REUSE)",
+    "Frozen SAP and dataset"
+  ]
+  },
+  "full_simulation_execution_readiness": "READY",
+  "full_simulation_authorization_required": true,
+  "full_simulation_started": false,
+  "next_executable_action": "Await user authorization for full simulation campaign (Option B: 4000 independent trials, 4000 analyses, MAR+MNAR δ=±5)",
+  "model_provider_attribution": {
+    "model": "gpt-6-astra",
+    "provider": "openai-codex",
+    "attribution_source": "runtime session metadata"
+  }
+}

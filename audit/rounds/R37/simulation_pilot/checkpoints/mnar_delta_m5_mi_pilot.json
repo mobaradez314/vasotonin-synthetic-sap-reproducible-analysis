@@ -1,0 +1,19 @@
+{
+  "config": {
+    "name": "mnar_delta_m5_mi_pilot",
+    "n_replicates": 3,
+    "base_seed": 510000,
+    "treatment_effect": -8.25,
+    "mechanism": "MNAR_DELTA",
+    "delta": -5.0,
+    "analysis_method": "MAR_MI",
+    "n_imputations": 10
+  },
+  "completed_replicates": [
+    0,
+    1,
+    2
+  ],
+  "next_replicate_id": 3,
+  "timestamp_utc": "2026-12-09T21:56:59.100051Z"
+}

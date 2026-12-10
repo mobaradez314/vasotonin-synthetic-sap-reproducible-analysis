@@ -1,0 +1,26 @@
+{
+  "config": {
+    "name": "null_mar_mmr_pilot",
+    "n_replicates": 10,
+    "base_seed": 100000,
+    "treatment_effect": 0.0,
+    "mechanism": "MAR",
+    "delta": null,
+    "analysis_method": "MMRM",
+    "n_imputations": 10
+  },
+  "completed_replicates": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9
+  ],
+  "next_replicate_id": 10,
+  "timestamp_utc": "2026-12-09T21:50:54.681054Z"
+}

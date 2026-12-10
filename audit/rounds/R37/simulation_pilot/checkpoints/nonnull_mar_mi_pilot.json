@@ -1,0 +1,21 @@
+{
+  "config": {
+    "name": "nonnull_mar_mi_pilot",
+    "n_replicates": 5,
+    "base_seed": 210000,
+    "treatment_effect": -8.25,
+    "mechanism": "MAR",
+    "delta": null,
+    "analysis_method": "MAR_MI",
+    "n_imputations": 10
+  },
+  "completed_replicates": [
+    0,
+    1,
+    2,
+    3,
+    4
+  ],
+  "next_replicate_id": 5,
+  "timestamp_utc": "2026-12-09T21:56:43.961738Z"
+}

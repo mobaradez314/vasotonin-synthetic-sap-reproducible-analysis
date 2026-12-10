@@ -135,6 +135,83 @@
       "tolerance": {}
     },
     {
+      "id": "REQ-POP-01",
+      "sap_section": "4",
+      "description": "Randomized/ITT population: all 272 randomized participants classified by randomized assignment; primary estimand and secondary efficacy",
+      "type": "mandatory",
+      "verification_methods": [
+        "integration_test"
+      ],
+      "acceptance_criteria": {
+        "population": "ITT",
+        "n_total": 272,
+        "n_per_arm": 136
+      },
+      "source_ref": "SAP Section 4",
+      "tolerance": {}
+    },
+    {
+      "id": "REQ-POP-02",
+      "sap_section": "4",
+      "description": "Safety population: all randomized subjects assumed exposed to at least one dose; descriptive AE summaries",
+      "type": "mandatory",
+      "verification_methods": [
+        "integration_test"
+      ],
+      "acceptance_criteria": {
+        "population": "safety",
+        "n_per_arm": 136
+      },
+      "source_ref": "SAP Section 4",
+      "tolerance": {}
+    },
+    {
+      "id": "REQ-POP-03",
+      "sap_section": "4",
+      "description": "Observed Week 12 population: randomized participants with recorded Week 12 endpoint; descriptive denominator and complete-case sensitivity",
+      "type": "mandatory",
+      "verification_methods": [
+        "integration_test"
+      ],
+      "acceptance_criteria": {
+        "population": "observed_wk12"
+      },
+      "source_ref": "SAP Section 4",
+      "tolerance": {}
+    },
+    {
+      "id": "REQ-POP-04",
+      "sap_section": "4",
+      "description": "Per-protocol exploratory: participants without major deviations and >=80% average measured pre-discontinuation adherence; report denominator and selection; noncausal descriptive sensitivity only",
+      "type": "exploratory",
+      "verification_methods": [
+        "integration_test"
+      ],
+      "acceptance_criteria": {
+        "population": "per_protocol",
+        "adherence_threshold": 0.8
+      },
+      "source_ref": "SAP Section 4",
+      "tolerance": {}
+    },
+    {
+      "id": "REQ-ESTIMAND-01",
+      "sap_section": "5",
+      "description": "Primary estimand per ICH E9(R1): treatment conditions (Vasotonin 10mg vs placebo), target population (all randomized eligible), variable (seated SBP at Week 12, lower better), intercurrent-event strategy (treatment-policy for discontinuation and rescue), population summary (difference between treatment-specific marginal means at Week 12, active minus placebo, mmHg)",
+      "type": "mandatory",
+      "verification_methods": [
+        "integration_test",
+        "reference_comparison"
+      ],
+      "acceptance_criteria": {
+        "estimand_defined": true,
+        "intercurrent_strategy": "treatment_policy",
+        "summary_measure": "marginal_mean_difference"
+      },
+      "source_ref": "SAP Section 5",
+      "tolerance": {}
+    },
+    {
       "id": "REQ-PRIM-01",
       "sap_section": "6.1",
       "description": "Primary hypothesis: H0: \u039412 = 0 vs H1: \u039412 \u2260 0, two-sided \u03b1=0.05",
@@ -153,7 +230,7 @@
     {
       "id": "REQ-PRIM-02",
       "sap_section": "6.2",
-      "description": "MMRM: observed post-baseline SBP at Weeks 2,4,8,12; categorical visit; treatment\u00d7visit; centered baseline SBP\u00d7visit; stratum SBP; stratum age; site; unstructured covariance; REML; Week 12 contrast; Kenward-Roger or Satterthwaite df",
+      "description": "MMRM: observed post-baseline SBP at Weeks 2,4,8,12; categorical visit; treatment\u00d7visit; centered baseline SBP\u00d7visit; stratum SBP; stratum age; site; unstructured covariance; REML; Week 12 contrast at baseline covariate reference distribution; Kenward-Roger (preferred) or Satterthwaite df, prespecified and reported consistently",
       "type": "mandatory",
       "verification_methods": [
         "reference_comparison",
@@ -163,7 +240,7 @@
       "acceptance_criteria": {
         "covariance": "unstructured",
         "estimation": "REML",
-        "df_method": "satterthwaite",
+        "df_method": "kenward_roger_or_satterthwaite",
         "visits": [
           2,
           4,
@@ -195,21 +272,22 @@
     {
       "id": "REQ-PRIM-04",
       "sap_section": "6.3",
-      "description": "Primary covariance: unstructured; fallback: heterogeneous AR(1) with heterogeneity across visit",
+      "description": "Primary covariance: unstructured; fallback: heterogeneous AR(1) with heterogeneity across visit; flag fallback as changed analysis condition; present both any valid primary fit and robust marginal sensitivity model; do not silently accept singular covariance estimates or suppress warnings",
       "type": "mandatory",
       "verification_methods": [
         "integration_test"
       ],
       "acceptance_criteria": {
         "covariance_type": "unstructured",
-        "fallback": "heterogeneous_ar1"
+        "fallback": "heterogeneous_ar1",
+        "fallback_flagged": true
       },
       "source_ref": "SAP Section 6.3",
       "tolerance": {}
     },
     {
       "id": "REQ-PRIM-05",
-      "sap_section": "6.2",
+      "sap_section": "6.1",
       "description": "Report: point estimate, SE, 95% CI, exact p-value, N randomized, N baseline, observed/missing by arm",
       "type": "mandatory",
       "verification_methods": [
@@ -220,7 +298,8 @@
         "has_se": true,
         "has_ci": true,
         "has_p": true,
-        "has_sample_sizes": true
+        "has_sample_sizes": true,
+        "has_missing_by_arm": true
       },
       "source_ref": "SAP Section 6.1",
       "tolerance": {}
@@ -228,7 +307,7 @@
     {
       "id": "REQ-PRIM-06",
       "sap_section": "6.4",
-      "description": "Complete-case Week 12 ANCOVA with HC3 robust SE",
+      "description": "Complete-case Week 12 ANCOVA adjusted for baseline SBP, the two randomization strata and site, with HC3 robust SE and explicit normal-reference or small-sample inference convention",
       "type": "mandatory",
       "verification_methods": [
         "integration_test",
@@ -246,7 +325,7 @@
     {
       "id": "REQ-PRIM-07",
       "sap_section": "6.4",
-      "description": "Marginal stacked longitudinal OLS with subject-cluster robust covariance (CR2)",
+      "description": "Marginal stacked longitudinal OLS with subject-cluster robust covariance (CR2) as estimator-comparison sensitivity, not as named likelihood MMRM",
       "type": "mandatory",
       "verification_methods": [
         "integration_test",
@@ -262,9 +341,23 @@
       }
     },
     {
+      "id": "REQ-PRIM-08",
+      "sap_section": "6.4",
+      "description": "Residual, fitted-value, time-specific distribution and influence diagnostics; inspect subject-level unusual trajectories, covariance stability, positivity of standard errors and treatment\u00d7visit pattern",
+      "type": "mandatory",
+      "verification_methods": [
+        "integration_test"
+      ],
+      "acceptance_criteria": {
+        "has_diagnostics": true
+      },
+      "source_ref": "SAP Section 6.4",
+      "tolerance": {}
+    },
+    {
       "id": "REQ-MISS-01",
       "sap_section": "7.1",
-      "description": "Missingness inventory by arm, visit, reason, timing, prior BP, rescue, discontinuation, site, AE, demographics",
+      "description": "Missingness inventory by arm, visit, reason, timing, prior BP, rescue, discontinuation, site, AE, demographics; graph missingness vs previously observed BP, baseline covariates, randomized assignment, AE and rescue",
       "type": "mandatory",
       "verification_methods": [
         "integration_test"
@@ -278,7 +371,7 @@
     {
       "id": "REQ-MISS-02",
       "sap_section": "7.2",
-      "description": "MAR MI: \u226550 imputations (100 preferred); PMM for SBP/DBP; proper categorical handling; convergence diagnostics",
+      "description": "MAR MI: >=50 imputations (100 preferred for this simulation), with burn-in/convergence diagnostics; impute continuous SBP and DBP using appropriate conditional regression or PMM with recorded donors; handle categorical variables with proper logistic/multinomial models or fixed predictors; include treatment, visit history, baseline SBP/DBP, demographics, strata, site, discontinuation, AE and rescue indicators; do not treat arbitrary categorical codes as ordered continuous predictor",
       "type": "mandatory",
       "verification_methods": [
         "integration_test",
@@ -288,7 +381,8 @@
         "n_imputations": 100,
         "method": "PMM",
         "has_convergence_diagnostics": true,
-        "between_var_gt_zero": true
+        "between_var_gt_zero": true,
+        "categorical_handling": "proper"
       },
       "source_ref": "SAP Section 7.2",
       "tolerance": {
@@ -298,7 +392,7 @@
     {
       "id": "REQ-MISS-03",
       "sap_section": "7.2",
-      "description": "MI pooling: Rubin's rules with Barnard-Rubin df; handle B\u22480 gracefully",
+      "description": "MI pooling: Rubin's rules with Barnard-Rubin small-sample degrees of freedom; handle B\u22480 gracefully; differing estimator clearly labelled, not presented as exact replication of MMRM; inspect distributions of observed and imputed values by treatment/visit, trace plots and Monte Carlo error; failed imputations must halt or be clearly logged",
       "type": "mandatory",
       "verification_methods": [
         "integration_test",
@@ -306,7 +400,10 @@
       ],
       "acceptance_criteria": {
         "pooling": "Rubin_Barnard_Rubin",
-        "handles_b_zero": true
+        "handles_b_zero": true,
+        "estimator_labelled": true,
+        "trace_plots": true,
+        "monte_carlo_error": true
       },
       "source_ref": "SAP Section 7.2, Barnard & Rubin 1999",
       "tolerance": {}
@@ -314,14 +411,20 @@
     {
       "id": "REQ-MISS-04",
       "sap_section": "7.3",
-      "description": "MNAR delta-adjusted: pattern-mixture MI on MAR-imputed values, delta grid",
+      "description": "MNAR delta-adjusted pattern-mixture MI on MAR-imputed values: shift imputed missing Week 12 active-arm SBP upward by +2, +4 and +6 mmHg relative to MAR (worse active outcome); separate placebo shifts assessed as necessary; refit and repool correctly",
       "type": "mandatory",
       "verification_methods": [
         "integration_test"
       ],
       "acceptance_criteria": {
         "has_delta_grid": true,
-        "method": "pattern_mixture"
+        "method": "pattern_mixture",
+        "deltas": [
+          2,
+          4,
+          6
+        ],
+        "placebo_shifts_assessed": true
       },
       "source_ref": "SAP Section 7.3",
       "tolerance": {}
@@ -329,7 +432,7 @@
     {
       "id": "REQ-MISS-05",
       "sap_section": "7.3",
-      "description": "J2R: conditional longitudinal reference-based imputation from placebo patients; proper MI variance",
+      "description": "J2R: conditional longitudinal reference-based imputation from placebo patients with correct variance handling; keep distinct from observed post-event outcomes; use documented reference-based post-event imputation model",
       "type": "mandatory",
       "verification_methods": [
         "integration_test",
@@ -337,7 +440,9 @@
       ],
       "acceptance_criteria": {
         "method": "J2R",
-        "has_proper_variance": true
+        "has_proper_variance": true,
+        "placebo_reference": true,
+        "distinct_from_observed": true
       },
       "source_ref": "SAP Section 7.3, Carpenter et al. 2013",
       "tolerance": {}
@@ -345,13 +450,42 @@
     {
       "id": "REQ-MISS-06",
       "sap_section": "7.3",
-      "description": "Tipping point analysis: delta where CI crosses 0",
+      "description": "Tipping point analysis: vary active minus placebo departures until the two-sided CI includes zero; report tipping values and their plausibility",
       "type": "mandatory",
       "verification_methods": [
         "integration_test"
       ],
       "acceptance_criteria": {
-        "has_tipping_point": true
+        "has_tipping_point": true,
+        "plausibility_reported": true
+      },
+      "source_ref": "SAP Section 7.3",
+      "tolerance": {}
+    },
+    {
+      "id": "REQ-MISS-07",
+      "sap_section": "7.3",
+      "description": "Available-case and robust OLS as diagnostic comparator only; not substitute for main estimand",
+      "type": "exploratory",
+      "verification_methods": [
+        "integration_test"
+      ],
+      "acceptance_criteria": {
+        "available_case_ols": true
+      },
+      "source_ref": "SAP Section 7.3",
+      "tolerance": {}
+    },
+    {
+      "id": "REQ-MISS-08",
+      "sap_section": "7.3",
+      "description": "If patterns motivate it, consider selection/pattern-mixture models with explicit assumptions and sensitivity parameters",
+      "type": "exploratory",
+      "verification_methods": [
+        "integration_test"
+      ],
+      "acceptance_criteria": {
+        "selection_pattern_mixture_considered": true
       },
       "source_ref": "SAP Section 7.3",
       "tolerance": {}
@@ -359,7 +493,7 @@
     {
       "id": "REQ-SEC-01",
       "sap_section": "8.1",
-      "description": "Fixed-sequence FWER at \u03b1=0.05: SBP\u2192DBP\u2192Responder\u2192HR; stop on failure",
+      "description": "Fixed-sequence FWER at \u03b1=0.05: SBP\u2192DBP\u2192Responder\u2192HR; stop on failure; once a test fails, subsequent outcomes are descriptive/exploratory only regardless of nominal p-values; safety outcomes descriptive and not part of superiority-testing sequence",
       "type": "mandatory",
       "verification_methods": [
         "integration_test",
@@ -373,7 +507,9 @@
           "DBP",
           "Responder",
           "HR"
-        ]
+        ],
+        "stop_on_failure": true,
+        "safety_excluded": true
       },
       "source_ref": "SAP Section 8.1",
       "tolerance": {}
@@ -381,14 +517,15 @@
     {
       "id": "REQ-SEC-02",
       "sap_section": "8.2",
-      "description": "DBP: analogous MMRM with baseline DBP\u00d7visit, same treatment-policy, covariance fallback",
+      "description": "DBP: analogous MMRM with baseline DBP\u00d7visit, same treatment-policy, covariance fallback rules as SBP; report adjusted difference, 95% CI and p-value",
       "type": "mandatory",
       "verification_methods": [
         "integration_test",
         "reference_comparison"
       ],
       "acceptance_criteria": {
-        "model": "MMRM_REML_unstructured"
+        "model": "MMRM_REML_unstructured",
+        "covariance_fallback": "heterogeneous_ar1"
       },
       "source_ref": "SAP Section 8.2",
       "tolerance": {
@@ -399,7 +536,7 @@
     {
       "id": "REQ-SEC-03",
       "sap_section": "8.3",
-      "description": "Responder: SBP<140 AND DBP<90; missing BP \u2192 missing responder; MI-aware logistic with marginal standardization; absolute RD and OR with 95% CI",
+      "description": "Responder: SBP<140 AND DBP<90; missing BP \u2192 missing responder (not negative responder); MI-aware logistic regression with marginal standardization from multiply imputed Week 12 BP and covariates; define both absolute risk difference and odds ratio with 95% CIs; derive responder flags within each completed imputed dataset and pool appropriately; assess sparse events and convergence; risk difference primary for clinical interpretation, OR supportive; do not mix standardized RD with safety-event RD variables",
       "type": "mandatory",
       "verification_methods": [
         "integration_test"
@@ -408,7 +545,10 @@
         "analysis_type": "responder",
         "missing_not_failure": true,
         "has_rd": true,
-        "has_or": true
+        "has_or": true,
+        "mi_aware_logistic": true,
+        "marginal_standardization": true,
+        "rd_primary": true
       },
       "source_ref": "SAP Section 8.3",
       "tolerance": {}
@@ -416,14 +556,15 @@
     {
       "id": "REQ-SEC-04",
       "sap_section": "8.4",
-      "description": "HR: analogous MMRM with baseline HR\u00d7visit, site, strata; conditional on preceding gates",
+      "description": "HR: analogous MMRM with baseline HR\u00d7visit, site and strata; conditional on preceding gates; report between-arm difference, 95% CI, p-value and observed counts",
       "type": "mandatory",
       "verification_methods": [
         "integration_test",
         "reference_comparison"
       ],
       "acceptance_criteria": {
-        "model": "MMRM_REML_unstructured"
+        "model": "MMRM_REML_unstructured",
+        "conditional_on_gates": true
       },
       "source_ref": "SAP Section 8.4",
       "tolerance": {
@@ -434,7 +575,7 @@
     {
       "id": "REQ-SAFE-01",
       "sap_section": "9",
-      "description": "TEAE summary: any, serious, AE discontinuation; n/N (%), RD with 95% Newcombe CI; Fisher exact exploratory",
+      "description": "TEAE summary: any, serious, AE discontinuation; n/N (%), RD with 95% Newcombe CI; Fisher exact p-values exploratory, never as evidence of equivalent safety when nonsignificant",
       "type": "mandatory",
       "verification_methods": [
         "integration_test",
@@ -442,7 +583,8 @@
       ],
       "acceptance_criteria": {
         "has_teae_summary": true,
-        "ci_method": "Newcombe"
+        "ci_method": "Newcombe",
+        "fisher_exact_exploratory": true
       },
       "source_ref": "SAP Section 9",
       "tolerance": {}
@@ -473,14 +615,15 @@
     {
       "id": "REQ-SAFE-03",
       "sap_section": "9",
-      "description": "Laboratory summaries: creatinine, eGFR, potassium, ALT by treatment and observed denominators; shifts descriptive; distinguish lab missingness from events",
+      "description": "Laboratory summaries: creatinine, eGFR where available/derived, potassium, ALT by treatment and observed laboratory denominators; analyze meaningful shifts as descriptive; distinguish laboratory measurement missingness from events",
       "type": "mandatory",
       "verification_methods": [
         "integration_test"
       ],
       "acceptance_criteria": {
         "has_lab_summaries": true,
-        "has_lab_shifts": true
+        "has_lab_shifts": true,
+        "lab_missingness_distinguished": true
       },
       "source_ref": "SAP Section 9",
       "tolerance": {}
@@ -488,14 +631,16 @@
     {
       "id": "REQ-SUB-01",
       "sap_section": "10",
-      "description": "Preplanned subgroups: baseline SBP stratum, age stratum, sex, race; treatment\u00d7subgroup in adjusted ANCOVA; joint HC3 Wald test per factor",
+      "description": "Preplanned exploratory subgroups: baseline SBP stratum, age stratum, sex and race (categories as present in synthetic sample); fit treatment\u00d7subgroup interactions in adjusted Week 12 ANCOVA; use single joint HC3 Wald test per factor, including all levels for race; report subgroup contrasts and 95% CIs, sample sizes and forest plot; do not infer group differences from one significant subgroup and another nonsignificant subgroup",
       "type": "mandatory",
       "verification_methods": [
         "integration_test"
       ],
       "acceptance_criteria": {
         "has_subgroup_interactions": true,
-        "test": "HC3_Wald"
+        "test": "HC3_Wald",
+        "forest_plot": true,
+        "sample_sizes_reported": true
       },
       "source_ref": "SAP Section 10",
       "tolerance": {}
@@ -503,7 +648,7 @@
     {
       "id": "REQ-SUB-02",
       "sap_section": "10",
-      "description": "Site exploratory: fixed site\u00d7treatment joint test; random-site-intercept sensitivity; report site variance and warnings; zero boundary \u2260 absence",
+      "description": "Site exploratory: fixed site\u00d7treatment joint test and separately random-site-intercept sensitivity if identifiable; report site variance and estimation warnings; zero boundary estimate does not prove absence of site effects; no formal claims about specific races or sites supported by small synthetic subgroups",
       "type": "mandatory",
       "verification_methods": [
         "integration_test"
@@ -511,7 +656,8 @@
       "acceptance_criteria": {
         "has_site_interaction": true,
         "has_site_variance": true,
-        "zero_boundary_warning": true
+        "zero_boundary_warning": true,
+        "random_site_intercept": true
       },
       "source_ref": "SAP Section 10",
       "tolerance": {}
@@ -519,15 +665,16 @@
     {
       "id": "REQ-IV-01",
       "sap_section": "12.3",
-      "description": "Independent calculation of primary contrast and SE using second implementation; verify covariance, coding, contrast matrix",
+      "description": "Independent calculation of primary contrast and SE using second implementation; verify covariance assumption, treatment/visit coding, and contrast matrix",
       "type": "mandatory",
       "verification_methods": [
         "reference_comparison"
       ],
       "acceptance_criteria": {
         "independent_gls_match": true,
-        "tolerance_estimate": 0.0001,
-        "tolerance_se": 0.001
+        "covariance_verified": true,
+        "coding_verified": true,
+        "contrast_matrix_verified": true
       },
       "source_ref": "SAP Section 12.3",
       "tolerance": {
@@ -538,22 +685,246 @@
     {
       "id": "REQ-IV-02",
       "sap_section": "12.3",
-      "description": "Automatically compare each cited result against committed machine-readable output; discrepancy = release-blocking",
+      "description": "Automatically compare each cited result against committed machine-readable output; discrepancy is release-blocking",
       "type": "mandatory",
       "verification_methods": [
         "integration_test",
         "reproducibility"
       ],
       "acceptance_criteria": {
-        "auto_compare_pass": true
+        "auto_compare_pass": true,
+        "release_blocking_on_discrepancy": true
       },
       "source_ref": "SAP Section 13",
       "tolerance": {}
     },
     {
+      "id": "REQ-SIM-01",
+      "sap_section": "11",
+      "description": "Type I error simulation under null: >=2000 independent simulation replicates for null and non-null scenarios combined; evaluate rejection rates, effect bias, coverage, convergence and Type-I error under MAR and MNAR conditions; empirical \u03b1 within [0.04, 0.06]",
+      "type": "mandatory",
+      "verification_methods": [
+        "simulation"
+      ],
+      "acceptance_criteria": {
+        "type1_error": true,
+        "mar_mnar_conditions": true,
+        "total_replicates_ge_2000": true
+      },
+      "source_ref": "SAP Section 11",
+      "tolerance": {
+        "type1_error": 0.01
+      }
+    },
+    {
+      "id": "REQ-SIM-02",
+      "sap_section": "11",
+      "description": "Coverage probability of 95% CI under null: empirical coverage within [0.93, 0.97]",
+      "type": "mandatory",
+      "verification_methods": [
+        "simulation"
+      ],
+      "acceptance_criteria": {
+        "coverage": true
+      },
+      "source_ref": "SAP Section 11",
+      "tolerance": {
+        "coverage": 0.02
+      }
+    },
+    {
+      "id": "REQ-SIM-03",
+      "sap_section": "11",
+      "description": "Effect bias and power simulation under alternative: estimate power at true effect; evaluate effect bias",
+      "type": "mandatory",
+      "verification_methods": [
+        "simulation"
+      ],
+      "acceptance_criteria": {
+        "power": true,
+        "effect_bias": true
+      },
+      "source_ref": "SAP Section 11",
+      "tolerance": {
+        "power": 0.05
+      }
+    },
+    {
+      "id": "REQ-SIM-04",
+      "sap_section": "11",
+      "description": "MMRM convergence rate: convergence > 95%",
+      "type": "mandatory",
+      "verification_methods": [
+        "simulation"
+      ],
+      "acceptance_criteria": {
+        "convergence_rate": true
+      },
+      "source_ref": "SAP Section 11",
+      "tolerance": {
+        "convergence_rate": 0.05
+      }
+    },
+    {
+      "id": "REQ-TABLE-01",
+      "sap_section": "12",
+      "description": "Table 1: Baseline summaries by randomized arm; mean\u00b1SD and median[IQR], n/% and conventional standardized mean differences with correct binary variance normalization",
+      "type": "mandatory",
+      "verification_methods": [
+        "integration_test"
+      ],
+      "acceptance_criteria": {
+        "table_1_baseline": true,
+        "correct_smd": true
+      },
+      "source_ref": "SAP Section 12",
+      "tolerance": {}
+    },
+    {
+      "id": "REQ-TABLE-02",
+      "sap_section": "12",
+      "description": "Table 2: Participant disposition, treatment discontinuation, withdrawal, rescue and observed/missing endpoint counts by visit/arm",
+      "type": "mandatory",
+      "verification_methods": [
+        "integration_test"
+      ],
+      "acceptance_criteria": {
+        "table_2_disposition": true
+      },
+      "source_ref": "SAP Section 12",
+      "tolerance": {}
+    },
+    {
+      "id": "REQ-TABLE-03",
+      "sap_section": "12",
+      "description": "Table 3: Primary SBP MMRM estimand, adjusted means, contrast, CI, df, p-value, covariance fit and warnings",
+      "type": "mandatory",
+      "verification_methods": [
+        "integration_test"
+      ],
+      "acceptance_criteria": {
+        "table_3_primary_mmrM": true,
+        "covariance_fit_reported": true,
+        "warnings_reported": true
+      },
+      "source_ref": "SAP Section 12",
+      "tolerance": {}
+    },
+    {
+      "id": "REQ-TABLE-04",
+      "sap_section": "12",
+      "description": "Table 4: Sequential secondary efficacy effects with gate status and absolute responder probabilities",
+      "type": "mandatory",
+      "verification_methods": [
+        "integration_test"
+      ],
+      "acceptance_criteria": {
+        "table_4_secondary": true,
+        "gate_status": true,
+        "responder_probabilities": true
+      },
+      "source_ref": "SAP Section 12",
+      "tolerance": {}
+    },
+    {
+      "id": "REQ-TABLE-05",
+      "sap_section": "12",
+      "description": "Table 5: Safety AE/SAE and lab shifts with correct denominators and CIs",
+      "type": "mandatory",
+      "verification_methods": [
+        "integration_test"
+      ],
+      "acceptance_criteria": {
+        "table_5_safety": true,
+        "correct_denominators": true,
+        "cis_reported": true
+      },
+      "source_ref": "SAP Section 12",
+      "tolerance": {}
+    },
+    {
+      "id": "REQ-TABLE-06",
+      "sap_section": "12",
+      "description": "Table 6: MAR/MNAR sensitivity comparison, parameter grid, tipping points and target estimand",
+      "type": "mandatory",
+      "verification_methods": [
+        "integration_test"
+      ],
+      "acceptance_criteria": {
+        "table_6_sensitivity": true,
+        "parameter_grid": true,
+        "tipping_points": true,
+        "target_estimand": true
+      },
+      "source_ref": "SAP Section 12",
+      "tolerance": {}
+    },
+    {
+      "id": "REQ-FIG-01",
+      "sap_section": "12",
+      "description": "Figure 1: CONSORT-style disposition from observed simulated records only; no fabricated screened counts",
+      "type": "mandatory",
+      "verification_methods": [
+        "integration_test"
+      ],
+      "acceptance_criteria": {
+        "figure_1_consort": true,
+        "no_fabricated_counts": true
+      },
+      "source_ref": "SAP Section 12",
+      "tolerance": {}
+    },
+    {
+      "id": "REQ-FIG-02",
+      "sap_section": "12",
+      "description": "Figure 2: Observed SBP trajectories and counts at risk, with uncertainty and missingness",
+      "type": "mandatory",
+      "verification_methods": [
+        "integration_test"
+      ],
+      "acceptance_criteria": {
+        "figure_2_trajectories": true,
+        "counts_at_risk": true,
+        "uncertainty_missingness": true
+      },
+      "source_ref": "SAP Section 12",
+      "tolerance": {}
+    },
+    {
+      "id": "REQ-FIG-03",
+      "sap_section": "12",
+      "description": "Figure 3: Adjusted marginal SBP and DBP time-course plots by treatment",
+      "type": "mandatory",
+      "verification_methods": [
+        "integration_test"
+      ],
+      "acceptance_criteria": {
+        "figure_3_timecourse": true,
+        "sbp_dbp_by_treatment": true
+      },
+      "source_ref": "SAP Section 12",
+      "tolerance": {}
+    },
+    {
+      "id": "REQ-FIG-04",
+      "sap_section": "12",
+      "description": "Figure 4: Model diagnostics, imputation checks and exploratory subgroup forest plot",
+      "type": "mandatory",
+      "verification_methods": [
+        "integration_test"
+      ],
+      "acceptance_criteria": {
+        "figure_4_diagnostics": true,
+        "imputation_checks": true,
+        "subgroup_forest": true
+      },
+      "source_ref": "SAP Section 12",
+      "tolerance": {}
+    },
+    {
       "id": "REQ-REPRO-01",
       "sap_section": "13",
-      "description": "Frozen CSV immutable after checksum; corrections \u2192 new version, hash, signed change log",
+      "description": "Frozen CSV immutable after checksum; corrections \u2192 new version, new hash, signed change log",
       "type": "mandatory",
       "verification_methods": [
         "reproducibility"
@@ -567,7 +938,7 @@
     {
       "id": "REQ-REPRO-02",
       "sap_section": "13",
-      "description": "Store generator version/seed, source code, Git commit, software versions, lockfile, QC outputs, execution logs",
+      "description": "Store generator version/seed, analysis source code and Git commit, software versions and lockfile, QC outputs and complete execution logs",
       "type": "mandatory",
       "verification_methods": [
         "reproducibility"
@@ -589,37 +960,144 @@
       ],
       "acceptance_criteria": {
         "unit_tests_exist": true,
-        "unit_tests_pass": true
+        "unit_tests_pass": true,
+        "missing_responder_propagation": true,
+        "ae_hierarchy": true,
+        "randomization": true,
+        "dates": true,
+        "physiologic_consistency": true,
+        "incomplete_records": true,
+        "generator_round_trips": true
       },
       "source_ref": "SAP Section 13",
       "tolerance": {}
     },
     {
-      "id": "REQ-REPRO-03",
+      "id": "REQ-REPRO-04",
       "sap_section": "13",
-      "description": "Report all SAP deviations with date, reason, impact, analyses affected; no retroactive labeling",
+      "description": "Report all material SAP deviations with date, reason, impact, analyses affected; no retroactive labeling",
       "type": "mandatory",
       "verification_methods": [
         "integration_test"
       ],
       "acceptance_criteria": {
         "deviations_documented": true,
-        "no_retroactive_labeling": true
+        "no_retroactive_labeling": true,
+        "date_reason_impact": true,
+        "analyses_affected": true
       },
       "source_ref": "SAP Section 13",
       "tolerance": {}
     },
     {
+      "id": "REQ-REPRO-05",
+      "sap_section": "13",
+      "description": "Independently calculate primary contrast and standard errors in a second model implementation; verify the covariance assumption, treatment/visit coding and contrast matrix",
+      "type": "mandatory",
+      "verification_methods": [
+        "reference_comparison"
+      ],
+      "acceptance_criteria": {
+        "independent_gls_match": true,
+        "covariance_verified": true,
+        "coding_verified": true,
+        "contrast_matrix_verified": true
+      },
+      "source_ref": "SAP Section 12.3, 13",
+      "tolerance": {
+        "estimate": 0.0001,
+        "se": 0.001
+      }
+    },
+    {
+      "id": "REQ-REPRO-06",
+      "sap_section": "13",
+      "description": "Automatically compare each cited result against committed machine-readable output; discrepancy is release-blocking",
+      "type": "mandatory",
+      "verification_methods": [
+        "integration_test",
+        "reproducibility"
+      ],
+      "acceptance_criteria": {
+        "auto_compare_pass": true,
+        "release_blocking_on_discrepancy": true
+      },
+      "source_ref": "SAP Section 13",
+      "tolerance": {}
+    },
+    {
+      "id": "REQ-META-01",
+      "sap_section": "14",
+      "description": "Dataset metadata matches SAP Table: 272 participants, 102 variables, 136/136 per arm, Week 12 SBP observed 119/121, missing 17/15, randomized medication discontinued 12/18, CSV SHA-256 82abced9da313661308b71d27e2c9164b06229cec45264fb19678d52beaf50fd",
+      "type": "mandatory",
+      "verification_methods": [
+        "unit_test"
+      ],
+      "acceptance_criteria": {
+        "n_participants": 272,
+        "n_variables": 102,
+        "n_per_arm": [
+          136,
+          136
+        ],
+        "wk12_sbp_obs": [
+          119,
+          121
+        ],
+        "wk12_sbp_miss": [
+          17,
+          15
+        ],
+        "disc_med": [
+          12,
+          18
+        ],
+        "csv_sha256": "82abced9da313661308b71d27e2c9164b06229cec45264fb19678d52beaf50fd"
+      },
+      "source_ref": "SAP Section 14",
+      "tolerance": {}
+    },
+    {
+      "id": "REQ-DICT-01",
+      "sap_section": "15",
+      "description": "Variable-group dictionary includes: identification/assignment, baseline demographic, baseline physiologic, baseline labs/comorbidity, treatment/follow-up events, safety, each visit (2,4,8,12), follow-up/derived outcomes, Week 12 laboratory",
+      "type": "mandatory",
+      "verification_methods": [
+        "unit_test"
+      ],
+      "acceptance_criteria": {
+        "variable_groups_complete": true
+      },
+      "source_ref": "SAP Section 15",
+      "tolerance": {}
+    },
+    {
+      "id": "REQ-REF-01",
+      "sap_section": "16",
+      "description": "SAP references ICH E9(R1), EMA Missing Data Guideline, CONSORT 2025, White et al. 2011 (MICE), Barnard & Rubin 1999 (df), Inker et al. 2021 (CKD-EPI)",
+      "type": "mandatory",
+      "verification_methods": [
+        "provenance_check"
+      ],
+      "acceptance_criteria": {
+        "references_present": true
+      },
+      "source_ref": "SAP Section 16",
+      "tolerance": {}
+    },
+    {
       "id": "REQ-EVID-01",
       "sap_section": "N/A",
-      "description": "LOCAL_ONLY: methodological evidence from hermes-second-brain + hermes-wiki vaults only; no web access",
+      "description": "LOCAL_ONLY: methodological evidence from hermes-second-brain + hermes-wiki vaults only; no web access; verify actual registered paths and accessible contents; perform genuine scientific evidence retrieval and methodological grounding; record actual retrieved evidence, source identities, relevance and scientific implications; do not modify either vault",
       "type": "mandatory",
       "verification_methods": [
         "provenance_check"
       ],
       "acceptance_criteria": {
         "mode": "LOCAL_ONLY",
-        "no_web_access": true
+        "no_web_access": true,
+        "both_vaults_accessed": true,
+        "retrieval_receipts": true
       },
       "source_ref": "Evidence Mode Protocol",
       "tolerance": {}
@@ -628,46 +1106,68 @@
   "simulation_requirements": [
     {
       "id": "SIM-01",
-      "description": "Type I error simulation under null (1000+ replicates); empirical \u03b1 within [0.04, 0.06]",
+      "description": "Type I error simulation under null (>=2000 independent replicates combined null/non-null, MAR/MNAR); empirical \u03b1 within [0.04, 0.06]",
       "method": "simulation",
-      "n_replicates": 1000,
+      "n_replicates": 2000,
       "target": "type1_error",
       "tolerance": 0.01,
-      "target_value": 0.05
+      "target_value": 0.05,
+      "conditions": [
+        "null",
+        "mar",
+        "mnar"
+      ]
     },
     {
       "id": "SIM-02",
-      "description": "Coverage probability of 95% CI under null (1000+ replicates); empirical coverage within [0.93, 0.97]",
+      "description": "Coverage probability of 95% CI under null (>=2000 replicates combined); empirical coverage within [0.93, 0.97]",
       "method": "simulation",
-      "n_replicates": 1000,
+      "n_replicates": 2000,
       "target": "coverage",
       "tolerance": 0.02,
-      "target_value": 0.95
+      "target_value": 0.95,
+      "conditions": [
+        "null",
+        "mar",
+        "mnar"
+      ]
     },
     {
       "id": "SIM-03",
-      "description": "Power simulation under alternative (500+ replicates); estimate power at true effect",
+      "description": "Effect bias and power simulation under alternative; estimate power at true effect",
       "method": "simulation",
-      "n_replicates": 500,
+      "n_replicates": 1000,
       "target": "power",
       "tolerance": 0.05,
-      "target_value": 0.8
+      "target_value": 0.8,
+      "conditions": [
+        "alternative",
+        "mar",
+        "mnar"
+      ]
     },
     {
       "id": "SIM-04",
-      "description": "MMRM convergence rate (100+ replicates); convergence > 95%",
+      "description": "MMRM convergence rate; convergence > 95%",
       "method": "simulation",
-      "n_replicates": 200,
+      "n_replicates": 500,
       "target": "convergence_rate",
       "tolerance": 0.05,
-      "target_value": 0.95
+      "target_value": 0.95,
+      "conditions": [
+        "null",
+        "alternative",
+        "mar",
+        "mnar"
+      ]
     }
   ],
   "metadata": {
     "sap_version": "2.0",
     "sap_sha256": "fcc0fe23b3518b3c5591d0d2d4b50d658f7a95ac04186b335dff9a585fdbf78a",
-    "total_requirements": 39,
-    "mandatory_count": 39,
-    "exploratory_count": 0
+    "total_requirements": 64,
+    "mandatory_count": 61,
+    "exploratory_count": 3,
+    "documented_deviation_count": 0
   }
 }

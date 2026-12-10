@@ -12,7 +12,7 @@ import json
 from pathlib import Path
 import sys
 import warnings
-warnings.filterwarnings('ignore')
+
 
 sys.path.insert(0, str(Path(__file__).parent.parent))
 
@@ -50,7 +50,8 @@ for i in range(272):
         'v_indices': v_indices,
         'stratum_sbp': stratum_sbp,
         'stratum_age': stratum_age,
-        'site_id': site_id
+        'site_id': site_id,
+        'sbp_baseline_centered': subj_long['sbp_baseline_centered'].iloc[0] if len(subj_long) else 0.0,
     }
 
 def simulate_dataset(seed: int, treatment_effect: float = 0.0) -> pd.DataFrame:
@@ -66,9 +67,9 @@ def simulate_dataset(seed: int, treatment_effect: float = 0.0) -> pd.DataFrame:
         if len(v_indices) > 0:
             Sigma_subj = TRUE_SIGMA[np.ix_(v_indices, v_indices)]
             y = np.random.multivariate_normal(np.zeros(len(v_indices)), Sigma_subj)
-            # Add treatment effect at week 12 (last visit) for treatment group
-            if treatment == 1 and len(y) > 0:
-                y[-1] += treatment_effect
+            # Week 12 may be absent: never shift an earlier observed visit.
+            if treatment == 1:
+                y[np.asarray(v_indices) == VISITS.index(12)] += treatment_effect
         else:
             y = np.array([])
 
@@ -80,7 +81,7 @@ def simulate_dataset(seed: int, treatment_effect: float = 0.0) -> pd.DataFrame:
                 'visit': w,
                 'visit_num': v_idx,
                 'sbp': y[j] + 140,
-                'sbp_baseline_centered': 0,
+                'sbp_baseline_centered': pattern['sbp_baseline_centered'],
                 'stratum_sbp': pattern['stratum_sbp'],
                 'stratum_age': pattern['stratum_age'],
                 'site_id': pattern['site_id'],

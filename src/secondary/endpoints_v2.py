@@ -12,6 +12,7 @@ from typing import Dict, Any, List, Tuple
 import json
 import sys
 from scipy import stats, linalg, optimize
+from scipy.special import expit
 import warnings
 
 sys.path.insert(0, str(Path(__file__).parent.parent))
@@ -19,6 +20,7 @@ from utils.config_loader import get_output_dir
 from ingest_validate.validate import load_data, convert_types
 from mmrm.primary import MMRMModel, prepare_long_data, build_design_matrix, get_subject_indices, VISITS, N_VISITS, unpack_sigma, pack_sigma
 from missingness.mi_mnar_v2 import run_mar_mi_v2_datasets
+from missingness.pooling import pool_scalar
 
 INPUT_CSV = Path(__file__).parent.parent.parent / "inputs" / "frozen" / "VASOTONIN_synthetic_corrected_v2.csv"
 OUTPUT_DIR = get_output_dir()
@@ -403,126 +405,264 @@ def run_hr_mmrM(df: pd.DataFrame) -> Dict[str, Any]:
 
 
 def run_responder_analysis_mi_v2(df: pd.DataFrame, n_imputations: int = 100, n_iterations: int = 10, seed: int = 20261123) -> Dict[str, Any]:
-    """Run V2 responder analysis with V2 PMM/MICE imputed datasets."""
-    print("Running V2 responder analysis (MI-aware with Rubin's rules pooling)...")
-    
+    """Run V2 responder analysis with V2 PMM/MICE imputed datasets using marginal standardization."""
+    print("Running V2 responder analysis (MI-aware with marginal standardization and Barnard-Rubin pooling)...")
+
+    if not isinstance(n_imputations, int) or isinstance(n_imputations, bool) or n_imputations < 2:
+        raise ValueError('At least two completed imputations required')
+    if df.columns.duplicated().any() or 'subject_id' not in df:
+        raise ValueError('Unique columns and subject_id required')
+    if df['subject_id'].isna().any() or df['subject_id'].duplicated().any():
+        raise ValueError('Unique nonmissing subject IDs required')
+    original = df.set_index('subject_id')
+    if set(df['treatment_arm']) != {0, 1}:
+        raise ValueError('Both treatment arms must be encoded 0/1')
+
     # Get V2 imputed datasets
     imputed_datasets = run_mar_mi_v2_datasets(df, n_imputations=n_imputations, n_iterations=n_iterations, seed=seed)
-    
-    if len(imputed_datasets) == 1 and imputed_datasets[0] is df:
-        raise ValueError("No missing data but SAP requires MI-aware responder analysis.")
-    
-    print(f"  Fitting logistic regression in {len(imputed_datasets)} V2 imputed datasets...")
-    
-    logit_estimates = []
-    logit_variances = []
+
+    if len(imputed_datasets) != n_imputations:
+        raise ValueError('Completed imputation count does not match requested count')
+
+    print(f"  Fitting logistic regression and computing marginal estimands in {len(imputed_datasets)} V2 imputed datasets...")
+
+    # Per-imputation storage for pooling
     rd_estimates = []
     rd_variances = []
-    
-    for m, imp_df in enumerate(imputed_datasets):
-        cc = imp_df.dropna(subset=['sbp_wk12', 'dbp_wk12', 'sbp_baseline', 'dbp_baseline',
-                                    'randomization_stratum_sbp', 'randomization_stratum_age']).copy()
+    log_or_estimates = []
+    log_or_variances = []
 
+    # Per-imputation detail for auditability
+    per_imputation_details = []
+
+    # Conditional inference for the fixed empirical randomized cohort, not a
+    # resampled superpopulation. See audit/rounds/R31/method_and_acceptance.md.
+    site_columns = None
+    df_complete = None
+
+    for m, imp_df in enumerate(imputed_datasets):
+        required = ['subject_id', 'treatment_arm', 'sbp_wk12', 'dbp_wk12',
+                    'sbp_baseline', 'dbp_baseline', 'randomization_stratum_sbp',
+                    'randomization_stratum_age']
+        if imp_df.columns.duplicated().any() or not set(required).issubset(imp_df.columns):
+            raise ValueError(f'Imputation {m}: invalid completed-data schema')
+        if (imp_df['subject_id'].isna().any() or imp_df['subject_id'].duplicated().any()
+                or set(imp_df['subject_id']) != set(original.index)):
+            raise ValueError(f'Imputation {m}: randomized cohort changed')
+        cc = imp_df.set_index('subject_id').loc[original.index].copy()
+        site_cols_sorted = sorted(c for c in cc if c.startswith('site_id_'))
+        if site_columns is None:
+            site_columns = site_cols_sorted
+        elif site_cols_sorted != site_columns:
+            raise ValueError(f'Imputation {m}: site columns changed')
+        numeric = required[1:] + site_cols_sorted
+        try:
+            values = cc[numeric].to_numpy(dtype=float)
+        except (TypeError, ValueError) as exc:
+            raise ValueError(f'Imputation {m}: completed values must be numeric') from exc
+        if not np.isfinite(values).all():
+            raise ValueError(f'Imputation {m}: incomplete or non-finite completed data')
+        for col in ['treatment_arm', 'randomization_stratum_sbp', 'randomization_stratum_age'] + site_cols_sorted:
+            if not cc[col].isin([0, 1]).all():
+                raise ValueError(f'Imputation {m}: {col} must be binary 0/1')
+        if site_cols_sorted and (cc[site_cols_sorted].sum(axis=1) > 1).any():
+            raise ValueError(f'Imputation {m}: invalid site dummy encoding')
+        for column, mapping in [('randomization_stratum_sbp', {'low': 0, 'high': 1}),
+                                ('randomization_stratum_age', {'young': 0, 'old': 1})]:
+            expected = original[column]
+            if not expected.isin([0, 1]).all():
+                expected = expected.map(mapping)
+            if expected.isna().any() or not np.array_equal(cc[column].to_numpy(), expected.to_numpy()):
+                raise ValueError(f'Imputation {m}: observed {column} changed')
+        if 'site_id' in original:
+            expected_sites = pd.get_dummies(original['site_id'], prefix='site_id', drop_first=True, dtype=float)
+        else:
+            expected_sites = original[[c for c in original if c.startswith('site_id_')]]
+        if (sorted(expected_sites.columns) != site_cols_sorted
+                or not np.array_equal(cc[site_cols_sorted].to_numpy(), expected_sites[site_cols_sorted].to_numpy())):
+            raise ValueError(f'Imputation {m}: observed site encoding changed')
+        for col in ['treatment_arm', 'sbp_baseline', 'dbp_baseline', 'sbp_wk12', 'dbp_wk12']:
+            observed = original[col].notna()
+            if not np.array_equal(cc.loc[observed, col].to_numpy(), original.loc[observed, col].to_numpy()):
+                raise ValueError(f'Imputation {m}: observed {col} changed')
+
+        # Responder flag
         cc['responder'] = ((cc['sbp_wk12'] < 140) & (cc['dbp_wk12'] < 90)).astype(int)
 
+        # Build design matrix for logistic regression
         n_cc = len(cc)
-        n_placebo = (cc['treatment_arm'] == 0).sum()
-        n_vasotonin = (cc['treatment_arm'] == 1).sum()
-
-        responder_rate_placebo = cc[cc['treatment_arm'] == 0]['responder'].mean()
-        responder_rate_vasotonin = cc[cc['treatment_arm'] == 1]['responder'].mean()
-        rd = responder_rate_vasotonin - responder_rate_placebo
-
-        p1 = responder_rate_vasotonin
-        p2 = responder_rate_placebo
-        se_rd = np.sqrt(p1*(1-p1)/n_vasotonin + p2*(1-p2)/n_placebo)
-
-        rd_estimates.append(rd)
-        rd_variances.append(se_rd**2)
-
-        # Odds ratio (logistic regression)
         X = np.ones((n_cc, 1))
         X = np.column_stack([X, (cc['treatment_arm'] == 1).astype(float).values])
         X = np.column_stack([X, cc['sbp_baseline'].values])
         X = np.column_stack([X, cc['dbp_baseline'].values])
-        X = np.column_stack([X, (cc['randomization_stratum_sbp'] == 1).astype(float).values])
-        X = np.column_stack([X, (cc['randomization_stratum_age'] == 1).astype(float).values])
+        X = np.column_stack([X, (cc['randomization_stratum_sbp'] == 1).astype(float).values])  # high=1
+        X = np.column_stack([X, (cc['randomization_stratum_age'] == 1).astype(float).values])  # old=1
+
         # Site dummies (drop first category) - find site_id_* columns
-        site_cols = [c for c in cc.columns if c.startswith('site_id_')]
-        for site_col in site_cols:
+        for site_col in site_cols_sorted:
             X = np.column_stack([X, cc[site_col].values])
-        
+
+        X = X.astype(float)
+        # Reparameterize continuous baseline columns only; this leaves MLE and
+        # standardization unchanged and avoids unnecessary raw-BP conditioning.
+        scales = X[:, 2:4].std(axis=0)
+        if (scales <= 0).any():
+            raise RuntimeError(f'Imputation {m}: singular design matrix')
+        X[:, 2:4] = (X[:, 2:4] - X[:, 2:4].mean(axis=0)) / scales
+        rank = int(np.linalg.matrix_rank(X))
+        if rank != X.shape[1] or n_cc <= rank:
+            raise RuntimeError(f'Imputation {m}: singular design or no residual degrees of freedom')
+        current_df = n_cc - rank
+        if df_complete is not None and current_df != df_complete:
+            raise ValueError(f'Imputation {m}: complete-data df changed')
+        df_complete = current_df
+
         y = cc['responder'].values
-        
-        # IRLS logistic regression
+
+        # A positive signed-margin direction implies no finite unpenalized MLE.
+        signed = (2 * y - 1)[:, None] * X
+        separation = optimize.linprog(-signed.sum(axis=0), A_ub=-signed,
+                                      b_ub=np.zeros(n_cc), bounds=[(-1, 1)] * rank,
+                                      method='highs')
+        if not separation.success:
+            raise RuntimeError(f'Imputation {m}: separation diagnostic failed')
+        if -separation.fun > 1e-7:
+            raise RuntimeError(f'Imputation {m}: complete or quasi separation; no finite MLE')
+
+        # Unpenalized Newton/IRLS; never regularize or silently drop predictors.
         beta_logit = np.zeros(X.shape[1])
-        for _ in range(50):
-            p = 1 / (1 + np.exp(-X @ beta_logit))
-            W = np.diag(p * (1 - p))
-            z_working = X @ beta_logit + (y - p) / (p * (1 - p) + 1e-10)
+        converged = False
+        for iteration in range(100):
+            p = expit(X @ beta_logit)
+            # Check for numerical issues
+            if not np.all(np.isfinite(p)) or np.any((p <= 0) | (p >= 1)):
+                raise RuntimeError(f"Imputation {m}: non-finite or degenerate predicted probabilities in IRLS")
+            XtWX = X.T @ ((p * (1 - p))[:, None] * X)
             try:
-                beta_new = linalg.solve(X.T @ W @ X, X.T @ W @ z_working, assume_a='pos')
-            except linalg.LinAlgError:
-                beta_new = linalg.lstsq(X.T @ W @ X, X.T @ W @ z_working)[0]
-            if np.max(np.abs(beta_new - beta_logit)) < 1e-6:
+                with warnings.catch_warnings():
+                    warnings.simplefilter('error', linalg.LinAlgWarning)
+                    beta_new = beta_logit + linalg.solve(XtWX, X.T @ (y - p), assume_a='pos')
+            except (linalg.LinAlgError, linalg.LinAlgWarning) as e:
+                raise RuntimeError(f"Imputation {m}: IRLS linear solve failed: {e}")
+            if not np.isfinite(beta_new).all():
+                raise RuntimeError(f'Imputation {m}: non-finite coefficients')
+            if np.max(np.abs(beta_new - beta_logit)) < 1e-9:
                 beta_logit = beta_new
+                converged = True
                 break
             beta_logit = beta_new
-        
-        beta_treat = float(beta_logit[1])
-        p_pred = 1 / (1 + np.exp(-X @ beta_logit))
-        W = np.diag(p_pred * (1 - p_pred))
-        XtWX = X.T @ W @ X
-        ridge = 1e-6 * np.trace(XtWX) / XtWX.shape[0]
-        cov_logit = linalg.inv(XtWX + ridge * np.eye(XtWX.shape[0]))
-        se_log_or = float(np.sqrt(cov_logit[1, 1]))
-        
-        logit_estimates.append(beta_treat)
-        logit_variances.append(se_log_or**2)
-        
+
+        if not converged:
+            raise RuntimeError(f"Imputation {m}: IRLS did not converge within 100 iterations")
+
+        # Inverse observed information; valid under the stated logistic model.
+        p_pred = expit(X @ beta_logit)
+        if not np.all(np.isfinite(p_pred)) or np.any((p_pred <= 0) | (p_pred >= 1)):
+            raise RuntimeError(f"Imputation {m}: non-finite or degenerate fitted probabilities")
+        XtWX = X.T @ ((p_pred * (1 - p_pred))[:, None] * X)
+        try:
+            with warnings.catch_warnings():
+                warnings.simplefilter('error', linalg.LinAlgWarning)
+                cov_beta = linalg.solve(XtWX, np.eye(rank), assume_a='pos')
+            if not np.isfinite(cov_beta).all() or np.linalg.eigvalsh(cov_beta).min() <= 0:
+                raise linalg.LinAlgError('non-positive definite covariance')
+        except (linalg.LinAlgError, linalg.LinAlgWarning) as e:
+            raise RuntimeError(f"Imputation {m}: covariance matrix inversion failed: {e}")
+
+        # Conditional log-OR (for reference)
+        cond_log_or = float(beta_logit[1])
+        cond_se_log_or = float(np.sqrt(cov_beta[1, 1]))
+
+        # Marginal standardization: predict for all subjects under both treatment arms
+        X_treat1 = X.copy()
+        X_treat1[:, 1] = 1.0
+        X_treat0 = X.copy()
+        X_treat0[:, 1] = 0.0
+
+        p1 = expit(X_treat1 @ beta_logit)
+        p0 = expit(X_treat0 @ beta_logit)
+
+        if (not np.all(np.isfinite(p1)) or not np.all(np.isfinite(p0))
+                or np.any((p1 <= 0) | (p1 >= 1)) or np.any((p0 <= 0) | (p0 >= 1))):
+            raise RuntimeError(f"Imputation {m}: invalid marginal predicted probabilities")
+
+        p1_bar = float(p1.mean())
+        p0_bar = float(p0.mean())
+
+        # Marginal risk difference
+        rd = p1_bar - p0_bar
+
+        # Marginal odds ratio
+        if p1_bar <= 0 or p1_bar >= 1 or p0_bar <= 0 or p0_bar >= 1:
+            raise RuntimeError(f"Imputation {m}: marginal probability at boundary (p1_bar={p1_bar}, p0_bar={p0_bar})")
+        log_or = np.log(p1_bar / (1 - p1_bar)) - np.log(p0_bar / (1 - p0_bar))
+        or_val = float(np.exp(log_or))
+
+        # Delta method variances for marginal estimands
+        # Gradient of marginal probabilities wrt beta
+        dp1_dbeta = np.mean([p1[i] * (1 - p1[i]) * X_treat1[i] for i in range(n_cc)], axis=0)
+        dp0_dbeta = np.mean([p0[i] * (1 - p0[i]) * X_treat0[i] for i in range(n_cc)], axis=0)
+
+        var_p1_bar = float(dp1_dbeta @ cov_beta @ dp1_dbeta)
+        var_p0_bar = float(dp0_dbeta @ cov_beta @ dp0_dbeta)
+        cov_p1_p0_bar = float(dp1_dbeta @ cov_beta @ dp0_dbeta)
+
+        # Variance of marginal RD
+        var_rd = var_p1_bar + var_p0_bar - 2 * cov_p1_p0_bar
+        if var_rd <= 0 or not np.isfinite(var_rd):
+            raise RuntimeError(f"Imputation {m}: non-positive or non-finite RD variance ({var_rd})")
+
+        # Variance of marginal log-OR
+        dlogit_dp1 = 1.0 / (p1_bar * (1 - p1_bar))
+        dlogit_dp0 = 1.0 / (p0_bar * (1 - p0_bar))
+        var_log_or = (dlogit_dp1**2) * var_p1_bar + (dlogit_dp0**2) * var_p0_bar - 2 * dlogit_dp1 * dlogit_dp0 * cov_p1_p0_bar
+        if var_log_or <= 0 or not np.isfinite(var_log_or):
+            raise RuntimeError(f"Imputation {m}: non-positive or non-finite log-OR variance ({var_log_or})")
+
+        # Store for pooling
+        rd_estimates.append(rd)
+        rd_variances.append(var_rd)
+        log_or_estimates.append(log_or)
+        log_or_variances.append(var_log_or)
+
+        # Per-imputation detail
+        per_imputation_details.append({
+            'imputation': m,
+            'n_complete': n_cc,
+            'rank': rank,
+            'df_complete': df_complete,
+            'iterations': iteration + 1,
+            'max_abs_score': float(np.max(np.abs(X.T @ (y - p_pred)))),
+            'information_condition': float(np.linalg.cond(XtWX)),
+            'events_by_arm': {str(a): int(y[cc['treatment_arm'].to_numpy() == a].sum()) for a in [0, 1]},
+            'nonevents_by_arm': {str(a): int((1 - y[cc['treatment_arm'].to_numpy() == a]).sum()) for a in [0, 1]},
+            'responder_rate_placebo': float(cc[cc['treatment_arm'] == 0]['responder'].mean()),
+            'responder_rate_vasotonin': float(cc[cc['treatment_arm'] == 1]['responder'].mean()),
+            'conditional_log_or': cond_log_or,
+            'conditional_se_log_or': cond_se_log_or,
+            'marginal_p1_bar': p1_bar,
+            'marginal_p0_bar': p0_bar,
+            'marginal_rd': rd,
+            'marginal_rd_var': var_rd,
+            'marginal_log_or': float(log_or),
+            'marginal_log_or_var': var_log_or,
+            'marginal_or': or_val,
+        })
+
         if (m + 1) % 20 == 0:
             print(f"    Completed {m + 1}/{n_imputations} imputations")
-    
-    # Rubin's rules pooling
-    def rubin_pool(estimates, variances, n_imp):
-        estimates = np.array(estimates)
-        variances = np.array(variances)
-        Q_bar = np.mean(estimates)
-        U_bar = np.mean(variances)
-        B = np.var(estimates, ddof=1)
-        T = U_bar + (1 + 1/n_imp) * B
-        if B < 1e-12:
-            df = 1000000.0
-            fmi = 0.0
-        else:
-            r = (1 + 1/n_imp) * B / max(U_bar, 1e-12)
-            df = (n_imp - 1) * (1 + 1/r)**2
-            fmi = r / (1 + r)
-        return Q_bar, np.sqrt(T), df, fmi, U_bar, B, T
-    
+
+    # Pool using Barnard-Rubin finite-sample correction
+    print("  Pooling with Barnard-Rubin finite-sample degrees of freedom...")
     n_imp = len(imputed_datasets)
-    
-    # Pool log OR
-    Q_bar_logit, se_logit_pooled, df_logit, fmi_logit, U_logit, B_logit, T_logit = rubin_pool(
-        logit_estimates, logit_variances, n_imp)
-    
-    # Use t-distribution with Barnard-Rubin df for CI and p-value
-    t_crit_logit = stats.t.ppf(0.975, df_logit)
-    or_pooled = np.exp(Q_bar_logit)
-    or_ci_lower = np.exp(Q_bar_logit - t_crit_logit * se_logit_pooled)
-    or_ci_upper = np.exp(Q_bar_logit + t_crit_logit * se_logit_pooled)
-    t_stat = Q_bar_logit / se_logit_pooled
-    p_value_or = float(2 * stats.t.sf(abs(t_stat), df_logit))
-    
-    # Pool Risk Difference
-    Q_bar_rd, se_rd_pooled, df_rd, fmi_rd, U_rd, B_rd, T_rd = rubin_pool(
-        rd_estimates, rd_variances, n_imp)
-    
-    t_crit_rd = stats.t.ppf(0.975, df_rd)
-    rd_ci_lower = Q_bar_rd - t_crit_rd * se_rd_pooled
-    rd_ci_upper = Q_bar_rd + t_crit_rd * se_rd_pooled
-    
-    # Marginal responder rates
+
+    # Pool marginal RD
+    rd_pooled = pool_scalar(rd_estimates, rd_variances, df_complete)
+
+    # Pool marginal log-OR
+    log_or_pooled = pool_scalar(log_or_estimates, log_or_variances, df_complete)
+
+    # Observed completed-data arm rates are descriptive, NOT standardized risks.
     responder_rates_placebo = []
     responder_rates_vasotonin = []
     for imp_df in imputed_datasets:
@@ -531,53 +671,87 @@ def run_responder_analysis_mi_v2(df: pd.DataFrame, n_imputations: int = 100, n_i
         cc['responder'] = ((cc['sbp_wk12'] < 140) & (cc['dbp_wk12'] < 90)).astype(int)
         responder_rates_placebo.append(cc[cc['treatment_arm'] == 0]['responder'].mean())
         responder_rates_vasotonin.append(cc[cc['treatment_arm'] == 1]['responder'].mean())
-    
+
     responder_rate_placebo = float(np.mean(responder_rates_placebo))
     responder_rate_vasotonin = float(np.mean(responder_rates_vasotonin))
-    
+
+    with np.errstate(over='raise', invalid='raise'):
+        try:
+            pooled_or = float(np.exp(log_or_pooled['estimate']))
+            pooled_or_ci = [float(np.exp(x)) for x in log_or_pooled['ci_95']]
+        except FloatingPointError as exc:
+            raise RuntimeError('Non-finite pooled odds-ratio inference') from exc
+    if not np.isfinite([pooled_or, *pooled_or_ci]).all() or min(pooled_or_ci) <= 0:
+        raise RuntimeError('Non-finite or degenerate pooled odds-ratio inference')
+
     return {
         'endpoint': 'Responder (SBP<140 & DBP<90)',
-        'analysis': 'MI_aware_logistic_regression_Rubin_pooling_V2',
-        'note': "V2: MI-aware logistic regression with V2 PMM/MICE imputed datasets. Rubin's rules pooling with Barnard-Rubin df. Responder = SBP<140 AND DBP<90 at Week 12. Missing BP -> missing responder (not failure).",
-        'n_imputations': n_imputations,
+        'analysis': 'MI_aware_logistic_marginal_standardization_Barnard_Rubin_pooling_V2',
+        'note': "V2: MI-aware logistic regression with marginal standardization (SAP §8.3). "
+                "Barnard-Rubin finite-sample pooling (src.missingness.pooling.pool_scalar). "
+                "Responder = SBP<140 AND DBP<90 at Week 12. Missing BP -> missing responder (not failure). "
+                "Marginal RD = mean(predicted prob under treatment=1) - mean(predicted prob under treatment=0). "
+                "Marginal OR = odds(mean predicted prob under treatment=1) / odds(mean predicted prob under treatment=0). "
+                "Variances via delta method. Conditional estimates included for reference only.",
+        'n_imputations': n_imp,
         'n_iterations': n_iterations,
-        'n_complete_cases_per_imputation': int(np.mean([len(d.dropna(subset=['sbp_wk12', 'dbp_wk12', 'sbp_baseline', 'dbp_baseline', 'randomization_stratum_sbp', 'randomization_stratum_age'])) for d in imputed_datasets])),
+        'n_complete_cases_per_imputation': len(df),
+        'df_complete': df_complete,
+        'inference_convention': 'fixed_empirical_covariates_model_based_delta_n_minus_rank_Barnard_Rubin',
+        'inference_limitations': 'Conditional on empirical covariates and correctly specified logistic model; nonlinear finite-df approximation, not unconditional or misspecification-robust inference.',
+        'primary_clinical_effect': 'risk_difference',
+        'multiplicity_test_scale': 'marginal_log_odds_ratio_legacy_convention_not_explicit_in_SAP',
+        'standardized_responder_rates': {
+            'placebo': float(np.mean([d['marginal_p0_bar'] for d in per_imputation_details])),
+            'vasotonin': float(np.mean([d['marginal_p1_bar'] for d in per_imputation_details])),
+        },
+        'responder_rates_note': 'Descriptive within-arm completed-data rates; standardized risks reported separately.',
         'responder_rates': {
             'placebo': responder_rate_placebo,
             'vasotonin': responder_rate_vasotonin,
         },
         'risk_difference': {
-            'estimate': float(Q_bar_rd),
-            'se': float(se_rd_pooled),
-            'ci_95': [float(rd_ci_lower), float(rd_ci_upper)],
-            'df': float(df_rd),
-            'within_var': float(U_rd),
-            'between_var': float(B_rd),
-            'total_var': float(T_rd),
-            'fmi': float(fmi_rd),
+            'estimate': rd_pooled['estimate'],
+            'se': rd_pooled['se'],
+            'ci_95': rd_pooled['ci_95'],
+            'df': rd_pooled['df'],
+            'p_value': rd_pooled['p_value'],
+            'within_var': rd_pooled['within_var'],
+            'between_var': rd_pooled['between_var'],
+            'total_var': rd_pooled['total_var'],
+            'fmi': rd_pooled['fmi'],
         },
         'odds_ratio': {
-            'estimate': float(or_pooled),
-            'ci_95': [float(or_ci_lower), float(or_ci_upper)],
-            'log_or': float(Q_bar_logit),
-            'se_log_or': float(se_logit_pooled),
-            'df': float(df_logit),
-            't_stat': float(t_stat),
-            'p_value': p_value_or,
-            'within_var': float(U_logit),
-            'between_var': float(B_logit),
-            'total_var': float(T_logit),
-            'fmi': float(fmi_logit),
+            'estimate': pooled_or,
+            'ci_95': pooled_or_ci,
+            'log_or': log_or_pooled['estimate'],
+            'se_log_or': log_or_pooled['se'],
+            'df': log_or_pooled['df'],
+            't_stat': log_or_pooled['estimate'] / log_or_pooled['se'],
+            'p_value': log_or_pooled['p_value'],
+            'within_var': log_or_pooled['within_var'],
+            'between_var': log_or_pooled['between_var'],
+            'total_var': log_or_pooled['total_var'],
+            'fmi': log_or_pooled['fmi'],
         },
+        'conditional_reference': {
+            'note': 'Conditional (model-adjusted) estimates for reference only; not the SAP primary estimands.',
+            'mean_conditional_log_or': float(np.mean([d['conditional_log_or'] for d in per_imputation_details])),
+            'mean_conditional_or': float(np.exp(np.mean([d['conditional_log_or'] for d in per_imputation_details]))),
+        },
+        'per_imputation': per_imputation_details,
         'missing_by_arm': {
-            'placebo': int((df[df['treatment_arm'] == 0]['sbp_wk12'].isna()).sum()),
-            'vasotonin': int((df[df['treatment_arm'] == 1]['sbp_wk12'].isna()).sum()),
+            'placebo': int(df.loc[df['treatment_arm'] == 0, ['sbp_wk12', 'dbp_wk12']].isna().any(axis=1).sum()),
+            'vasotonin': int(df.loc[df['treatment_arm'] == 1, ['sbp_wk12', 'dbp_wk12']].isna().any(axis=1).sum()),
         },
     }
 
 
 def run_multiplicity_adjustment(primary_p: float, dbp_p: float, responder_p: float, hr_p: float) -> Dict[str, Any]:
     """Apply fixed-sequence testing at alpha=0.05 per SAP Section 8.1."""
+    for value in [primary_p, dbp_p, responder_p, hr_p]:
+        if not np.isscalar(value) or not np.isfinite(value) or not 0 <= value <= 1:
+            raise ValueError('Multiplicity inputs must be finite p-values in [0, 1]')
     alpha = 0.05
     results = []
     
