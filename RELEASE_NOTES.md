@@ -234,7 +234,7 @@ Full register: `audit/SAP_DEVIATION_REGISTER.md` (14 total deviations)
 ```bash
 git clone https://github.com/mobaradez314/vasotonin-synthetic-sap-reproducible-analysis.git
 cd vasotonin-synthetic-sap-reproducible-analysis
-git checkout 46f890e
+git checkout v2.1.3-final-publication
 # Run verification commands from REPRODUCTION_INSTRUCTIONS.md
 ```
 
