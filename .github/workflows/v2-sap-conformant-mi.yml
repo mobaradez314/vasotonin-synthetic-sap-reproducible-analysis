@@ -17,6 +17,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           lfs: true
+          fetch-depth: 0
 
       - name: Set up Python
         uses: actions/setup-python@v5
@@ -56,24 +57,26 @@ jobs:
           import hashlib
           from pathlib import Path
           expected = {
-              'results/local_only_v2/missing_data_results_v2.json': 'PLACEHOLDER_HASH',
-              'results/local_only_v2/secondary_endpoints_results_v2.json': 'PLACEHOLDER_HASH'
+              'results/local_only_v2/missing_data_results_v2.json': '67ce6ccde97eda5745d7147ea16552812eaf74e9c8c0b6d716264210d9306a2b',
+              'results/local_only_v2/secondary_endpoints_results_v2.json': '16cf1ee3abb6a60b5d70f23c04c105c133ff164ff17824117bb740ae7908ad35'
           }
           for path, expected_hash in expected.items():
               p = Path(path)
               if p.exists():
                   actual = hashlib.sha256(p.read_bytes()).hexdigest()
-                  print(f'{path}: {actual}')
+                  assert actual == expected_hash, f'{path}: expected {expected_hash}, got {actual}'
+                  print(f'Verified: {path}')
               else:
                   print(f'WARNING: {path} not found')
-          print('V2 numerical results checked')
+          print('V2 numerical results verified')
           "
 
       - name: Verify simulation evidence integrity
         run: |
           python -c "
           from pathlib import Path
-          npz_files = list(Path('results/simulation_full_R37_optB/replicates').glob('*.npz'))
+          # Use rglob for recursive NPZ discovery (replicates may be in nested scenario dirs)
+          npz_files = list(Path('results/simulation_full_R37_optB/replicates').rglob('*.npz'))
           assert len(npz_files) == 4000, f'Expected 4000 NPZ files, found {len(npz_files)}'
           print(f'NPZ replicates: {len(npz_files)}')
           
@@ -154,13 +157,11 @@ jobs:
 
       - name: Regenerate figures (lightweight test)
         run: |
-          cd /home/mobaradez/vasotonin-analysis
           python scripts/generate_figures.py
           echo "Figures regenerated successfully"
 
       - name: Regenerate HTML report (lightweight test)
         run: |
-          cd /home/mobaradez/vasotonin-analysis
           pandoc reports/VASOTONIN_Clinical_Study_Report.md -o /tmp/test_report.html --standalone --toc --css=https://cdn.jsdelivr.net/npm/water.css@2/out/water.css
           echo "HTML report regenerated successfully"
 
@@ -175,6 +176,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           lfs: true
+          fetch-depth: 0
 
       - name: Set up Python
         uses: actions/setup-python@v5
