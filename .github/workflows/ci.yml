@@ -47,7 +47,7 @@ jobs:
 
       - name: Regenerate figures (lightweight test)
         run: |
-          python scripts/generate_figures.py
+          VASOTONIN_FIG_DIR=$(pwd)/reports/figures python scripts/generate_figures.py
           echo "Figures regenerated successfully"
 
       - name: Regenerate HTML report (lightweight test)
