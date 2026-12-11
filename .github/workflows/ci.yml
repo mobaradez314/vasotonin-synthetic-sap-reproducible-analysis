@@ -61,7 +61,7 @@ jobs:
               'results/mnar_sensitivity.json': 'd48cd00b7ee1f7c3e4f07d490a37621a3c256ed6caf2c3f6bbbe82fbcf38944a',
               'results/simulation_full_R37_optB/simulation_summary.json': 'e1425307ed99993ffca33d5f3508e0bd1485713129aa06edd81f70f5266f8824',
               'results/simulation_full_R37_optB/simulation_results.json': '6a91fae395af5b87435ee1256040fca58ffa2190e42ad4437db086efe5e33fc6',
-              'results/local_only_v2/secondary_endpoints_results_v2.json': 'b5c9e3f2a1d4b8c7e9f0a1b2c3d4e5f6a7b8c9d0e1f2a3b4c5d6e7f8a9b0c1d2'
+              'results/local_only_v2/secondary_endpoints_results_v2.json': '16cf1ee3abb6a60b5d70f23c04c105c133ff164ff17824117bb740ae7908ad35'
           }
           for path, expected_hash in expected.items():
               p = Path(path)
