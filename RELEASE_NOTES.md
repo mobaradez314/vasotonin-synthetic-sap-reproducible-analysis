@@ -1,10 +1,10 @@
 # VASOTONIN V2 — Release Notes
 
-**Release:** v2.1-final-review (Definitive Publication-Quality)  
+**Release:** v2.1.2-report-integrity (Figure Integrity and Reproducibility Corrections)  
 **Date:** 2026-12-10  
-**Commit:** `a4bb759`  
+**Commit:** `9e7c30f`  
 **Branch:** `science/v2-sap-conformant-mi`  
-**Report Version:** 1.5 (Definitive Publication-Quality)
+**Report Version:** 1.6 (Figure Integrity and Reproducibility Corrections)
 
 ---
 

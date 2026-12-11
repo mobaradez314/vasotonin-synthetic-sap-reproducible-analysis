@@ -1,9 +1,9 @@
 # VASOTONIN V2 — Reproduction Instructions
 
-**Report Version:** 1.5 (Definitive Publication-Quality)  
+**Report Version:** 1.6 (Figure Integrity and Reproducibility Corrections)  
 **Repository:** https://github.com/mobaradez314/vasotonin-synthetic-sap-reproducible-analysis  
 **Branch:** `science/v2-sap-conformant-mi`  
-**Commit:** `46f890e`
+**Commit:** `9e7c30f`
 
 ---
 
