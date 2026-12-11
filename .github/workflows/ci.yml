@@ -31,98 +31,19 @@ jobs:
           pip install matplotlib pandas weasyprint
 
       - name: Verify frozen inputs
-        run: |
-          python -c "
-          import hashlib
-          from pathlib import Path
-          expected = {
-              'inputs/frozen/VASOTONIN_Statistical_Analysis_Plan_v2.docx': 'fcc0fe23b3518b3c5591d0d2d4b50d658f7a95ac04186b335dff9a585fdbf78a',
-              'inputs/frozen/VASOTONIN_synthetic_corrected_v2.csv': '82abced9da313661308b71d27e2c9164b06229cec45264fb19678d52beaf50fd',
-              'inputs/frozen/VASOTONIN_generate_corrected_v2.py': 'bc409122d2ffc8a5541b4e01313698084211df4246004d419cb96c14fbe85e5c'
-          }
-          for path, expected_hash in expected.items():
-              actual = hashlib.sha256(Path(path).read_bytes()).hexdigest()
-              assert actual == expected_hash, f'{path}: expected {expected_hash}, got {actual}'
-          print('All frozen inputs verified')
-          "
+        run: python scripts/verify_frozen_inputs.py
 
       - name: Verify numerical result files unchanged
-        run: |
-          python -c "
-          import hashlib
-          from pathlib import Path
-          expected = {
-              'results/primary_mmr_analysis.json': 'eedbee50c10ebff4c9c14375a31135cc136bf738f04e45c1de29c6228d06d8e9',
-              'results/mar_mi_analysis.json': '036ff356aba2b50a04ad810bbaa7365f44000257236cafa86315364690d5a02d',
-              'results/secondary_dbp_analysis.json': 'ae5a0204d6f09c12e16067a6861d4a1fa4c28636745ad1099acf879c54d3eef8',
-              'results/secondary_hr_analysis.json': '5069580861a85d2f8791e404c536e08d23d250d3bc0acec2195186106ddc3c2a',
-              'results/responder_analysis.json': '09a60329dc1324060fe4aa19fbc4c7fee9df36da961b26a4f6a8072a08c1e312',
-              'results/multiplicity_analysis.json': '3bf107f8a2d59fc8869e61228367ac9c6852cfd140ec5f5a5d8c343bc3582713',
-              'results/mnar_sensitivity.json': 'd48cd00b7ee1f7c3e4f07d490a37621a3c256ed6caf2c3f6bbbe82fbcf38944a',
-              'results/simulation_full_R37_optB/simulation_summary.json': 'e1425307ed99993ffca33d5f3508e0bd1485713129aa06edd81f70f5266f8824',
-              'results/simulation_full_R37_optB/simulation_results.json': '6a91fae395af5b87435ee1256040fca58ffa2190e42ad4437db086efe5e33fc6',
-              'results/local_only_v2/secondary_endpoints_results_v2.json': '16cf1ee3abb6a60b5d70f23c04c105c133ff164ff17824117bb740ae7908ad35'
-          }
-          for path, expected_hash in expected.items():
-              p = Path(path)
-              if p.exists():
-                  actual = hashlib.sha256(p.read_bytes()).hexdigest()
-                  assert actual == expected_hash, f'{path}: expected {expected_hash}, got {actual}'
-                  print(f'Verified: {path}')
-              else:
-                  print(f'WARNING: {path} not found')
-          print('All numerical result files verified')
-          "
+        run: python scripts/verify_numerical_results.py
 
       - name: Verify simulation evidence integrity
-        run: |
-          python -c "
-          from pathlib import Path
-          # Use rglob for recursive NPZ discovery (replicates may be in nested scenario dirs)
-          npz_files = list(Path('results/simulation_full_R37_optB/replicates').rglob('*.npz'))
-          assert len(npz_files) == 4000, f'Expected 4000 NPZ files, found {len(npz_files)}'
-          print(f'NPZ replicates: {len(npz_files)}')
-          
-          checkpoint_files = list(Path('results/simulation_full_R37_optB/checkpoints').glob('*.json'))
-          assert len(checkpoint_files) == 12, f'Expected 12 checkpoints, found {len(checkpoint_files)}'
-          print(f'Checkpoints: {len(checkpoint_files)}')
-          print('Simulation evidence integrity verified')
-          "
+        run: python scripts/verify_simulation_evidence.py
 
       - name: Verify figures exist
-        run: |
-          from pathlib import Path
-          fig_dir = Path('reports/figures')
-          expected = [
-              'fig01_disposition.pdf', 'fig01_disposition.png',
-              'fig02_sbp_profiles.pdf', 'fig02_sbp_profiles.png',
-              'fig03_dbp_profiles.pdf', 'fig03_dbp_profiles.png',
-              'fig04_forest_plot.pdf', 'fig04_forest_plot.png',
-              'fig05_missingness.pdf', 'fig05_missingness.png',
-              'fig06_mnar_delta.pdf', 'fig06_mnar_delta.png',
-              'fig07_multiplicity.pdf', 'fig07_multiplicity.png',
-              'fig08_sim_bias.pdf', 'fig08_sim_bias.png',
-              'fig09_sim_coverage.pdf', 'fig09_sim_coverage.png',
-              'fig10_sim_rejection.pdf', 'fig10_sim_rejection.png',
-              'fig11_ai_workflow.pdf', 'fig11_ai_workflow.png'
-          ]
-          for fig in expected:
-              assert (fig_dir / fig).exists(), f'Missing figure: {fig}'
-          print(f'All {len(expected)} figures verified')
+        run: python scripts/verify_figures.py
 
       - name: Verify report formats exist
-        run: |
-          from pathlib import Path
-          reports_dir = Path('reports')
-          expected = [
-              'VASOTONIN_Clinical_Study_Report.md',
-              'VASOTONIN_Clinical_Study_Report.html',
-              'VASOTONIN_Clinical_Study_Report.docx',
-              'VASOTONIN_Clinical_Study_Report.pdf'
-          ]
-          for rpt in expected:
-              assert (reports_dir / rpt).exists(), f'Missing report: {rpt}'
-          print('All 4 report formats verified')
+        run: python scripts/verify_report_formats.py
 
       - name: Regenerate figures (lightweight test)
         run: |
@@ -135,34 +56,4 @@ jobs:
           echo "HTML report regenerated successfully"
 
       - name: Verify key scientific statements in report
-        run: |
-          python -c "
-          import json
-          
-          # Check primary result
-          with open('results/primary_mmr_analysis.json') as f:
-              primary = json.load(f)
-          assert abs(primary['estimate'] + 3.39) < 0.01, 'Primary MMRM estimate mismatch'
-          print(f'Primary MMRM: {primary[\"estimate\"]:.2f} mmHg')
-          
-          # Check DBP result
-          with open('results/secondary_dbp_analysis.json') as f:
-              dbp = json.load(f)
-          assert abs(dbp['estimate'] + 2.51) < 0.01, 'DBP estimate mismatch'
-          print(f'DBP: {dbp[\"estimate\"]:.2f} mmHg')
-          
-          # Check multiplicity
-          with open('results/multiplicity_analysis.json') as f:
-              mult = json.load(f)
-          assert 'primary_sbp_mmr' in mult['final_inference']
-          assert 'CONFIRMATORY' in mult['final_inference']['primary_sbp_mmr']
-          print('Multiplicity structure verified')
-          
-          # Check simulation summary
-          with open('results/simulation_full_R37_optB/simulation_summary.json') as f:
-              sim = json.load(f)
-          assert sim['total_replicates'] == 4000
-          print(f'Total simulation replicates: {sim[\"total_replicates\"]}')
-          
-          print('All key scientific statements verified')
-          "
+        run: python scripts/verify_scientific_statements.py
