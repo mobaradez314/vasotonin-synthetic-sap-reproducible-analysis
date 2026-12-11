@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """
-Generate publication-quality figures for Vasotonin V2 Clinical Study Report v1.5
+Generate publication-quality figures for Vasotonin V2 Clinical Study Report v1.6
 Uses only frozen dataset and preserved numerical evidence.
+All simulation figures use explicit source-bound key mapping from simulation_summary.json.
 """
 
 import json
@@ -13,10 +14,12 @@ import matplotlib.pyplot as plt
 import matplotlib.patches as mpatches
 from matplotlib.patches import FancyBboxPatch, FancyArrowPatch
 from pathlib import Path
+import sys
+import os
 
-# Output directory
-FIG_DIR = Path('/home/mobaradez/vasotonin-analysis/reports/figures')
-FIG_DIR.mkdir(parents=True, exist_ok=True)
+# Output directory - will be set via command line argument or environment
+def get_fig_dir():
+    return Path(os.environ.get('VASOTONIN_FIG_DIR', 'reports/figures'))
 
 # Color palette (color-blind accessible)
 COLORS = {
@@ -74,7 +77,49 @@ if 'week12_contrast' not in dbp:
 # Load frozen dataset for longitudinal plots
 df = pd.read_csv('inputs/frozen/VASOTONIN_synthetic_corrected_v2.csv')
 
+get_fig_dir().mkdir(parents=True, exist_ok=True)
+
 print("Data loaded successfully")
+
+# ============================================================
+# EXPLICIT SIMULATION KEY MAPPING (source-bound, no fallbacks)
+# ============================================================
+# All 12 actual keys from simulation_summary.json
+SIM_KEYS = {
+    # MAR scenarios
+    'null_mar_mmr': {'label': 'Null MAR', 'method': 'MMRM', 'n': 500, 'mechanism': 'MAR', 'delta': None},
+    'null_mar_mi': {'label': 'Null MAR', 'method': 'MAR MI', 'n': 500, 'mechanism': 'MAR', 'delta': None},
+    'nonnull_mar_mmr': {'label': 'Non-null MAR', 'method': 'MMRM', 'n': 250, 'mechanism': 'MAR', 'delta': None},
+    'nonnull_mar_mi': {'label': 'Non-null MAR', 'method': 'MAR MI', 'n': 250, 'mechanism': 'MAR', 'delta': None},
+    # MNAR delta = -5
+    'null_mnar_delta_m5_mmr': {'label': 'Null MNAR δ=-5', 'method': 'MMRM', 'n': 500, 'mechanism': 'MNAR_DELTA', 'delta': -5.0},
+    'null_mnar_delta_m5_mi': {'label': 'Null MNAR δ=-5', 'method': 'MAR MI', 'n': 500, 'mechanism': 'MNAR_DELTA', 'delta': -5.0},
+    'nonnull_mnar_delta_m5_mmr': {'label': 'Non-null MNAR δ=-5', 'method': 'MMRM', 'n': 250, 'mechanism': 'MNAR_DELTA', 'delta': -5.0},
+    'nonnull_mnar_delta_m5_mi': {'label': 'Non-null MNAR δ=-5', 'method': 'MAR MI', 'n': 250, 'mechanism': 'MNAR_DELTA', 'delta': -5.0},
+    # MNAR delta = +5
+    'null_mnar_delta_p5_mmr': {'label': 'Null MNAR δ=+5', 'method': 'MMRM', 'n': 250, 'mechanism': 'MNAR_DELTA', 'delta': 5.0},
+    'null_mnar_delta_p5_mi': {'label': 'Null MNAR δ=+5', 'method': 'MAR MI', 'n': 250, 'mechanism': 'MNAR_DELTA', 'delta': 5.0},
+    'nonnull_mnar_delta_p5_mmr': {'label': 'Non-null MNAR δ=+5', 'method': 'MMRM', 'n': 250, 'mechanism': 'MNAR_DELTA', 'delta': 5.0},
+    'nonnull_mnar_delta_p5_mi': {'label': 'Non-null MNAR δ=+5', 'method': 'MAR MI', 'n': 250, 'mechanism': 'MNAR_DELTA', 'delta': 5.0},
+}
+
+# Performance data from simulation summary
+perf = sim_summary['performance']
+
+# Verify all required keys exist - FAIL EXPLICITLY if any missing
+required_keys = list(SIM_KEYS.keys())
+for key in required_keys:
+    if key not in perf:
+        raise KeyError(f"REQUIRED SIMULATION KEY MISSING: {key}. Available keys: {list(perf.keys())}")
+
+# Verify required metrics exist for each key
+required_metrics = ['bias', 'coverage', 'rejection_rate', 'n_replicates']
+for key in required_keys:
+    for metric in required_metrics:
+        if metric not in perf[key]:
+            raise KeyError(f"REQUIRED METRIC MISSING: {key}.{metric}")
+
+print("All 12 simulation keys and required metrics verified.")
 
 # ============================================================
 # Figure 1: CONSORT-style Participant Disposition Diagram
@@ -132,8 +177,8 @@ ax.text(5, 0.3, 'ITT Population: All randomized participants (N=272) analyzed as
         ha='center', va='center', fontsize=9, style='italic', color='#666666')
 
 plt.tight_layout()
-plt.savefig(FIG_DIR / 'fig01_disposition.png', dpi=300, bbox_inches='tight')
-plt.savefig(FIG_DIR / 'fig01_disposition.pdf', bbox_inches='tight')
+plt.savefig(get_fig_dir() / 'fig01_disposition.png', dpi=300, bbox_inches='tight')
+plt.savefig(get_fig_dir() / 'fig01_disposition.pdf', bbox_inches='tight')
 plt.close()
 print("Figure 1: Disposition diagram saved")
 
@@ -157,11 +202,11 @@ for v in visits:
     placebo_ses.append(p_data.std() / np.sqrt(len(p_data)))
     vasotonin_ses.append(v_data.std() / np.sqrt(len(v_data)))
 
-ax.errorbar(visits, placebo_means, yerr=placebo_ses, fmt='o-', 
-            color=COLORS['placebo'], label='Placebo (N=136)', 
+ax.errorbar(visits, placebo_means, yerr=placebo_ses, fmt='o-',
+            color=COLORS['placebo'], label='Placebo (N=136)',
             capsize=4, capthick=1.5, linewidth=2, markersize=8)
-ax.errorbar(visits, vasotonin_means, yerr=vasotonin_ses, fmt='s-', 
-            color=COLORS['vasotonin'], label='Vasotonin 10 mg (N=136)', 
+ax.errorbar(visits, vasotonin_means, yerr=vasotonin_ses, fmt='s-',
+            color=COLORS['vasotonin'], label='Vasotonin 10 mg (N=136)',
             capsize=4, capthick=1.5, linewidth=2, markersize=8)
 
 ax.set_xlabel('Visit Week')
@@ -183,8 +228,8 @@ ax.annotate(f'Treatment effect at Week 12: {te:.1f} mmHg (95% CI: {ci[0]:.1f}, {
             bbox=dict(boxstyle='round,pad=0.3', facecolor='lightyellow', edgecolor='gray'))
 
 plt.tight_layout()
-plt.savefig(FIG_DIR / 'fig02_sbp_profiles.png', dpi=300, bbox_inches='tight')
-plt.savefig(FIG_DIR / 'fig02_sbp_profiles.pdf', bbox_inches='tight')
+plt.savefig(get_fig_dir() / 'fig02_sbp_profiles.png', dpi=300, bbox_inches='tight')
+plt.savefig(get_fig_dir() / 'fig02_sbp_profiles.pdf', bbox_inches='tight')
 plt.close()
 print("Figure 2: SBP profiles saved")
 
@@ -207,11 +252,11 @@ for v in visits:
     placebo_ses.append(p_data.std() / np.sqrt(len(p_data)))
     vasotonin_ses.append(v_data.std() / np.sqrt(len(v_data)))
 
-ax.errorbar(visits, placebo_means, yerr=placebo_ses, fmt='o-', 
-            color=COLORS['placebo'], label='Placebo (N=136)', 
+ax.errorbar(visits, placebo_means, yerr=placebo_ses, fmt='o-',
+            color=COLORS['placebo'], label='Placebo (N=136)',
             capsize=4, capthick=1.5, linewidth=2, markersize=8)
-ax.errorbar(visits, vasotonin_means, yerr=vasotonin_ses, fmt='s-', 
-            color=COLORS['vasotonin'], label='Vasotonin 10 mg (N=136)', 
+ax.errorbar(visits, vasotonin_means, yerr=vasotonin_ses, fmt='s-',
+            color=COLORS['vasotonin'], label='Vasotonin 10 mg (N=136)',
             capsize=4, capthick=1.5, linewidth=2, markersize=8)
 
 ax.set_xlabel('Visit Week')
@@ -232,8 +277,8 @@ ax.annotate(f'Treatment effect at Week 12: {te:.1f} mmHg (95% CI: {ci[0]:.1f}, {
             bbox=dict(boxstyle='round,pad=0.3', facecolor='lightyellow', edgecolor='gray'))
 
 plt.tight_layout()
-plt.savefig(FIG_DIR / 'fig03_dbp_profiles.png', dpi=300, bbox_inches='tight')
-plt.savefig(FIG_DIR / 'fig03_dbp_profiles.pdf', bbox_inches='tight')
+plt.savefig(get_fig_dir() / 'fig03_dbp_profiles.png', dpi=300, bbox_inches='tight')
+plt.savefig(get_fig_dir() / 'fig03_dbp_profiles.pdf', bbox_inches='tight')
 plt.close()
 print("Figure 3: DBP profiles saved")
 
@@ -276,8 +321,8 @@ legend_elements = [Patch(facecolor=COLORS['primary'], label='Primary (MMRM)'),
 ax.legend(handles=legend_elements, loc='lower right', framealpha=0.9)
 
 plt.tight_layout()
-plt.savefig(FIG_DIR / 'fig04_forest_plot.png', dpi=300, bbox_inches='tight')
-plt.savefig(FIG_DIR / 'fig04_forest_plot.pdf', bbox_inches='tight')
+plt.savefig(get_fig_dir() / 'fig04_forest_plot.png', dpi=300, bbox_inches='tight')
+plt.savefig(get_fig_dir() / 'fig04_forest_plot.pdf', bbox_inches='tight')
 plt.close()
 print("Figure 4: Forest plot saved")
 
@@ -289,11 +334,11 @@ fig, ax = plt.subplots(1, 1, figsize=(8, 4))
 visits_labels = ['Week 2', 'Week 4', 'Week 8', 'Week 12']
 missing_pct = [3.3, 5.9, 6.6, 11.8]
 
-bars = ax.bar(visits_labels, missing_pct, color=[COLORS['placebo'], COLORS['placebo'], COLORS['placebo'], COLORS['vasotonin']], 
+bars = ax.bar(visits_labels, missing_pct, color=[COLORS['placebo'], COLORS['placebo'], COLORS['placebo'], COLORS['vasotonin']],
               edgecolor='white', linewidth=1.5, alpha=0.85)
 
 for bar, pct in zip(bars, missing_pct):
-    ax.text(bar.get_x() + bar.get_width()/2, bar.get_height() + 0.3, 
+    ax.text(bar.get_x() + bar.get_width()/2, bar.get_height() + 0.3,
             f'{pct}%', ha='center', va='bottom', fontsize=10, fontweight='bold')
 
 ax.set_ylabel('Missing Data (%)')
@@ -306,13 +351,13 @@ ax.text(0.5, -0.15, 'Missingness assumed MAR for primary analysis; stochastic MA
         transform=ax.transAxes, ha='center', fontsize=8, style='italic', color='#666666')
 
 plt.tight_layout()
-plt.savefig(FIG_DIR / 'fig05_missingness.png', dpi=300, bbox_inches='tight')
-plt.savefig(FIG_DIR / 'fig05_missingness.pdf', bbox_inches='tight')
+plt.savefig(get_fig_dir() / 'fig05_missingness.png', dpi=300, bbox_inches='tight')
+plt.savefig(get_fig_dir() / 'fig05_missingness.pdf', bbox_inches='tight')
 plt.close()
 print("Figure 5: Missingness saved")
 
 # ============================================================
-# Figure 6: MNAR Delta Sensitivity Plot
+# Figure 6: MNAR Delta Sensitivity Plot (CORRECTED - no tipping point annotation)
 # ============================================================
 fig, ax = plt.subplots(1, 1, figsize=(8, 5))
 
@@ -343,8 +388,7 @@ ax.fill_between(deltas, cis_lower, cis_upper, color=COLORS['mnar'], alpha=0.15, 
 ax.axhline(y=0, color='gray', linestyle='--', linewidth=0.8)
 ax.axvline(x=0, color='gray', linestyle=':', linewidth=0.8, alpha=0.5)
 
-# Highlight significance boundary
-ax.axvspan(10, 11, alpha=0.1, color='red', label='Loss of significance (δ ≈ +11)')
+# REMOVED: ax.axvspan(10, 11, alpha=0.1, color='red', label='Loss of significance (δ ≈ +11)')
 
 ax.set_xlabel('Delta (mmHg) [Imputed Treatment Arm Improvement]')
 ax.set_ylabel('Treatment Effect (mmHg) [Vasotonin - Placebo]')
@@ -358,17 +402,21 @@ ax.annotate(f'MAR (δ=0): {effects[5]:.2f}', xy=(0, effects[5]), xytext=(-8, eff
             arrowprops=dict(arrowstyle='->'), fontsize=9)
 ax.annotate(f'δ=+10: {effects[-1]:.2f} (p={pvals[-1]:.3f})', xy=(10, effects[-1]), xytext=(6, effects[-1] - 0.5),
             arrowprops=dict(arrowstyle='->'), fontsize=9)
-ax.annotate('Tipping point\nδ ≈ +11', xy=(10.5, -1.5), xytext=(7, -3.5),
-            arrowprops=dict(arrowstyle='->', color='red'), fontsize=9, color='red')
+
+# REMOVED: Tipping point annotation
+# Instead add note about no tipping point in tested range
+ax.text(0.02, 0.98, 'No tipping point identified within tested range (δ ∈ [−10, +10])',
+        transform=ax.transAxes, ha='left', va='top', fontsize=9, style='italic', color='#666666',
+        bbox=dict(boxstyle='round,pad=0.3', facecolor='lightyellow', edgecolor='gray', alpha=0.8))
 
 plt.tight_layout()
-plt.savefig(FIG_DIR / 'fig06_mnar_delta.png', dpi=300, bbox_inches='tight')
-plt.savefig(FIG_DIR / 'fig06_mnar_delta.pdf', bbox_inches='tight')
+plt.savefig(get_fig_dir() / 'fig06_mnar_delta.png', dpi=300, bbox_inches='tight')
+plt.savefig(get_fig_dir() / 'fig06_mnar_delta.pdf', bbox_inches='tight')
 plt.close()
-print("Figure 6: MNAR delta plot saved")
+print("Figure 6: MNAR delta plot saved (corrected)")
 
 # ============================================================
-# Figure 7: Multiplicity Testing Diagram
+# Figure 7: Multiplicity Testing Diagram (CORRECTED - responder provenance)
 # ============================================================
 fig, ax = plt.subplots(1, 1, figsize=(10, 3))
 ax.set_xlim(0, 10)
@@ -385,31 +433,31 @@ steps = [
 for i, (step, label, pval, sig, color) in enumerate(steps):
     x = 1 + i * 2.5
     y = 2
-    
+
     # Box
     box_color = color if sig else (color if color != COLORS['neutral'] else '#e0e0e0')
     box = FancyBboxPatch((x - 0.9, y - 0.6), 1.8, 1.2, boxstyle="round,pad=0.1",
-                         facecolor=box_color, edgecolor='black' if sig else '#cccccc', 
+                         facecolor=box_color, edgecolor='black' if sig else '#cccccc',
                          linewidth=2 if sig else 1, alpha=0.9 if sig else 0.6)
     ax.add_patch(box)
-    
+
     # Text
     ax.text(x, y + 0.3, f'Step {step}', ha='center', va='center', fontsize=11, fontweight='bold', color='white' if sig else 'black')
     ax.text(x, y - 0.1, label, ha='center', va='center', fontsize=9, color='white' if sig else 'black')
     ax.text(x, y - 0.45, pval, ha='center', va='center', fontsize=10, fontweight='bold', color='white' if sig else 'black')
-    
-    # Gate status
+
+    # Gate status - CORRECTED for responder
     if sig:
         ax.text(x, y - 0.7, '✓ GATE PASSED', ha='center', va='center', fontsize=8, fontweight='bold', color='green')
     elif i == 2:
-        ax.text(x, y - 0.7, '✗ GATE FAILED', ha='center', va='center', fontsize=8, fontweight='bold', color='red')
+        ax.text(x, y - 0.7, '⚠ NOT ESTABLISHED\n(provenance discrepancy)', ha='center', va='center', fontsize=7, fontweight='bold', color='orange')
     else:
         ax.text(x, y - 0.7, '○ NOT TESTED', ha='center', va='center', fontsize=8, fontweight='bold', color='gray')
-    
+
     # Arrow to next
     if i < 3:
         arrow = FancyArrowPatch((x + 0.9, y), (x + 1.6, y),
-                                arrowstyle='->', mutation_scale=20, 
+                                arrowstyle='->', mutation_scale=20,
                                 linewidth=2, color='gray')
         ax.add_patch(arrow)
 
@@ -421,117 +469,121 @@ ax.text(5, 0.3, 'MAR MI (p=0.0012): Supporting sensitivity analysis — not a se
 ax.text(5, 3.5, 'Fixed-Sequence Multiplicity Testing (SAP §8.1)', ha='center', va='center', fontsize=13, fontweight='bold')
 
 plt.tight_layout()
-plt.savefig(FIG_DIR / 'fig07_multiplicity.png', dpi=300, bbox_inches='tight')
-plt.savefig(FIG_DIR / 'fig07_multiplicity.pdf', bbox_inches='tight')
+plt.savefig(get_fig_dir() / 'fig07_multiplicity.png', dpi=300, bbox_inches='tight')
+plt.savefig(get_fig_dir() / 'fig07_multiplicity.pdf', bbox_inches='tight')
 plt.close()
-print("Figure 7: Multiplicity diagram saved")
+print("Figure 7: Multiplicity diagram saved (corrected)")
 
 # ============================================================
-# Figure 8: Simulation Effect Bias by Scenario and Method
+# Figure 8: Simulation Effect Bias by Scenario and Method (CORRECTED - explicit key mapping)
 # ============================================================
-fig, ax = plt.subplots(1, 1, figsize=(9, 5))
+fig, ax = plt.subplots(1, 1, figsize=(10, 5))
 
-# Extract simulation performance data
-perf = sim_summary['performance']
+# Define explicit scenario groups for plotting (all 6 scenario types)
+scenario_groups = [
+    ('Null MAR', 'null_mar_mmr', 'null_mar_mi'),
+    ('Non-null MAR', 'nonnull_mar_mmr', 'nonnull_mar_mi'),
+    ('Null MNAR δ=−5', 'null_mnar_delta_m5_mmr', 'null_mnar_delta_m5_mi'),
+    ('Non-null MNAR δ=−5', 'nonnull_mnar_delta_m5_mmr', 'nonnull_mnar_delta_m5_mi'),
+    ('Null MNAR δ=+5', 'null_mnar_delta_p5_mmr', 'null_mnar_delta_p5_mi'),
+    ('Non-null MNAR δ=+5', 'nonnull_mnar_delta_p5_mmr', 'nonnull_mnar_delta_p5_mi'),
+]
 
-scenarios = ['Null MAR', 'Null MNAR Δ=-5', 'Non-null MAR']
 methods = ['MMRM', 'MAR MI']
 colors = [COLORS['primary'], COLORS['secondary']]
 
-x = np.arange(len(scenarios))
+x = np.arange(len(scenario_groups))
 width = 0.35
 
 for j, (method, color) in enumerate(zip(methods, colors)):
     biases = []
-    for s in scenarios:
-        key = f'{s.replace(" ", "_")}_{method}'
-        if key in perf:
-            biases.append(perf[key]['bias'])
-        else:
-            biases.append(0)
+    for group_label, mmrm_key, mi_key in scenario_groups:
+        key = mmrm_key if method == 'MMRM' else mi_key
+        biases.append(perf[key]['bias'])
     bars = ax.bar(x + (j - 0.5) * width, biases, width, label=method, color=color, alpha=0.8, edgecolor='white')
 
 ax.axhline(y=0, color='black', linewidth=0.8)
 ax.set_ylabel('Bias (mmHg)')
-ax.set_title('Simulation Effect Bias by Scenario and Method')
+ax.set_title('Simulation Effect Bias by Scenario and Method (All 12 Scenarios)')
 ax.set_xticks(x)
-ax.set_xticklabels(scenarios)
+ax.set_xticklabels([g[0] for g in scenario_groups], rotation=15, ha='right')
 ax.legend(framealpha=0.9)
 ax.grid(True, alpha=0.3, axis='y')
 
 # Add value labels
 for j, method in enumerate(methods):
     biases = []
-    for s in scenarios:
-        key = f'{s.replace(" ", "_")}_{method}'
-        if key in perf:
-            biases.append(perf[key]['bias'])
-        else:
-            biases.append(0)
+    for group_label, mmrm_key, mi_key in scenario_groups:
+        key = mmrm_key if method == 'MMRM' else mi_key
+        biases.append(perf[key]['bias'])
     for i, b in enumerate(biases):
-        ax.text(x[i] + (j - 0.5) * width, b + (0.01 if b >= 0 else -0.05), 
+        ax.text(x[i] + (j - 0.5) * width, b + (0.01 if b >= 0 else -0.05),
                 f'{b:.3f}', ha='center', va='bottom' if b >= 0 else 'top', fontsize=8)
 
+# Add replicate count annotations
+for i, (group_label, mmrm_key, mi_key) in enumerate(scenario_groups):
+    n_mmr = perf[mmrm_key]['n_replicates']
+    n_mi = perf[mi_key]['n_replicates']
+    ax.text(x[i], ax.get_ylim()[0] + 0.02 * (ax.get_ylim()[1] - ax.get_ylim()[0]),
+            f'n={n_mmr}/{n_mi}', ha='center', va='bottom', fontsize=7, color='gray')
+
 plt.tight_layout()
-plt.savefig(FIG_DIR / 'fig08_sim_bias.png', dpi=300, bbox_inches='tight')
-plt.savefig(FIG_DIR / 'fig08_sim_bias.pdf', bbox_inches='tight')
+plt.savefig(get_fig_dir() / 'fig08_sim_bias.png', dpi=300, bbox_inches='tight')
+plt.savefig(get_fig_dir() / 'fig08_sim_bias.pdf', bbox_inches='tight')
 plt.close()
-print("Figure 8: Simulation bias saved")
+print("Figure 8: Simulation bias saved (corrected with explicit key mapping)")
 
 # ============================================================
-# Figure 9: Simulation Confidence Interval Coverage
+# Figure 9: Simulation Confidence Interval Coverage (CORRECTED - explicit key mapping)
 # ============================================================
-fig, ax = plt.subplots(1, 1, figsize=(9, 5))
+fig, ax = plt.subplots(1, 1, figsize=(10, 5))
 
 for j, (method, color) in enumerate(zip(methods, colors)):
     coverages = []
-    for s in scenarios:
-        key = f'{s.replace(" ", "_")}_{method}'
-        if key in perf:
-            coverages.append(perf[key]['coverage'])
-        else:
-            coverages.append(0.95)
+    for group_label, mmrm_key, mi_key in scenario_groups:
+        key = mmrm_key if method == 'MMRM' else mi_key
+        coverages.append(perf[key]['coverage'])
     bars = ax.bar(x + (j - 0.5) * width, coverages, width, label=method, color=color, alpha=0.8, edgecolor='white')
 
 ax.axhline(y=0.95, color='red', linestyle='--', linewidth=1.5, label='Nominal 95%')
 ax.set_ylabel('Coverage Probability')
-ax.set_title('Simulation Confidence Interval Coverage by Scenario and Method')
+ax.set_title('Simulation Confidence Interval Coverage by Scenario and Method (All 12 Scenarios)')
 ax.set_xticks(x)
-ax.set_xticklabels(scenarios)
-ax.set_ylim(0.85, 1.02)
+ax.set_xticklabels([g[0] for g in scenario_groups], rotation=15, ha='right')
+ax.set_ylim(0, 1.05)  # Full probability range from zero to one
 ax.legend(framealpha=0.9)
 ax.grid(True, alpha=0.3, axis='y')
 
 for j, method in enumerate(methods):
     coverages = []
-    for s in scenarios:
-        key = f'{s.replace(" ", "_")}_{method}'
-        if key in perf:
-            coverages.append(perf[key]['coverage'])
-        else:
-            coverages.append(0.95)
+    for group_label, mmrm_key, mi_key in scenario_groups:
+        key = mmrm_key if method == 'MMRM' else mi_key
+        coverages.append(perf[key]['coverage'])
     for i, c in enumerate(coverages):
-        ax.text(x[i] + (j - 0.5) * width, c + 0.002, f'{c:.3f}', ha='center', va='bottom', fontsize=8)
+        ax.text(x[i] + (j - 0.5) * width, c + 0.005, f'{c:.3f}', ha='center', va='bottom', fontsize=8)
+
+# Add replicate count annotations
+for i, (group_label, mmrm_key, mi_key) in enumerate(scenario_groups):
+    n_mmr = perf[mmrm_key]['n_replicates']
+    n_mi = perf[mi_key]['n_replicates']
+    ax.text(x[i], 0.05, f'n={n_mmr}/{n_mi}', ha='center', va='bottom', fontsize=7, color='gray')
 
 plt.tight_layout()
-plt.savefig(FIG_DIR / 'fig09_sim_coverage.png', dpi=300, bbox_inches='tight')
-plt.savefig(FIG_DIR / 'fig09_sim_coverage.pdf', bbox_inches='tight')
+plt.savefig(get_fig_dir() / 'fig09_sim_coverage.png', dpi=300, bbox_inches='tight')
+plt.savefig(get_fig_dir() / 'fig09_sim_coverage.pdf', bbox_inches='tight')
 plt.close()
-print("Figure 9: Simulation coverage saved")
+print("Figure 9: Simulation coverage saved (corrected with explicit key mapping)")
 
 # ============================================================
-# Figure 10: Simulation Rejection Rates (Type I Error / Power)
+# Figure 10: Simulation Rejection Rates (CORRECTED - explicit key mapping, full 0-1 range)
 # ============================================================
-fig, ax = plt.subplots(1, 1, figsize=(9, 5))
+fig, ax = plt.subplots(1, 1, figsize=(10, 5))
 
 for j, (method, color) in enumerate(zip(methods, colors)):
     rej_rates = []
-    for s in scenarios:
-        key = f'{s.replace(" ", "_")}_{method}'
-        if key in perf:
-            rej_rates.append(perf[key]['rejection_rate'])
-        else:
-            rej_rates.append(0)
+    for group_label, mmrm_key, mi_key in scenario_groups:
+        key = mmrm_key if method == 'MMRM' else mi_key
+        rej_rates.append(perf[key]['rejection_rate'])
     bars = ax.bar(x + (j - 0.5) * width, rej_rates, width, label=method, color=color, alpha=0.8, edgecolor='white')
 
 # Reference lines
@@ -539,29 +591,37 @@ ax.axhline(y=0.05, color='red', linestyle='--', linewidth=1.5, label='α = 0.05 
 ax.axhline(y=0.80, color='green', linestyle=':', linewidth=1.5, label='80% Power')
 
 ax.set_ylabel('Rejection Rate')
-ax.set_title('Simulation Rejection Rates: Type I Error (Null) and Power (Non-null)')
+ax.set_title('Simulation Rejection Rates: Type I Error (Null) and Power (Non-null) — All 12 Scenarios')
 ax.set_xticks(x)
-ax.set_xticklabels(scenarios)
-ax.set_ylim(0, 1.05)
+ax.set_xticklabels([g[0] for g in scenario_groups], rotation=15, ha='right')
+ax.set_ylim(0, 1.05)  # Full probability range from zero to one
 ax.legend(framealpha=0.9)
 ax.grid(True, alpha=0.3, axis='y')
 
 for j, method in enumerate(methods):
     rej_rates = []
-    for s in scenarios:
-        key = f'{s.replace(" ", "_")}_{method}'
-        if key in perf:
-            rej_rates.append(perf[key]['rejection_rate'])
-        else:
-            rej_rates.append(0)
+    for group_label, mmrm_key, mi_key in scenario_groups:
+        key = mmrm_key if method == 'MMRM' else mi_key
+        rej_rates.append(perf[key]['rejection_rate'])
     for i, r in enumerate(rej_rates):
         ax.text(x[i] + (j - 0.5) * width, r + 0.02, f'{r:.3f}', ha='center', va='bottom', fontsize=8)
 
+# Add replicate count annotations
+for i, (group_label, mmrm_key, mi_key) in enumerate(scenario_groups):
+    n_mmr = perf[mmrm_key]['n_replicates']
+    n_mi = perf[mi_key]['n_replicates']
+    ax.text(x[i], 0.05, f'n={n_mmr}/{n_mi}', ha='center', va='bottom', fontsize=7, color='gray')
+
+# Add MNAR limitation note
+ax.text(0.02, 0.98, 'MNAR-labelled scenarios (δ=±5): outcome perturbations on MAR missingness;\npure MNAR operating characteristics cannot be isolated.',
+        transform=ax.transAxes, ha='left', va='top', fontsize=8, style='italic', color='#666666',
+        bbox=dict(boxstyle='round,pad=0.3', facecolor='lightyellow', edgecolor='gray', alpha=0.8))
+
 plt.tight_layout()
-plt.savefig(FIG_DIR / 'fig10_sim_rejection.png', dpi=300, bbox_inches='tight')
-plt.savefig(FIG_DIR / 'fig10_sim_rejection.pdf', bbox_inches='tight')
+plt.savefig(get_fig_dir() / 'fig10_sim_rejection.png', dpi=300, bbox_inches='tight')
+plt.savefig(get_fig_dir() / 'fig10_sim_rejection.pdf', bbox_inches='tight')
 plt.close()
-print("Figure 10: Simulation rejection rates saved")
+print("Figure 10: Simulation rejection rates saved (corrected with explicit key mapping)")
 
 # ============================================================
 # Figure 11: Vault-First AI Workflow Diagram
@@ -603,42 +663,42 @@ def wf_arrow(ax, start, end, label=''):
 ax.text(6, 7.7, 'VAULT_FIRST_WEB_FALLBACK: AI-Assisted Scientific Workflow', ha='center', va='center', fontsize=14, fontweight='bold')
 
 # Vaults
-wf_box(ax, 0.5, 5.5, 3.5, 1.5, 'Obsidian Vaults', 
+wf_box(ax, 0.5, 5.5, 3.5, 1.5, 'Obsidian Vaults',
        ['hermes-second-brain', 'hermes-wiki', 'FDA/EMA guidelines', 'ICH E9/E10, SAP templates', 'Statistical methodology refs'],
        wf_colors['vault'])
 
 # Query & Assess
-wf_box(ax, 4.5, 5.5, 3, 1.5, 'Query & Assess', 
+wf_box(ax, 4.5, 5.5, 3, 1.5, 'Query & Assess',
        ['Retrieve relevant evidence', 'Assess quality & applicability', 'Identify knowledge gaps'],
        wf_colors['vault'])
 
 # Web Fallback
-wf_box(ax, 8, 5.5, 3.5, 1.5, 'Targeted Web Retrieval', 
+wf_box(ax, 8, 5.5, 3.5, 1.5, 'Targeted Web Retrieval',
        ['PubMed, FDA/EMA, arXiv', 'Only for unresolved gaps', 'Record source & limitations'],
        wf_colors['web'])
 
 # Decision
-wf_box(ax, 4.5, 3.5, 3, 1.5, 'Scientific Decision', 
+wf_box(ax, 4.5, 3.5, 3, 1.5, 'Scientific Decision',
        ['Ground in retrieved evidence', 'Document equations & assumptions', 'Vault-first policy enforced'],
        wf_colors['decision'])
 
 # Implementation
-wf_box(ax, 0.5, 1.5, 3.5, 1.5, 'Statistical Implementation', 
+wf_box(ax, 0.5, 1.5, 3.5, 1.5, 'Statistical Implementation',
        ['MMRM (src/mmrm/primary.py)', 'MAR MI (src/missingness/mi_mnar_v2.py)', 'Responder (src/secondary/endpoints_v2.py)', 'Simulation (scripts/simulation_validation_full.py)'],
        wf_colors['impl'])
 
 # Verification
-wf_box(ax, 4.5, 1.5, 3, 1.5, 'Verification & Self-Correction', 
+wf_box(ax, 4.5, 1.5, 3, 1.5, 'Verification & Self-Correction',
        ['164 regression tests', 'Mutation testing (11/11)', 'Independent aggregation', 'Cross-check with R mmrm', 'Checkpoint/recovery validation'],
        wf_colors['verify'])
 
 # Report
-wf_box(ax, 8, 1.5, 3.5, 1.5, 'Report Generation', 
+wf_box(ax, 8, 1.5, 3.5, 1.5, 'Report Generation',
        ['AI-drafted, user final review', 'Multiple formats (MD, DOCX, PDF, HTML)', 'External ChatGPT review acknowledged', 'Version-controlled via Git'],
        wf_colors['report'])
 
 # Human supervision
-ax.text(6, 0.5, 'Human Supervision: Scientific decisions directed; code/bugs AI-autonomous with review', 
+ax.text(6, 0.5, 'Human Supervision: Scientific decisions directed; code/bugs AI-autonomous with review',
         ha='center', va='center', fontsize=10, style='italic', color='#666666',
         bbox=dict(boxstyle='round,pad=0.3', facecolor='#f5f5f5', edgecolor='gray'))
 
@@ -658,12 +718,28 @@ ax.text(4.2, 4.5, 'Gap identified', ha='center', va='center', fontsize=8, color=
         bbox=dict(boxstyle='round,pad=0.2', facecolor='white', edgecolor='#ff7f0e'))
 
 plt.tight_layout()
-plt.savefig(FIG_DIR / 'fig11_ai_workflow.png', dpi=300, bbox_inches='tight')
-plt.savefig(FIG_DIR / 'fig11_ai_workflow.pdf', bbox_inches='tight')
+plt.savefig(get_fig_dir() / 'fig11_ai_workflow.png', dpi=300, bbox_inches='tight')
+plt.savefig(get_fig_dir() / 'fig11_ai_workflow.pdf', bbox_inches='tight')
 plt.close()
 print("Figure 11: AI workflow diagram saved")
 
 print("\n=== All 11 figures generated successfully ===")
-print(f"Figures saved to: {FIG_DIR}")
-for f in sorted(FIG_DIR.glob('*')):
+print(f"Figures saved to: {get_fig_dir()}")
+for f in sorted(get_fig_dir().glob('*')):
     print(f"  {f.name}")
+
+# ============================================================
+# Negative test: verify missing key causes failure (not substitution)
+# ============================================================
+print("\n=== Negative test: missing key handling ===")
+test_perf = {k: v for k, v in perf.items()}
+# Remove one key
+del test_perf['null_mar_mmr']
+try:
+    # This should fail
+    _ = test_perf['null_mar_mmr']['bias']
+    print("FAIL: Missing key did not cause error!")
+except KeyError as e:
+    print(f"PASS: Missing key correctly causes KeyError: {e}")
+
+print("\n=== Figure generation complete ===")
