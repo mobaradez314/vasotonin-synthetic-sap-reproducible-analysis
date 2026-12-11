@@ -213,7 +213,7 @@ git checkout science/v2-sap-conformant-mi
 
 # 2. Verify commit
 git log --oneline -1
-# Expected: 46f890e (or successor commit)
+# Expected: b14cbf7 (Publication v1.6: corrected figures 6-10, updated docs to v1.6)
 
 # 3. Verify key result files exist
 ls results/*.json
@@ -333,4 +333,4 @@ Requires ~11 hours on 6 workers. See `REPRODUCTION_INSTRUCTIONS.md` for full env
 
 **Repository State:** Definitive publication-quality complete (v1.5). Responder provenance discrepancy documented (canonical implementation exists with SAP endpoint and MI-aware pooling; persisted result uses different endpoint and simple logistic regression; no established execution-to-result provenance); valid confirmatory inference at responder gate NOT ESTABLISHED; AI workflow limitation documented; multiplicity algorithm verified but integrated qualification PARTIAL. Report numerically consistent with machine-readable evidence. Recovery archives verified. Public release published.
 
-*Commit: `46f890e` | Branch: `science/v2-sap-conformant-mi` | Report Version: 1.5 (Definitive Publication-Quality)*
+*Commit: `b14cbf7` | Branch: `science/v2-sap-conformant-mi` | Report Version: 1.6 (Figure Integrity and Reproducibility Corrections)*

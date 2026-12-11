@@ -3,7 +3,7 @@
 **Report Version:** 1.6 (Figure Integrity and Reproducibility Corrections)  
 **Repository:** https://github.com/mobaradez314/vasotonin-synthetic-sap-reproducible-analysis  
 **Branch:** `science/v2-sap-conformant-mi`  
-**Commit:** `9e7c30f`
+**Commit:** `b14cbf7`
 
 ---
 
@@ -29,11 +29,15 @@ This repository provides two distinct pathways for independent verification.
 # 1. Clone repository
 git clone https://github.com/mobaradez314/vasotonin-synthetic-sap-reproducible-analysis.git
 cd vasotonin-synthetic-sap-reproducible-analysis
-git checkout science/v2-sap-conformant-mi
 
-# 2. Verify commit
+# 2. Checkout the definitive release tag (recommended for reproducibility)
+git checkout v2.1.3-final-publication
+# OR checkout the scientific branch for latest maintenance
+# git checkout science/v2-sap-conformant-mi
+
+# 3. Verify commit
 git log --oneline -1
-# Expected: 46f890e Update commit references to a4bb759 in REPRODUCTION_INSTRUCTIONS and RELEASE_NOTES
+# Expected: b14cbf7 Publication v1.6: corrected figures 6-10, updated docs to v1.6, updated commit refs to 9e7c30f
 
 # 3. Verify key result files exist
 ls results/*.json
@@ -102,7 +106,7 @@ print(f'J2R: {j2r[\"mean_treatment_effect\"]:.2f} mmHg (95% CI: {j2r[\"ci_95\"][
 
 ### Expected Outputs
 
-All numerical values must match the published report (v1.5) exactly within rounding.
+All numerical values must match the published report (v1.6) exactly within rounding.
 
 ### Verification Checklist
 
@@ -133,15 +137,19 @@ All numerical values must match the published report (v1.5) exactly within round
 # 1. Clone repository (or use existing)
 git clone https://github.com/mobaradez314/vasotonin-synthetic-sap-reproducible-analysis.git
 cd vasotonin-synthetic-sap-reproducible-analysis
-git checkout science/v2-sap-conformant-mi
 
-# 2. Verify commit
+# 2. Checkout the definitive release tag (recommended for reproducibility)
+git checkout v2.1.3-final-publication
+# OR checkout the scientific branch for latest maintenance
+# git checkout science/v2-sap-conformant-mi
+
+# 3. Verify commit
 git log --oneline -1
-# Expected: 46f890e
+# Expected: b14cbf7 Publication v1.6: corrected figures 6-10, updated docs to v1.6, updated commit refs to 9e7c30f
 
 # 3. Run report reproduction script
 # This generates all 11 figures + Markdown, HTML, DOCX, PDF reports
-/home/mobaradez/hermes-work/vasotonin-recovery/campaign-resume-20261208T070553Z/venv/bin/python scripts/reproduce_report.py --output reproduction_output
+python scripts/reproduce_report.py --output reproduction_output
 
 # 4. Verify outputs
 ls reproduction_output/
@@ -184,7 +192,7 @@ pip install numpy scipy pandas statsmodels scikit-learn pyyaml pypandoc weasypri
 ```bash
 # 1. Primary MMRM
 cd /home/mobaradez/vasotonin-analysis
-/home/mobaradez/hermes-work/vasotonin-recovery/campaign-resume-20261208T070553Z/venv/bin/python -c "
+python -c "
 from src.mmrm.primary import MMRMModel, prepare_long_data
 from ingest_validate.validate import load_data, convert_types
 df = convert_types(load_data())
@@ -198,7 +206,7 @@ print(f'DF: {model._satterthwaite_df(result, contrast[\"contrast_vector\"]):.2f}
 "
 
 # 2. MAR MI (uses existing cache 4e2f0e36)
-/home/mobaradez/hermes-work/vasotonin-recovery/campaign-resume-20261208T070553Z/venv/bin/python -c "
+python -c "
 from src.missingness.mi_mnar_v2 import run_mar_mi_v2_json_result
 from ingest_validate.validate import load_data, convert_types
 df = convert_types(load_data())
@@ -210,7 +218,7 @@ print(f'p: {result[\"p_value\"]:.6f}')
 "
 
 # 3. MNAR Sensitivity
-/home/mobaradez/hermes-work/vasotonin-recovery/campaign-resume-20261208T070553Z/venv/bin/python -c "
+python -c "
 from src.missingness.mi_mnar_v2 import run_mnar_sensitivity_v2, run_mar_mi_v2_datasets
 from ingest_validate.validate import load_data, convert_types
 import json, numpy as np
@@ -241,7 +249,7 @@ cat audit/rounds/R37/simulation_config_option_b.json | jq '.scenarios | length'
 # 2. Launch simulation (uses established environment)
 cd /home/mobaradez/vasotonin-analysis
 tmux new-session -d -s vasotonin_sim_repro '
-/home/mobaradez/hermes-work/vasotonin-recovery/campaign-resume-20261208T070553Z/venv/bin/python scripts/simulation_validation_full.py \
+python scripts/simulation_validation_full.py \
   --full --config option_b --workers 6 \
   --output results/simulation_full_R37_optB_repro
 '
@@ -263,7 +271,7 @@ print(f'Convergence: {all(p[\"convergence_rate\"]==1.0 for p in d[\"performance\
 
 | Component | Version | Location |
 |-----------|---------|----------|
-| Python | 3.12.3 | `/home/mobaradez/hermes-work/vasotonin-recovery/campaign-resume-20261208T070553Z/venv/bin/python` |
+| Python | 3.12.3 | `python` |
 | NumPy | 2.4.6 | venv |
 | SciPy | 1.17.1 | venv |
 | pandas | 2.2.2 | venv |

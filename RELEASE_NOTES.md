@@ -1,8 +1,8 @@
 # VASOTONIN V2 — Release Notes
 
-**Release:** v2.1.2-report-integrity (Figure Integrity and Reproducibility Corrections)  
-**Date:** 2026-12-10  
-**Commit:** `9e7c30f`  
+**Release:** v2.1.3-final-publication (Final Publication — Figure Integrity and Reproducibility Corrections)  
+**Date:** 2026-12-11  
+**Commit:** `b14cbf7`  
 **Branch:** `science/v2-sap-conformant-mi`  
 **Report Version:** 1.6 (Figure Integrity and Reproducibility Corrections)
 
@@ -297,7 +297,7 @@ MIT License — see [LICENSE](LICENSE)
 @software{vasotonin_v2_2026,
   author       = {Marc-Olivier Baradez},
   title        = {VASOTONIN V2: Synthetic Clinical Trial Statistical Analysis},
-  version      = {1.5},
+  version      = {1.6},
   year         = {2026},
   url          = {https://github.com/mobaradez314/vasotonin-synthetic-sap-reproducible-analysis},
   note         = {Synthetic clinical trial with AI-agent statistical analysis and full simulation validation}

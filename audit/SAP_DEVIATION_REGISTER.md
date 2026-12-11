@@ -2,7 +2,8 @@
 
 **Generated:** 2026-12-10  
 **Review Phase:** Final Provenance Disclosure and Publication Freeze  
-**Report Version Under Review:** 1.4 (Final Provenance Disclosure)
+**Report Version Under Review:** 1.4 (Final Provenance Disclosure)  
+**Definitive Published Report Version:** 1.6 (Figure Integrity and Reproducibility Corrections)
 
 ---
 

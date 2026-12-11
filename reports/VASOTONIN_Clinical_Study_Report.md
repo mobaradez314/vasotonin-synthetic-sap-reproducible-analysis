@@ -6,7 +6,8 @@
 **Report Version:** 1.6 (Figure Integrity and Reproducibility Corrections)  
 **Report Date:** 2026-12-10  
 **Repository:** https://github.com/mobaradez314/vasotonin-synthetic-sap-reproducible-analysis  
-**Commit:** c5a5b86  
+**Commit (Publication Source):** c5a5b86  
+**Release Tag Target:** b14cbf7  
 **Scientific Qualification:** PARTIALLY_QUALIFIED  
 
 ---
