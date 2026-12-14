@@ -1,10 +1,10 @@
 # VASOTONIN V2 — Release Notes
 
-**Release:** v2.1.3-final-publication (Final Publication — Figure Integrity and Reproducibility Corrections)  
-**Date:** 2026-12-11  
-**Commit:** `b14cbf7`  
+**Release:** v2.1.4-embedded-figures (Final Publication — Figure Integrity and Reproducibility Corrections)  
+**Date:** 2026-12-14  
+**Commit:** `215dbfa`  
 **Branch:** `science/v2-sap-conformant-mi`  
-**Report Version:** 1.6 (Figure Integrity and Reproducibility Corrections)
+**Report Version:** 1.7 (Complete Figure Integration and Visual Integrity)
 
 ---
 
@@ -234,7 +234,7 @@ Full register: `audit/SAP_DEVIATION_REGISTER.md` (14 total deviations)
 ```bash
 git clone https://github.com/mobaradez314/vasotonin-synthetic-sap-reproducible-analysis.git
 cd vasotonin-synthetic-sap-reproducible-analysis
-git checkout v2.1.3-final-publication
+git checkout v2.1.4-embedded-figures
 # Run verification commands from REPRODUCTION_INSTRUCTIONS.md
 ```
 
@@ -297,7 +297,7 @@ MIT License — see [LICENSE](LICENSE)
 @software{vasotonin_v2_2026,
   author       = {Marc-Olivier Baradez},
   title        = {VASOTONIN V2: Synthetic Clinical Trial Statistical Analysis},
-  version      = {1.6},
+  version      = {1.7},
   year         = {2026},
   url          = {https://github.com/mobaradez314/vasotonin-synthetic-sap-reproducible-analysis},
   note         = {Synthetic clinical trial with AI-agent statistical analysis and full simulation validation}

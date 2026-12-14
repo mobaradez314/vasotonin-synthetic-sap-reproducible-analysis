@@ -98,6 +98,9 @@ def generate_html_report(md_path, output_dir):
         if Path(path).exists():
             env['PATH'] = f"{path}:{env['PATH']}"
 
+    # Add resource path for images
+    resource_path = str(md_path.parent)
+    
     success = run_command([
         'pandoc',
         str(md_path),
@@ -105,6 +108,7 @@ def generate_html_report(md_path, output_dir):
         '--standalone',
         '--toc',
         f'--css={css_url}',
+        '--resource-path', resource_path,
         '--metadata', 'title="Vasotonin Clinical Study Report"'
     ], description="Generate HTML report from Markdown", env=env)
 
@@ -124,10 +128,14 @@ def generate_docx_report(md_path, output_dir):
         if Path(path).exists():
             env['PATH'] = f"{path}:{env['PATH']}"
 
+    # Add resource path for images
+    resource_path = str(md_path.parent)
+    
     success = run_command([
         'pandoc',
         str(md_path),
-        '-o', str(docx_path)
+        '-o', str(docx_path),
+        '--resource-path', resource_path,
     ], description="Generate Word DOCX report from Markdown", env=env)
 
     return success
@@ -146,11 +154,15 @@ def generate_pdf_report(md_path, output_dir):
         if Path(path).exists():
             env['PATH'] = f"{path}:{env['PATH']}"
 
+    # Add resource path for images
+    resource_path = str(md_path.parent)
+    
     success = run_command([
         'pandoc',
         str(md_path),
         '-o', str(pdf_path),
-        '--pdf-engine=weasyprint'
+        '--pdf-engine=weasyprint',
+        '--resource-path', resource_path,
     ], description="Generate PDF report from Markdown using weasyprint", env=env)
 
     return success

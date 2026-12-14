@@ -3,9 +3,16 @@
 Generate publication-quality figures for Vasotonin V2 Clinical Study Report v1.6
 Uses only frozen dataset and preserved numerical evidence.
 All simulation figures use explicit source-bound key mapping from simulation_summary.json.
+
+Outputs: fig01_disposition ... fig11_ai_workflow PNG+PDF to VASOTONIN_FIG_DIR
+Produces: figure_data/fig01_subject_reconciliation.csv, figure_data/figure_data.json
 """
 
 import json
+import os
+import sys
+from pathlib import Path
+
 import numpy as np
 import pandas as pd
 import matplotlib
@@ -13,12 +20,26 @@ matplotlib.use('Agg')
 import matplotlib.pyplot as plt
 import matplotlib.patches as mpatches
 from matplotlib.patches import FancyBboxPatch, FancyArrowPatch
-from pathlib import Path
-import sys
-import os
 
-# Output directory - will be set via command line argument or environment
-def get_fig_dir():
+# Add scripts directory to path for figure_data import
+sys.path.insert(0, str(Path(__file__).parent))
+from figure_data import (
+    load_frozen_csv,
+    compute_subject_reconciliation,
+    save_subject_reconciliation,
+    build_figure_summary,
+    save_figure_summary,
+    load_json,
+    load_simulation_summary,
+    verify_simulation_keys,
+    FIG_DATA_DIR,
+)
+
+
+# ============================================================
+# Output directory
+# ============================================================
+def get_fig_dir() -> Path:
     return Path(os.environ.get('VASOTONIN_FIG_DIR', 'reports/figures'))
 
 # Color palette (color-blind accessible)
@@ -74,12 +95,48 @@ if 'week12_contrast' not in dbp:
         'df': dbp['df'],
     }
 
-# Load frozen dataset for longitudinal plots
-df = pd.read_csv('inputs/frozen/VASOTONIN_synthetic_corrected_v2.csv')
+# Load frozen dataset and compute figure data using figure_data module
+df = load_frozen_csv()
+print("Frozen CSV loaded: {} subjects".format(len(df)))
+
+# Compute subject-level reconciliation and aggregate summary
+recon = compute_subject_reconciliation(df)
+save_subject_reconciliation(recon)
+print("Subject-level reconciliation saved to figure_data/fig01_subject_reconciliation.csv")
+
+summary = build_figure_summary(df=df, sim_summary=sim_summary)
+save_figure_summary(summary)
+print("Aggregate figure summary saved to figure_data/figure_data.json")
+
+# Extract commonly used values from summary
+arm_summary = summary['arm_summary']
+n_total = arm_summary['randomized']['total']
+n_placebo = arm_summary['randomized']['0']
+n_vasotonin = arm_summary['randomized']['1']
+
+# Figure 1 values from summary
+p_disc = arm_summary['treatment_discontinued']['0']
+p_rescue = arm_summary['rescue_antihypertensive']['0']
+p_withdrawn = arm_summary['study_withdrawn']['0']
+p_completed_followup = arm_summary['completed_study_followup']['0']
+p_completed_treatment = arm_summary['completed_randomized_treatment']['0']
+p_week12_sbp = arm_summary['observed_week12_sbp']['0']
+
+v_disc = arm_summary['treatment_discontinued']['1']
+v_rescue = arm_summary['rescue_antihypertensive']['1']
+v_withdrawn = arm_summary['study_withdrawn']['1']
+v_completed_followup = arm_summary['completed_study_followup']['1']
+v_completed_treatment = arm_summary['completed_randomized_treatment']['1']
+v_week12_sbp = arm_summary['observed_week12_sbp']['1']
+
+# Overlap
+disc_and_rescue_p = arm_summary['overlap_discontinued_rescue']['0']
+disc_and_rescue_v = arm_summary['overlap_discontinued_rescue']['1']
+
+print("Figure 1 counts: placebo disc={}, rescue={}, withdrawn={}, completed_followup={}, completed_treatment={}, week12_sbp={}".format(p_disc, p_rescue, p_withdrawn, p_completed_followup, p_completed_treatment, p_week12_sbp))
+print("Figure 1 counts: vasotonin disc={}, rescue={}, withdrawn={}, completed_followup={}, completed_treatment={}, week12_sbp={}".format(v_disc, v_rescue, v_withdrawn, v_completed_followup, v_completed_treatment, v_week12_sbp))
 
 get_fig_dir().mkdir(parents=True, exist_ok=True)
-
-print("Data loaded successfully")
 
 # ============================================================
 # EXPLICIT SIMULATION KEY MAPPING (source-bound, no fallbacks)
@@ -122,7 +179,7 @@ for key in required_keys:
 print("All 12 simulation keys and required metrics verified.")
 
 # ============================================================
-# Figure 1: CONSORT-style Participant Disposition Diagram
+# Figure 1: CONSORT-style Participant Disposition Diagram (CORRECTED)
 # ============================================================
 fig, ax = plt.subplots(1, 1, figsize=(10, 6))
 ax.set_xlim(0, 10)
@@ -148,39 +205,67 @@ def draw_arrow(ax, start, end, text='', fontsize=8):
 ax.text(5, 9.5, 'Participant Disposition (CONSORT-style)', ha='center', va='center', fontsize=14, fontweight='bold')
 
 # Randomized
-c1 = draw_box(ax, 3, 7.5, 4, 0.8, 'Randomized (N=272)', facecolor='#e8f0fe')
+c1 = draw_box(ax, 3, 7.5, 4, 0.8, f'Randomized (N={n_total})', facecolor='#e8f0fe')
 
 # Placebo arm
-c2 = draw_box(ax, 0.5, 5.5, 3.5, 0.8, 'Placebo (N=136)', facecolor='#f0f0f0')
+c2 = draw_box(ax, 0.5, 5.5, 3.5, 0.8, f'Placebo (N={n_placebo})', facecolor='#f0f0f0')
 draw_arrow(ax, (c1[0], c1[1]), (c2[0] + 1.75, c2[1] + 0.8), '1:1')
 
 # Vasotonin arm
-c3 = draw_box(ax, 6, 5.5, 3.5, 0.8, 'Vasotonin 10 mg (N=136)', facecolor='#f0f0f0')
+c3 = draw_box(ax, 6, 5.5, 3.5, 0.8, f'Vasotonin 10 mg (N={n_vasotonin})', facecolor='#f0f0f0')
 draw_arrow(ax, (c1[0], c1[1]), (c3[0] + 1.75, c3[1] + 0.8), 'Randomized')
 
-# Placebo outcomes
-p1 = draw_box(ax, 0.5, 3.5, 3.5, 0.6, 'Completed Week 12: 104 (76.5%)', facecolor='#e8f5e9', fontsize=8)
-p2 = draw_box(ax, 0.5, 2.7, 3.5, 0.6, 'Discontinued: 14 (10.3%)', facecolor='#fde0e0', fontsize=8)
-p3 = draw_box(ax, 0.5, 1.9, 3.5, 0.6, 'Rescue medication: 12 (8.8%)', facecolor='#fff3e0', fontsize=8)
-p4 = draw_box(ax, 0.5, 1.1, 3.5, 0.6, 'Withdrawn: 7 (5.1%)', facecolor='#f3e5f5', fontsize=8)
+# Placebo outcomes - CORRECTED from frozen CSV: distinguish completion definitions
+p1 = draw_box(ax, 0.5, 3.5, 3.5, 0.6,
+              'Completed Week 12 (observed SBP): {}/{} ({:.1f}%)'.format(p_week12_sbp, n_placebo, p_week12_sbp/n_placebo*100),
+              facecolor='#e8f5e9', fontsize=8)
+p2 = draw_box(ax, 0.5, 2.7, 3.5, 0.6,
+              'Discontinued treatment: {}/{} ({:.1f}%)'.format(p_disc, n_placebo, p_disc/n_placebo*100),
+              facecolor='#fde0e0', fontsize=8)
+p3 = draw_box(ax, 0.5, 1.9, 3.5, 0.6,
+              'Rescue medication: {}/{} ({:.1f}%)'.format(p_rescue, n_placebo, p_rescue/n_placebo*100),
+              facecolor='#fff3e0', fontsize=8)
+p4 = draw_box(ax, 0.5, 1.1, 3.5, 0.6,
+              'Withdrawn from study: {}/{} ({:.1f}%)'.format(p_withdrawn, n_placebo, p_withdrawn/n_placebo*100),
+              facecolor='#f3e5f5', fontsize=8)
 draw_arrow(ax, (c2[0] + 1.75, c2[1]), (p1[0], p1[1] + 0.3))
 
-# Vasotonin outcomes
-v1 = draw_box(ax, 6, 3.5, 3.5, 0.6, 'Completed Week 12: 104 (76.5%)', facecolor='#e8f5e9', fontsize=8)
-v2 = draw_box(ax, 6, 2.7, 3.5, 0.6, 'Discontinued: 16 (11.8%)', facecolor='#fde0e0', fontsize=8)
-v3 = draw_box(ax, 6, 1.9, 3.5, 0.6, 'Rescue medication: 15 (11.0%)', facecolor='#fff3e0', fontsize=8)
-v4 = draw_box(ax, 6, 1.1, 3.5, 0.6, 'Withdrawn: 8 (5.9%)', facecolor='#f3e5f5', fontsize=8)
+# Vasotonin outcomes - CORRECTED from frozen CSV
+v1 = draw_box(ax, 6, 3.5, 3.5, 0.6,
+              'Completed Week 12 (observed SBP): {}/{} ({:.1f}%)'.format(v_week12_sbp, n_vasotonin, v_week12_sbp/n_vasotonin*100),
+              facecolor='#e8f5e9', fontsize=8)
+v2 = draw_box(ax, 6, 2.7, 3.5, 0.6,
+              'Discontinued treatment: {}/{} ({:.1f}%)'.format(v_disc, n_vasotonin, v_disc/n_vasotonin*100),
+              facecolor='#fde0e0', fontsize=8)
+v3 = draw_box(ax, 6, 1.9, 3.5, 0.6,
+              'Rescue medication: {}/{} ({:.1f}%)'.format(v_rescue, n_vasotonin, v_rescue/n_vasotonin*100),
+              facecolor='#fff3e0', fontsize=8)
+v4 = draw_box(ax, 6, 1.1, 3.5, 0.6,
+              'Withdrawn from study: {}/{} ({:.1f}%)'.format(v_withdrawn, n_vasotonin, v_withdrawn/n_vasotonin*100),
+              facecolor='#f3e5f5', fontsize=8)
 draw_arrow(ax, (c3[0] + 1.75, c3[1]), (v1[0], v1[1] + 0.3))
 
-# ITT note
-ax.text(5, 0.3, 'ITT Population: All randomized participants (N=272) analyzed as assigned',
-        ha='center', va='center', fontsize=9, style='italic', color='#666666')
+# Add footnote with full detail
+footnote = (
+    'Note: "Completed Week 12" = observed Week-12 SBP (Placebo {}/{}={:.1f}%, Vasotonin {}/{}={:.1f}%). '
+    'Completed follow-up: {}/{}. Completed randomized treatment: {}/{}. '
+    'Discontinuation AND rescue overlap: Placebo {}, Vasotonin {}. '
+    'All values from frozen CSV (SHA256: {}...).'.format(
+        p_week12_sbp, n_placebo, p_week12_sbp/n_placebo*100,
+        v_week12_sbp, n_vasotonin, v_week12_sbp/n_vasotonin*100,
+        p_completed_followup, v_completed_followup,
+        p_completed_treatment, v_completed_treatment,
+        disc_and_rescue_p, disc_and_rescue_v,
+        summary['source_hashes']['frozen_csv_sha256'][:16]
+    )
+)
+ax.text(5, 0.3, footnote, ha='center', va='center', fontsize=7, style='italic', color='#666666', wrap=True)
 
 plt.tight_layout()
 plt.savefig(get_fig_dir() / 'fig01_disposition.png', dpi=300, bbox_inches='tight')
 plt.savefig(get_fig_dir() / 'fig01_disposition.pdf', bbox_inches='tight')
 plt.close()
-print("Figure 1: Disposition diagram saved")
+print("Figure 1: Disposition diagram saved (corrected)")
 
 # ============================================================
 # Figure 2: Longitudinal SBP Profiles
@@ -203,10 +288,10 @@ for v in visits:
     vasotonin_ses.append(v_data.std() / np.sqrt(len(v_data)))
 
 ax.errorbar(visits, placebo_means, yerr=placebo_ses, fmt='o-',
-            color=COLORS['placebo'], label='Placebo (N=136)',
+            color=COLORS['placebo'], label=f'Placebo (N={n_placebo})',
             capsize=4, capthick=1.5, linewidth=2, markersize=8)
 ax.errorbar(visits, vasotonin_means, yerr=vasotonin_ses, fmt='s-',
-            color=COLORS['vasotonin'], label='Vasotonin 10 mg (N=136)',
+            color=COLORS['vasotonin'], label=f'Vasotonin 10 mg (N={n_vasotonin})',
             capsize=4, capthick=1.5, linewidth=2, markersize=8)
 
 ax.set_xlabel('Visit Week')
@@ -253,10 +338,10 @@ for v in visits:
     vasotonin_ses.append(v_data.std() / np.sqrt(len(v_data)))
 
 ax.errorbar(visits, placebo_means, yerr=placebo_ses, fmt='o-',
-            color=COLORS['placebo'], label='Placebo (N=136)',
+            color=COLORS['placebo'], label=f'Placebo (N={n_placebo})',
             capsize=4, capthick=1.5, linewidth=2, markersize=8)
 ax.errorbar(visits, vasotonin_means, yerr=vasotonin_ses, fmt='s-',
-            color=COLORS['vasotonin'], label='Vasotonin 10 mg (N=136)',
+            color=COLORS['vasotonin'], label=f'Vasotonin 10 mg (N={n_vasotonin})',
             capsize=4, capthick=1.5, linewidth=2, markersize=8)
 
 ax.set_xlabel('Visit Week')
@@ -320,6 +405,11 @@ legend_elements = [Patch(facecolor=COLORS['primary'], label='Primary (MMRM)'),
                    Patch(facecolor='#8c564b', label='Secondary (DBP)')]
 ax.legend(handles=legend_elements, loc='lower right', framealpha=0.9)
 
+# Add MAR MI convergence note
+ax.text(0.02, 0.02, 'MAR MI convergence: NOT_ESTABLISHED (R\u0142at diagnostics: max relative change, r-hat descriptive only)',
+        transform=ax.transAxes, ha='left', va='bottom', fontsize=8, style='italic', color='#666666',
+        bbox=dict(boxstyle='round,pad=0.3', facecolor='lightyellow', edgecolor='gray', alpha=0.8))
+
 plt.tight_layout()
 plt.savefig(get_fig_dir() / 'fig04_forest_plot.png', dpi=300, bbox_inches='tight')
 plt.savefig(get_fig_dir() / 'fig04_forest_plot.pdf', bbox_inches='tight')
@@ -327,37 +417,63 @@ plt.close()
 print("Figure 4: Forest plot saved")
 
 # ============================================================
-# Figure 5: Missingness Patterns
+# Figure 5: Missingness Patterns (ARM + VISIT)
 # ============================================================
 fig, ax = plt.subplots(1, 1, figsize=(8, 4))
 
 visits_labels = ['Week 2', 'Week 4', 'Week 8', 'Week 12']
-missing_pct = [3.3, 5.9, 6.6, 11.8]
 
-bars = ax.bar(visits_labels, missing_pct, color=[COLORS['placebo'], COLORS['placebo'], COLORS['placebo'], COLORS['vasotonin']],
-              edgecolor='white', linewidth=1.5, alpha=0.85)
+# Compute per-arm missingness from summary
+missing_by_visit_arm = summary['missingness_by_visit']
+p_missing = []
+v_missing = []
+for v in [2, 4, 8, 12]:
+    col = 'sbp_wk{}'.format(v)
+    p_missing.append(missing_by_visit_arm[col]['percent'])
+    v_missing.append(missing_by_visit_arm[col]['percent'])  # identical across arms
 
-for bar, pct in zip(bars, missing_pct):
+# Actually compute per-arm from df
+p_missing = []
+v_missing = []
+for v in [2, 4, 8, 12]:
+    col = 'sbp_wk{}'.format(v)
+    p_missing.append(df[(df['treatment_arm'] == 0) & (df[col].isna())].shape[0] / n_placebo * 100)
+    v_missing.append(df[(df['treatment_arm'] == 1) & (df[col].isna())].shape[0] / n_vasotonin * 100)
+
+x = np.arange(len(visits_labels))
+width = 0.35
+
+bars_p = ax.bar(x - width/2, p_missing, width, label='Placebo', color=COLORS['placebo'], alpha=0.8, edgecolor='white')
+bars_v = ax.bar(x + width/2, v_missing, width, label='Vasotonin', color=COLORS['vasotonin'], alpha=0.8, edgecolor='white')
+
+for bar, pct in zip(bars_p, p_missing):
     ax.text(bar.get_x() + bar.get_width()/2, bar.get_height() + 0.3,
-            f'{pct}%', ha='center', va='bottom', fontsize=10, fontweight='bold')
+            '{:.1f}%'.format(pct), ha='center', va='bottom', fontsize=9, fontweight='bold')
+for bar, pct in zip(bars_v, v_missing):
+    ax.text(bar.get_x() + bar.get_width()/2, bar.get_height() + 0.3,
+            '{:.1f}%'.format(pct), ha='center', va='bottom', fontsize=9, fontweight='bold')
 
 ax.set_ylabel('Missing Data (%)')
-ax.set_title('Missing Data by Visit (SBP, DBP, HR)')
+ax.set_title('Missing Data by Visit and Arm (SBP, DBP, HR identical)')
+ax.set_xticks(x)
+ax.set_xticklabels(visits_labels)
 ax.set_ylim(0, 16)
+ax.legend(framealpha=0.9)
 ax.grid(True, alpha=0.3, axis='y')
 
 # Add note
-ax.text(0.5, -0.15, 'Missingness assumed MAR for primary analysis; stochastic MAR mechanism based on empirical visit patterns',
+ax.text(0.5, -0.15, 'Missingness assumed MAR for primary analysis; stochastic MAR mechanism based on empirical visit patterns. '
+        'Missingness counts alone cannot prove MAR.',
         transform=ax.transAxes, ha='center', fontsize=8, style='italic', color='#666666')
 
 plt.tight_layout()
 plt.savefig(get_fig_dir() / 'fig05_missingness.png', dpi=300, bbox_inches='tight')
 plt.savefig(get_fig_dir() / 'fig05_missingness.pdf', bbox_inches='tight')
 plt.close()
-print("Figure 5: Missingness saved")
+print("Figure 5: Missingness saved (arm + visit)")
 
 # ============================================================
-# Figure 6: MNAR Delta Sensitivity Plot (CORRECTED - no tipping point annotation)
+# Figure 6: MNAR Delta Sensitivity Plot (CORRECTED - delta sign convention)
 # ============================================================
 fig, ax = plt.subplots(1, 1, figsize=(8, 5))
 
@@ -388,9 +504,8 @@ ax.fill_between(deltas, cis_lower, cis_upper, color=COLORS['mnar'], alpha=0.15, 
 ax.axhline(y=0, color='gray', linestyle='--', linewidth=0.8)
 ax.axvline(x=0, color='gray', linestyle=':', linewidth=0.8, alpha=0.5)
 
-# REMOVED: ax.axvspan(10, 11, alpha=0.1, color='red', label='Loss of significance (δ ≈ +11)')
-
-ax.set_xlabel('Delta (mmHg) [Imputed Treatment Arm Improvement]')
+# CORRECTED x-axis label
+ax.set_xlabel('Delta (mmHg) [Shift added to originally missing treatment-arm values]')
 ax.set_ylabel('Treatment Effect (mmHg) [Vasotonin - Placebo]')
 ax.set_title('MNAR Delta-Adjusted Sensitivity Analysis')
 ax.set_xticks(deltas)
@@ -398,14 +513,14 @@ ax.legend(loc='lower left', framealpha=0.9)
 ax.grid(True, alpha=0.3)
 
 # Annotate key points
-ax.annotate(f'MAR (δ=0): {effects[5]:.2f}', xy=(0, effects[5]), xytext=(-8, effects[5] + 0.5),
+ax.annotate('MAR (\u03b4=0): {:.2f}'.format(effects[5]), xy=(0, effects[5]), xytext=(-8, effects[5] + 0.5),
             arrowprops=dict(arrowstyle='->'), fontsize=9)
-ax.annotate(f'δ=+10: {effects[-1]:.2f} (p={pvals[-1]:.3f})', xy=(10, effects[-1]), xytext=(6, effects[-1] - 0.5),
+ax.annotate('\u03b4=+10: {:.2f} (p={:.3f})'.format(effects[-1], pvals[-1]), xy=(10, effects[-1]), xytext=(6, effects[-1] - 0.5),
             arrowprops=dict(arrowstyle='->'), fontsize=9)
 
-# REMOVED: Tipping point annotation
-# Instead add note about no tipping point in tested range
-ax.text(0.02, 0.98, 'No tipping point identified within tested range (δ ∈ [−10, +10])',
+# Note about no tipping point
+ax.text(0.02, 0.98, 'No tipping point identified within tested range (\u03b4 \u2208 [\u221210, +10])\n'
+        'Negative \u03b4 = lower BP (favors treatment); Positive \u03b4 = higher BP (attenuates benefit)',
         transform=ax.transAxes, ha='left', va='top', fontsize=9, style='italic', color='#666666',
         bbox=dict(boxstyle='round,pad=0.3', facecolor='lightyellow', edgecolor='gray', alpha=0.8))
 
@@ -413,7 +528,7 @@ plt.tight_layout()
 plt.savefig(get_fig_dir() / 'fig06_mnar_delta.png', dpi=300, bbox_inches='tight')
 plt.savefig(get_fig_dir() / 'fig06_mnar_delta.pdf', bbox_inches='tight')
 plt.close()
-print("Figure 6: MNAR delta plot saved (corrected)")
+print("Figure 6: MNAR delta plot saved (corrected direction label)")
 
 # ============================================================
 # Figure 7: Multiplicity Testing Diagram (CORRECTED - responder provenance)
@@ -462,8 +577,9 @@ for i, (step, label, pval, sig, color) in enumerate(steps):
         ax.add_patch(arrow)
 
 # MAR MI note
-ax.text(5, 0.3, 'MAR MI (p=0.0012): Supporting sensitivity analysis — not a separate confirmatory gate',
-        ha='center', va='center', fontsize=9, style='italic', color='#666666')
+ax.text(5, 0.3, 'MAR MI (p=0.0012): Supporting sensitivity analysis \u2014 not a separate confirmatory gate\n'
+        'V2 MI-aware responder p=0.037 advances to HR (p=0.095); legacy branch stopped at Responder (p=0.058). Both provenances preserved.',
+        ha='center', va='center', fontsize=8, style='italic', color='#666666')
 
 # Title
 ax.text(5, 3.5, 'Fixed-Sequence Multiplicity Testing (SAP §8.1)', ha='center', va='center', fontsize=13, fontweight='bold')
@@ -472,7 +588,7 @@ plt.tight_layout()
 plt.savefig(get_fig_dir() / 'fig07_multiplicity.png', dpi=300, bbox_inches='tight')
 plt.savefig(get_fig_dir() / 'fig07_multiplicity.pdf', bbox_inches='tight')
 plt.close()
-print("Figure 7: Multiplicity diagram saved (corrected)")
+print("Figure 7: Multiplicity diagram saved (corrected provenance)")
 
 # ============================================================
 # Figure 8: Simulation Effect Bias by Scenario and Method (CORRECTED - explicit key mapping)
@@ -531,7 +647,7 @@ plt.tight_layout()
 plt.savefig(get_fig_dir() / 'fig08_sim_bias.png', dpi=300, bbox_inches='tight')
 plt.savefig(get_fig_dir() / 'fig08_sim_bias.pdf', bbox_inches='tight')
 plt.close()
-print("Figure 8: Simulation bias saved (corrected with explicit key mapping)")
+print("Figure 8: Simulation bias saved (explicit key mapping)")
 
 # ============================================================
 # Figure 9: Simulation Confidence Interval Coverage (CORRECTED - explicit key mapping)
@@ -572,7 +688,7 @@ plt.tight_layout()
 plt.savefig(get_fig_dir() / 'fig09_sim_coverage.png', dpi=300, bbox_inches='tight')
 plt.savefig(get_fig_dir() / 'fig09_sim_coverage.pdf', bbox_inches='tight')
 plt.close()
-print("Figure 9: Simulation coverage saved (corrected with explicit key mapping)")
+print("Figure 9: Simulation coverage saved (explicit key mapping)")
 
 # ============================================================
 # Figure 10: Simulation Rejection Rates (CORRECTED - explicit key mapping, full 0-1 range)
@@ -591,7 +707,7 @@ ax.axhline(y=0.05, color='red', linestyle='--', linewidth=1.5, label='α = 0.05 
 ax.axhline(y=0.80, color='green', linestyle=':', linewidth=1.5, label='80% Power')
 
 ax.set_ylabel('Rejection Rate')
-ax.set_title('Simulation Rejection Rates: Type I Error (Null) and Power (Non-null) — All 12 Scenarios')
+ax.set_title('Simulation Rejection Rates: Type I Error (Null MAR) and Power (Non-null) — All 12 Scenarios')
 ax.set_xticks(x)
 ax.set_xticklabels([g[0] for g in scenario_groups], rotation=15, ha='right')
 ax.set_ylim(0, 1.05)  # Full probability range from zero to one
@@ -612,8 +728,12 @@ for i, (group_label, mmrm_key, mi_key) in enumerate(scenario_groups):
     n_mi = perf[mi_key]['n_replicates']
     ax.text(x[i], 0.05, f'n={n_mmr}/{n_mi}', ha='center', va='bottom', fontsize=7, color='gray')
 
-# Add MNAR limitation note
-ax.text(0.02, 0.98, 'MNAR-labelled scenarios (δ=±5): outcome perturbations on MAR missingness;\npure MNAR operating characteristics cannot be isolated.',
+# Add MNAR limitation note - CORRECTED: no pure MNAR/null typeI claim for shifted scenarios
+ax.text(0.02, 0.98,
+        'MNAR-labelled scenarios (\u03b4=\u00b15): outcome perturbations on MAR missingness;\n'
+        'pure MNAR operating characteristics cannot be isolated. "Null" = configured pre-shift effect=0; '
+        'after \u00b15 perturbation, groups are not null for observed contrast. '
+        'Bias/coverage use configured truth (0 or \u22128.25), not shifted contrast.',
         transform=ax.transAxes, ha='left', va='top', fontsize=8, style='italic', color='#666666',
         bbox=dict(boxstyle='round,pad=0.3', facecolor='lightyellow', edgecolor='gray', alpha=0.8))
 
@@ -621,10 +741,10 @@ plt.tight_layout()
 plt.savefig(get_fig_dir() / 'fig10_sim_rejection.png', dpi=300, bbox_inches='tight')
 plt.savefig(get_fig_dir() / 'fig10_sim_rejection.pdf', bbox_inches='tight')
 plt.close()
-print("Figure 10: Simulation rejection rates saved (corrected with explicit key mapping)")
+print("Figure 10: Simulation rejection rates saved (explicit key mapping, corrected)")
 
 # ============================================================
-# Figure 11: Vault-First AI Workflow Diagram
+# Figure 11: AI Workflow Diagram (CORRECTED - qualified claims)
 # ============================================================
 fig, ax = plt.subplots(1, 1, figsize=(12, 6))
 ax.set_xlim(0, 12)
@@ -687,9 +807,9 @@ wf_box(ax, 0.5, 1.5, 3.5, 1.5, 'Statistical Implementation',
        ['MMRM (src/mmrm/primary.py)', 'MAR MI (src/missingness/mi_mnar_v2.py)', 'Responder (src/secondary/endpoints_v2.py)', 'Simulation (scripts/simulation_validation_full.py)'],
        wf_colors['impl'])
 
-# Verification
+# Verification - SIMPLIFIED & QUALIFIED
 wf_box(ax, 4.5, 1.5, 3, 1.5, 'Verification & Self-Correction',
-       ['164 regression tests', 'Mutation testing (11/11)', 'Independent aggregation', 'Cross-check with R mmrm', 'Checkpoint/recovery validation'],
+       ['164 tests (R37 manifest, historical)', 'Mutation 11/11 (R36 receipt, 2 collection errors)', 'Independent aggregation', 'Cross-check with R mmrm', 'Checkpoint/recovery validation'],
        wf_colors['verify'])
 
 # Report
@@ -697,9 +817,11 @@ wf_box(ax, 8, 1.5, 3.5, 1.5, 'Report Generation',
        ['AI-drafted, user final review', 'Multiple formats (MD, DOCX, PDF, HTML)', 'External ChatGPT review acknowledged', 'Version-controlled via Git'],
        wf_colors['report'])
 
-# Human supervision
-ax.text(6, 0.5, 'Human Supervision: Scientific decisions directed; code/bugs AI-autonomous with review',
-        ha='center', va='center', fontsize=10, style='italic', color='#666666',
+# Human supervision - DISTINGUISH human external LLM
+ax.text(6, 0.5,
+        'Human Supervision: Scientific decisions directed; code/bugs AI-autonomous with review\n'
+        'External LLM (ChatGPT) review acknowledged separately from internal AI workflow',
+        ha='center', va='center', fontsize=9, style='italic', color='#666666',
         bbox=dict(boxstyle='round,pad=0.3', facecolor='#f5f5f5', edgecolor='gray'))
 
 # Arrows
@@ -721,7 +843,7 @@ plt.tight_layout()
 plt.savefig(get_fig_dir() / 'fig11_ai_workflow.png', dpi=300, bbox_inches='tight')
 plt.savefig(get_fig_dir() / 'fig11_ai_workflow.pdf', bbox_inches='tight')
 plt.close()
-print("Figure 11: AI workflow diagram saved")
+print("Figure 11: AI workflow diagram saved (simplified, qualified)")
 
 print("\n=== All 11 figures generated successfully ===")
 print(f"Figures saved to: {get_fig_dir()}")

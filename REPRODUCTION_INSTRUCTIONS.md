@@ -1,6 +1,6 @@
 # VASOTONIN V2 — Reproduction Instructions
 
-**Report Version:** 1.6 (Figure Integrity and Reproducibility Corrections)  
+**Report Version:** 1.7 (Complete Figure Integration and Visual Integrity)  
 **Repository:** https://github.com/mobaradez314/vasotonin-synthetic-sap-reproducible-analysis  
 **Branch:** `science/v2-sap-conformant-mi`  
 **Commit:** `b14cbf7`
@@ -106,7 +106,7 @@ print(f'J2R: {j2r[\"mean_treatment_effect\"]:.2f} mmHg (95% CI: {j2r[\"ci_95\"][
 
 ### Expected Outputs
 
-All numerical values must match the published report (v1.6) exactly within rounding.
+All numerical values must match the published report (v1.7) exactly within rounding.
 
 ### Verification Checklist
 
