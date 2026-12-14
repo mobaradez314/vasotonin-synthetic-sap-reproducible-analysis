@@ -1,0 +1,382 @@
+{
+  "timestamp_utc": "2026-12-14T19:39:38.131367+00:00Z",
+  "frozen_csv": {
+    "path": "/home/mobaradez/.hermes/cache/scratch/vasotonin-figure-repair/inputs/frozen/VASOTONIN_synthetic_corrected_v2.csv",
+    "sha256": "82abced9da313661308b71d27e2c9164b06229cec45264fb19678d52beaf50fd",
+    "n_subjects": 272,
+    "n_arms": 2,
+    "arm_sizes": {
+      "0": 136,
+      "1": 136,
+      "total": 272
+    }
+  },
+  "arm_summary": {
+    "randomized": {
+      "0": 136,
+      "1": 136,
+      "total": 272
+    },
+    "completed_study_followup": {
+      "0": 127,
+      "1": 130
+    },
+    "completed_randomized_treatment": {
+      "0": 124,
+      "1": 118
+    },
+    "treatment_discontinued": {
+      "0": 12,
+      "1": 18
+    },
+    "rescue_antihypertensive": {
+      "0": 15,
+      "1": 12
+    },
+    "study_withdrawn": {
+      "0": 9,
+      "1": 6
+    },
+    "observed_week12_sbp": {
+      "0": 119,
+      "1": 121
+    },
+    "observed_week12_dbp": {
+      "0": 119,
+      "1": 121
+    },
+    "observed_week12_hr": {
+      "0": 119,
+      "1": 121
+    },
+    "all_4_sbp_complete": {
+      "0": 109,
+      "1": 102
+    },
+    "overlap_discontinued_rescue": {
+      "0": 4,
+      "1": 3
+    }
+  },
+  "missingness_by_visit": {
+    "sbp_wk2": {
+      "count": 9,
+      "percent": 3.3
+    },
+    "dbp_wk2": {
+      "count": 9,
+      "percent": 3.3
+    },
+    "hr_wk2": {
+      "count": 9,
+      "percent": 3.3
+    },
+    "sbp_wk4": {
+      "count": 16,
+      "percent": 5.9
+    },
+    "dbp_wk4": {
+      "count": 16,
+      "percent": 5.9
+    },
+    "hr_wk4": {
+      "count": 16,
+      "percent": 5.9
+    },
+    "sbp_wk8": {
+      "count": 18,
+      "percent": 6.6
+    },
+    "dbp_wk8": {
+      "count": 18,
+      "percent": 6.6
+    },
+    "hr_wk8": {
+      "count": 18,
+      "percent": 6.6
+    },
+    "sbp_wk12": {
+      "count": 32,
+      "percent": 11.8
+    },
+    "dbp_wk12": {
+      "count": 32,
+      "percent": 11.8
+    },
+    "hr_wk12": {
+      "count": 32,
+      "percent": 11.8
+    }
+  },
+  "longitudinal_means": {
+    "sbp": {
+      "wk2": {
+        "placebo": {
+          "n": 133,
+          "mean": 148.64360902255638,
+          "std": 8.278425349679793,
+          "se": 0.7178305152668547
+        },
+        "vasotonin": {
+          "n": 130,
+          "mean": 145.02076923076925,
+          "std": 8.422116474813501,
+          "se": 0.738668479377303
+        }
+      },
+      "wk4": {
+        "placebo": {
+          "n": 130,
+          "mean": 147.89769230769232,
+          "std": 8.80379996695063,
+          "se": 0.7721443361389009
+        },
+        "vasotonin": {
+          "n": 126,
+          "mean": 143.3936507936508,
+          "std": 7.562176893268193,
+          "se": 0.6736922626854321
+        }
+      },
+      "wk8": {
+        "placebo": {
+          "n": 129,
+          "mean": 147.17751937984497,
+          "std": 8.622519936100444,
+          "se": 0.7591705492550396
+        },
+        "vasotonin": {
+          "n": 125,
+          "mean": 143.44400000000002,
+          "std": 7.925463250935904,
+          "se": 0.7088749832907661
+        }
+      },
+      "wk12": {
+        "placebo": {
+          "n": 119,
+          "mean": 146.56890756302522,
+          "std": 8.291794472617417,
+          "se": 0.7601075530715217
+        },
+        "vasotonin": {
+          "n": 121,
+          "mean": 142.79834710743805,
+          "std": 8.504371262974848,
+          "se": 0.7731246602704407
+        }
+      }
+    },
+    "dbp": {
+      "wk2": {
+        "placebo": {
+          "n": 133,
+          "mean": 92.63834586466164,
+          "std": 4.605081544444849,
+          "se": 0.39931121176596607
+        },
+        "vasotonin": {
+          "n": 130,
+          "mean": 91.15384615384616,
+          "std": 4.981160691707606,
+          "se": 0.43687669301191046
+        }
+      },
+      "wk4": {
+        "placebo": {
+          "n": 130,
+          "mean": 92.34769230769231,
+          "std": 5.06710343973089,
+          "se": 0.44441437064742095
+        },
+        "vasotonin": {
+          "n": 126,
+          "mean": 89.82380952380954,
+          "std": 4.951386530198241,
+          "se": 0.4411045710830772
+        }
+      },
+      "wk8": {
+        "placebo": {
+          "n": 129,
+          "mean": 91.78759689922482,
+          "std": 4.441248553193158,
+          "se": 0.39103013138762815
+        },
+        "vasotonin": {
+          "n": 125,
+          "mean": 89.50880000000001,
+          "std": 4.7197767853179045,
+          "se": 0.4221496692238506
+        }
+      },
+      "wk12": {
+        "placebo": {
+          "n": 119,
+          "mean": 91.87815126050423,
+          "std": 4.7273305554314895,
+          "se": 0.4333536815119586
+        },
+        "vasotonin": {
+          "n": 121,
+          "mean": 89.30000000000001,
+          "std": 4.8508933885075916,
+          "se": 0.4409903080461447
+        }
+      }
+    },
+    "hr": {
+      "wk2": {
+        "placebo": {
+          "n": 133,
+          "mean": 71.82706766917293,
+          "std": 9.680902223008287,
+          "se": 0.8394406831558701
+        },
+        "vasotonin": {
+          "n": 130,
+          "mean": 73.4,
+          "std": 8.831409765694966,
+          "se": 0.7745658756789182
+        }
+      },
+      "wk4": {
+        "placebo": {
+          "n": 130,
+          "mean": 72.49230769230769,
+          "std": 10.318378390898921,
+          "se": 0.904981651398226
+        },
+        "vasotonin": {
+          "n": 126,
+          "mean": 74.34920634920636,
+          "std": 8.799379487502476,
+          "se": 0.7839110299628747
+        }
+      },
+      "wk8": {
+        "placebo": {
+          "n": 129,
+          "mean": 72.57364341085271,
+          "std": 9.094791773487767,
+          "se": 0.8007517659810132
+        },
+        "vasotonin": {
+          "n": 125,
+          "mean": 74.624,
+          "std": 8.71286035030236,
+          "se": 0.7793019208695483
+        }
+      },
+      "wk12": {
+        "placebo": {
+          "n": 119,
+          "mean": 72.5546218487395,
+          "std": 9.901803875199125,
+          "se": 0.9076968730263156
+        },
+        "vasotonin": {
+          "n": 121,
+          "mean": 74.3305785123967,
+          "std": 8.834014215662915,
+          "se": 0.8030922014239014
+        }
+      }
+    }
+  },
+  "source_files": {
+    "frozen_csv": "/home/mobaradez/.hermes/cache/scratch/vasotonin-figure-repair/inputs/frozen/VASOTONIN_synthetic_corrected_v2.csv",
+    "primary_mmr": "/home/mobaradez/.hermes/cache/scratch/vasotonin-figure-repair/results/primary_mmr_analysis.json",
+    "mar_mi": "/home/mobaradez/.hermes/cache/scratch/vasotonin-figure-repair/results/mar_mi_analysis.json",
+    "secondary_dbp": "/home/mobaradez/.hermes/cache/scratch/vasotonin-figure-repair/results/secondary_dbp_analysis.json",
+    "secondary_hr": "/home/mobaradez/.hermes/cache/scratch/vasotonin-figure-repair/results/secondary_hr_analysis.json",
+    "responder": "/home/mobaradez/.hermes/cache/scratch/vasotonin-figure-repair/results/responder_analysis.json",
+    "multiplicity": "/home/mobaradez/.hermes/cache/scratch/vasotonin-figure-repair/results/multiplicity_analysis.json",
+    "mnar_sensitivity": "/home/mobaradez/.hermes/cache/scratch/vasotonin-figure-repair/results/mnar_sensitivity.json",
+    "simulation_summary": "/home/mobaradez/.hermes/cache/scratch/vasotonin-figure-repair/results/simulation_full_R37_optB/simulation_summary.json",
+    "v2_responder": "/home/mobaradez/.hermes/cache/scratch/vasotonin-figure-repair/results/local_only_v2/secondary_endpoints_results_v2.json"
+  },
+  "source_hashes": {
+    "frozen_csv_sha256": "82abced9da313661308b71d27e2c9164b06229cec45264fb19678d52beaf50fd",
+    "primary_mmr_sha256": "eedbee50c10ebff4c9c14375a31135cc136bf738f04e45c1de29c6228d06d8e9",
+    "mar_mi_sha256": "036ff356aba2b50a04ad810bbaa7365f44000257236cafa86315364690d5a02d",
+    "secondary_dbp_sha256": "ae5a0204d6f09c12e16067a6861d4a1fa4c28636745ad1099acf879c54d3eef8",
+    "secondary_hr_sha256": "5069580861a85d2f8791e404c536e08d23d250d3bc0acec2195186106ddc3c2a",
+    "responder_sha256": "09a60329dc1324060fe4aa19fbc4c7fee9df36da961b26a4f6a8072a08c1e312",
+    "multiplicity_sha256": "3bf107f8a2d59fc8869e61228367ac9c6852cfd140ec5f5a5d8c343bc3582713",
+    "mnar_sensitivity_sha256": "d48cd00b7ee1f7c3e4f07d490a37621a3c256ed6caf2c3f6bbbe82fbcf38944a",
+    "simulation_summary_sha256": "e1425307ed99993ffca33d5f3508e0bd1485713129aa06edd81f70f5266f8824",
+    "v2_responder_sha256": "16cf1ee3abb6a60b5d70f23c04c105c133ff164ff17824117bb740ae7908ad35"
+  },
+  "definitions": {
+    "fig01_disposition": {
+      "source": "Frozen CSV disposition flags",
+      "fields": [
+        "randomized",
+        "completed_study_followup",
+        "completed_randomized_treatment",
+        "treatment_discontinued",
+        "rescue_antihypertensive",
+        "study_withdrawn",
+        "observed_week12_sbp"
+      ],
+      "note": "Completed Week 12 is not a single flag; observed Week-12 BP = 119/121; completed follow-up = 127/130; completed randomized treatment = 124/118. Discontinuation AND rescue overlap: 4/3."
+    },
+    "fig02_sbp_profiles": {
+      "source": "Frozen CSV observed SBP at visits 2,4,8,12 + primary_mmr_analysis.json",
+      "method": "Descriptive arm-specific means at each visit (nonmissing); SE = std/sqrt(n)",
+      "note": "Legends N=136 denote randomized denominators, not every plotted visit observed sample."
+    },
+    "fig03_dbp_profiles": {
+      "source": "Frozen CSV observed DBP at visits 2,4,8,12 + secondary_dbp_analysis.json",
+      "method": "Descriptive arm-specific means at each visit (nonmissing); SE = std/sqrt(n)",
+      "note": "Legends N=136 denote randomized denominators, not every plotted visit observed sample."
+    },
+    "fig04_forest_plot": {
+      "source": "primary_mmr_analysis.json, mar_mi_analysis.json, secondary_dbp_analysis.json",
+      "note": "MAR MI convergence NOT_ESTABLISHED; supporting sensitivity analysis, not confirmatory gate."
+    },
+    "fig05_missingness": {
+      "source": "Frozen CSV missing masks (identical for SBP, DBP, HR)",
+      "values": "3.3%, 5.9%, 6.6%, 11.8% (counts 9,16,18,32 / 272)",
+      "note": "Missingness counts alone cannot prove MAR; treat MAR text as assumption."
+    },
+    "fig06_mnar_delta": {
+      "source": "mnar_sensitivity.json delta_adjusted, mi_mnar_v2.py lines 1150-1160",
+      "note": "Positive delta ADDS to missing treatment SBP (DBP adds half delta), worsening BP/attenuating benefit. X-axis label: \"shift added to originally missing treatment-arm values\"; negative=lower BP, positive=higher BP. No tipping point in tested range \u03b4\u2208[-10,+10]."
+    },
+    "fig07_multiplicity": {
+      "source": "multiplicity_analysis.json, responder_analysis.json, local_only_v2/secondary_endpoints_results_v2.json",
+      "note": "Responder NOT ESTABLISHED (provenance discrepancy). Legacy HR NOT TESTED (stopped at Responder) but V2 MI responder p=0.037 advances to HR p=0.095. Both provenances preserved."
+    },
+    "fig08_sim_bias": {
+      "source": "simulation_summary.json performance.bias with explicit SIM_KEYS mapping",
+      "note": "All 12 keys mapped explicitly; 4 keys n=500, 8 keys n=250; 4000 distinct replicate IDs. Configured-reference metrics (not true-MNAR bias)."
+    },
+    "fig09_sim_coverage": {
+      "source": "simulation_summary.json performance.coverage with explicit SIM_KEYS mapping",
+      "note": "Full 0-1 range. Configured-reference metrics."
+    },
+    "fig10_sim_rejection": {
+      "source": "simulation_summary.json performance.rejection_rate with explicit SIM_KEYS mapping",
+      "note": "Full 0-1 range. Null MNAR-labelled scenarios are shifted observations under MAR missingness; NOT genuine Type I error. Pure MNAR operating characteristics cannot be isolated."
+    },
+    "fig11_ai_workflow": {
+      "source": "Methodology narrative; R36 mutation receipt; R37 manifest",
+      "note": "Historical 164 tests from R37 manifest (not current HEAD). Mutation 11/11 claim: R36 receipt summary says detected=11, collection_errors=0, but remove_pmm_donor_matching (IndentationError, 7 collection errors) and break_donor_record_provenance (SyntaxError, 7 collection errors) are malformed mutants, not scientific detections. Distinguish workflow intent/historical receipts from verified results."
+    }
+  },
+  "simulation_verification": {
+    "total_keys": 12,
+    "total_replicates": 4000,
+    "missing_keys_or_metrics": [],
+    "all_verified": true
+  },
+  "overlaps": {
+    "discontinued_and_rescue": {
+      "0": 4,
+      "1": 3
+    },
+    "note": "Flags are not mutually exclusive. Discontinuation AND rescue: 4/3."
+  }
+}

@@ -17,7 +17,7 @@
 | **Primary Endpoint** | Week 12 change from baseline in seated SBP |
 | **Analysis Population** | Intent-to-Treat (ITT) |
 | **SAP Version** | Frozen SAP v2.0 (`inputs/frozen/VASOTONIN_Statistical_Analysis_Plan_v2.docx`) |
-| **Report Version** | 1.6 (Figure Integrity and Reproducibility Corrections) |
+| **Report Version** | 1.7 (Complete Figure Integration and Visual Integrity) |
 | **Report Date** | 2026-12-10 |
 
 ---

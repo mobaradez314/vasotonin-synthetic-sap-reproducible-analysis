@@ -3,7 +3,7 @@
 **Synthetic Clinical Trial — Statistical Analysis Report**  
 **Protocol:** VASOTONIN-2026-SYNTHETIC  
 **Analysis Population:** Intent-to-Treat (ITT)  
-**Report Version:** 1.6 (Figure Integrity and Reproducibility Corrections)  
+**Report Version:** 1.7 (Complete Figure Integration and Visual Integrity)  
 **Report Date:** 2026-12-10  
 **Repository:** https://github.com/mobaradez314/vasotonin-synthetic-sap-reproducible-analysis  
 **Commit (Publication Source):** c5a5b86  
@@ -291,7 +291,7 @@ Algorithm verification: PASS (correct ordering and stopping rule). Integrated SA
 
 ### 5.1 Participant Disposition
 
-![Figure 1: Participant Disposition (CONSORT-style)](../reports/figures/fig01_disposition.png)
+![Figure 1: Participant Disposition (CONSORT-style)](figures/fig01_disposition.png)
 
 | Status | Placebo (N=136) | Vasotonin (N=136) | Total (N=272) |
 |--------|-----------------|-------------------|---------------|
@@ -317,7 +317,7 @@ Algorithm verification: PASS (correct ordering and stopping rule). Integrated SA
 
 ### 5.3 Missing Data Summary
 
-![Figure 5: Missing Data by Visit](../reports/figures/fig05_missingness.png)
+![Figure 5: Missing Data by Visit](figures/fig05_missingness.png)
 
 | Visit | SBP Missing | DBP Missing | HR Missing |
 |-------|-------------|-------------|------------|
@@ -340,7 +340,7 @@ Algorithm verification: PASS (correct ordering and stopping rule). Integrated SA
 
 **Table 7:** Primary Efficacy: MMRM (Week 12 SBP)
 
-![Figure 2: Longitudinal SBP Profiles by Treatment Arm](../reports/figures/fig02_sbp_profiles.png)
+![Figure 2: Longitudinal SBP Profiles by Treatment Arm](figures/fig02_sbp_profiles.png)
 
 ### 6.2 Supporting MAR MI (100 Imputations)
 
@@ -354,6 +354,8 @@ Algorithm verification: PASS (correct ordering and stopping rule). Integrated SA
 
 **Convergence Status:** NOT_ESTABLISHED (7 of 8 R-hat > 1.01 at 10 iterations; DBP Week 2 R-hat ≈ 1.005; all 8 convergence flags false). Between-imputation variance may be underestimated (DEV-002, DEV-013).
 
+![Figure 4: Treatment Effect Forest Plot (Primary and Secondary Endpoints)](figures/fig04_forest_plot.png)
+
 ---
 
 ## 7. Secondary Efficacy and Multiplicity
@@ -366,7 +368,7 @@ Algorithm verification: PASS (correct ordering and stopping rule). Integrated SA
 
 **Table 9:** Secondary Efficacy: DBP (MMRM)
 
-![Figure 3: Longitudinal DBP Profiles by Treatment Arm](../reports/figures/fig03_dbp_profiles.png)
+![Figure 3: Longitudinal DBP Profiles by Treatment Arm](figures/fig03_dbp_profiles.png)
 
 ### 7.2 Heart Rate (MMRM)
 
@@ -389,7 +391,7 @@ The canonical responder implementation (`src/secondary/endpoints_v2.py`, SHA256 
 
 **Valid confirmatory inference for the prespecified responder estimand was NOT ESTABLISHED.** The historical exploratory result (OR ≈ 2.09, p ≈ 0.058) is retained as exploratory evidence only. Heart-rate confirmatory inference cannot proceed.
 
-![Figure 7: Fixed-Sequence Multiplicity Testing Diagram](../reports/figures/fig07_multiplicity.png)
+![Figure 7: Fixed-Sequence Multiplicity Testing Diagram](figures/fig07_multiplicity.png)
 
 ### 7.4 Fixed-Sequence Multiplicity Testing
 
@@ -426,7 +428,7 @@ The canonical responder implementation (`src/secondary/endpoints_v2.py`, SHA256 
 
 **Table 13:** MNAR Delta-Adjusted Sensitivity Analysis
 
-![Figure 6: MNAR Delta-Adjusted Sensitivity Analysis](../reports/figures/fig06_mnar_delta.png)
+![Figure 6: MNAR Delta-Adjusted Sensitivity Analysis](figures/fig06_mnar_delta.png)
 
 **Interpretation:** Even under extreme MNAR assumptions (δ = +10, i.e., 10 mmHg improvement in missing treatment values), the treatment effect remains nominally significant (p = 0.038). **No tipping point was identified within the tested range (δ ∈ [−10, +10]).** MNAR-labelled scenarios implement outcome perturbations on MAR missingness; pure MNAR operating characteristics cannot be isolated.
 
@@ -503,9 +505,9 @@ The canonical responder implementation (`src/secondary/endpoints_v2.py`, SHA256 
 
 **Table 16:** Simulation Operating Characteristics (All 12 Scenarios)
 
-![Figure 8: Simulation Effect Bias by Scenario and Method](../reports/figures/fig08_sim_bias.png)  
-![Figure 9: Simulation Confidence Interval Coverage](../reports/figures/fig09_sim_coverage.png)  
-![Figure 10: Simulation Rejection Rates (Type I Error and Power)](../reports/figures/fig10_sim_rejection.png)
+![Figure 8: Simulation Effect Bias by Scenario and Method](figures/fig08_sim_bias.png)  
+![Figure 9: Simulation Confidence Interval Coverage](figures/fig09_sim_coverage.png)  
+![Figure 10: Simulation Rejection Rates (Type I Error and Power)](figures/fig10_sim_rejection.png)
 
 **Note:** All values use explicit source-bound key mapping from `simulation_summary.json`. No fabricated fallback values. Coverage and rejection axes include full 0–1 probability range. MNAR-labelled outcome-perturbation scenarios are not counted toward pure MNAR operating characteristics.
 
@@ -634,6 +636,8 @@ The simulation campaign demonstrated that the MMRM and MAR MI methods have **ade
 ---
 
 ## 12. Performance and Limitations of the AI-Assisted Scientific Workflow
+
+![Figure 11: VAULT_FIRST_WEB_FALLBACK: AI-Assisted Scientific Workflow](figures/fig11_ai_workflow.png)
 
 ### 12.1 Achievements
 
