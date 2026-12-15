@@ -7,8 +7,10 @@ title: "PROJECT VASOTONIN: Autonomous Clinical Trial Intelligence"
 url: "https://github.com/mobaradez314/vasotonin-synthetic-sap-reproducible-analysis"
 repository-code: "https://github.com/mobaradez314/vasotonin-synthetic-sap-reproducible-analysis"
 license: "MIT"
-version: "1.0.0-pre"
-commit: "9e960191b74fe4baf5a6dbd5c8b2caf62aba8401"
+version: "v2.1.4-embedded-figures"
+commit: "03cbe4720eaa5926c40e9745c98415126a126313"
+date-released: "2026-12-14"
+# Scientific report version: 1.7; qualification: PARTIALLY_QUALIFIED.
 keywords:
   - "clinical-trial"
   - "statistical-analysis"

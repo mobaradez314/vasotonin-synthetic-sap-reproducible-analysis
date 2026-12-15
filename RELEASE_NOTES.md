@@ -2,11 +2,26 @@
 
 **Release:** v2.1.4-embedded-figures (Final Publication — Figure Integrity and Reproducibility Corrections)  
 **Date:** 2026-12-14  
-**Commit:** `215dbfa`  
+**Release Tag Target:** `03cbe4720eaa5926c40e9745c98415126a126313`  
 **Branch:** `science/v2-sap-conformant-mi`  
 **Report Version:** 1.7 (Complete Figure Integration and Visual Integrity)
 
 ---
+
+## Release provenance
+
+- **Immutable release:** [v2.1.4-embedded-figures](https://github.com/mobaradez314/vasotonin-synthetic-sap-reproducible-analysis/releases/tag/v2.1.4-embedded-figures); **release tag target:** `03cbe4720eaa5926c40e9745c98415126a126313`.
+- **Scientific evidence commit for this maintenance:** `03cbe4720eaa5926c40e9745c98415126a126313` (the preserved v2.1.4 evidence snapshot, not a new scientific freeze or qualification).
+- **Historical v2.1.3 release:** `v2.1.3-final-publication` at `b14cbf7539b16a60e206d6c6f9248fef6f678d99`; not the v2.1.4 target.
+- **Historical documentation/reproduction milestone:** `c5a5b86d705bd6158af77bc52894affcad8f2be1` added the report-reproduction script and documentation/CI corrections; it is not the v1.7 report publication source.
+- **Moving branch:** `science/v2-sap-conformant-mi` may advance for documentation maintenance. Its HEAD is not the immutable release identity.
+- **Report version:** 1.7 — Complete Figure Integration and Visual Integrity. **Scientific qualification:** `PARTIALLY_QUALIFIED` (unchanged).
+
+The tag tree and all five downloadable release assets remain unchanged historical snapshots, including their embedded stale provenance text. Metadata corrections apply to the maintained branch documents and GitHub release description only; they do not alter the published report binaries. Use the immutable tag for reproduction and these maintained instructions for corrected checkout identity. The later documentation-maintenance SHA is recorded in an external closure receipt, not self-referenced here.
+
+**Historical maintenance commit:** `215dbfa28fa86cfc0197e37b0588d8ff2a7f51b3` corrected the earlier v2.1.3 reproduction pathway; it is not the v2.1.4 release target.
+
+Corrected maintained instructions: [REPRODUCTION_INSTRUCTIONS.md](https://github.com/mobaradez314/vasotonin-synthetic-sap-reproducible-analysis/blob/science/v2-sap-conformant-mi/REPRODUCTION_INSTRUCTIONS.md).
 
 ## Overview
 
@@ -223,8 +238,8 @@ Full register: `audit/SAP_DEVIATION_REGISTER.md` (14 total deviations)
 - **Test suite:** 164 regression tests, mutation testing (11/11 killed), fixtures
 - **Final integrated results:** 9 JSON result files + local V2 responder result
 - **Full simulation evidence:** 4,000 NPZ replicates + 12 checkpoints + summary/results JSON
-- **Clinical study report:** v1.5 (Markdown, Word, PDF, HTML)
-- **Verification artifacts:** FINAL_VERIFICATION_SUMMARY.md, FINAL_RECOVERY_RECEIPT.md
+- **Clinical study report:** v1.7; downloadable Markdown, Word and PDF assets. HTML is not a separate release attachment.
+- **Historical verification artifacts:** FINAL_VERIFICATION_SUMMARY.md and FINAL_RECOVERY_RECEIPT.md (v1.1 snapshots, not new v1.7 verification receipts)
 - **Deviation register:** SAP_DEVIATION_REGISTER.md (14 deviations)
 
 ### Reproduction Pathways
@@ -234,8 +249,13 @@ Full register: `audit/SAP_DEVIATION_REGISTER.md` (14 total deviations)
 ```bash
 git clone https://github.com/mobaradez314/vasotonin-synthetic-sap-reproducible-analysis.git
 cd vasotonin-synthetic-sap-reproducible-analysis
-git checkout v2.1.4-embedded-figures
-# Run verification commands from REPRODUCTION_INSTRUCTIONS.md
+# Checkout and verify the immutable release (not the moving branch)
+git checkout --detach v2.1.4-embedded-figures
+git rev-parse HEAD
+# Expected: 03cbe4720eaa5926c40e9745c98415126a126313
+test "$(git rev-parse HEAD)" = "03cbe4720eaa5926c40e9745c98415126a126313"
+test "$(git rev-parse 'v2.1.4-embedded-figures^{commit}')" = "03cbe4720eaa5926c40e9745c98415126a126313"
+# Use the corrected maintained instructions linked above; tag-contained instructions are historical.
 ```
 
 **Pathway B (Optional):** Full computational re-execution (~11 hours on 6 workers)
@@ -265,7 +285,17 @@ Both verified with recovery test: **PASS**
 
 ## File Checksums
 
-### Final Report Files (v1.5)
+### Published v2.1.4 Release Asset Digests
+
+| Published asset | SHA256 of downloaded bytes |
+|---|---|
+| [REPRODUCTION_INSTRUCTIONS.md](https://github.com/mobaradez314/vasotonin-synthetic-sap-reproducible-analysis/releases/download/v2.1.4-embedded-figures/REPRODUCTION_INSTRUCTIONS.md) | `b3763b906ab1f963c0b455bdd56840ff6a16bc22155cd1e38f8e494b7a0b2f75` |
+| [SAP_DEVIATION_REGISTER.md](https://github.com/mobaradez314/vasotonin-synthetic-sap-reproducible-analysis/releases/download/v2.1.4-embedded-figures/SAP_DEVIATION_REGISTER.md) | `62446fdba46212c884e73cd36c0f01e1196f88d9874757b50eee56c51ddaf5dc` |
+| [VASOTONIN_Clinical_Study_Report.docx](https://github.com/mobaradez314/vasotonin-synthetic-sap-reproducible-analysis/releases/download/v2.1.4-embedded-figures/VASOTONIN_Clinical_Study_Report.docx) | `55a913777c7cdb7771254d27f4d9777ac3f7d9e61beb18ac79b049ae30ff0ab6` |
+| [VASOTONIN_Clinical_Study_Report.md](https://github.com/mobaradez314/vasotonin-synthetic-sap-reproducible-analysis/releases/download/v2.1.4-embedded-figures/VASOTONIN_Clinical_Study_Report.md) | `22dee94ea6d0edb40431cdc81f0398089f76a88e5854804b2b87f6ad2e04e257` |
+| [VASOTONIN_Clinical_Study_Report.pdf](https://github.com/mobaradez314/vasotonin-synthetic-sap-reproducible-analysis/releases/download/v2.1.4-embedded-figures/VASOTONIN_Clinical_Study_Report.pdf) | `b3e870d9a6c5b495c89fce117d302bf0fd52a88d22812dc7f6fb8d4fd3db3fca` |
+
+### Historical Report Files (v1.5; not current release-asset digests)
 
 | File | SHA256 |
 |------|--------|
@@ -274,7 +304,9 @@ Both verified with recovery test: **PASS**
 | `reports/VASOTONIN_Clinical_Study_Report.pdf` | `c780780ad043b53e37462d095033c4eb2e3b6b9102f25fd528dea6eee025d37a` |
 | `reports/VASOTONIN_Clinical_Study_Report.html` | `86538acad208e2e7c2014b3076cfe2607b3476923b63b827f53c5a8a9f5064fb` |
 
-### Key Artifacts
+### Historical Key-Artifact Checksum Snapshot
+
+The table below is retained from earlier release notes; use the published-asset table above for the unchanged v2.1.4 deviation-register attachment.
 
 | File | SHA256 |
 |------|--------|

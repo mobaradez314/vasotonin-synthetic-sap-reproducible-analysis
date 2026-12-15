@@ -2,8 +2,20 @@
 
 **Report Version:** 1.7 (Complete Figure Integration and Visual Integrity)  
 **Repository:** https://github.com/mobaradez314/vasotonin-synthetic-sap-reproducible-analysis  
-**Branch:** `science/v2-sap-conformant-mi`  
-**Commit:** `b14cbf7`
+**Moving Branch:** `science/v2-sap-conformant-mi`  
+**Release Tag:** `v2.1.4-embedded-figures`  
+**Release Tag Target:** `03cbe4720eaa5926c40e9745c98415126a126313`
+
+## Release provenance
+
+- **Immutable release:** [v2.1.4-embedded-figures](https://github.com/mobaradez314/vasotonin-synthetic-sap-reproducible-analysis/releases/tag/v2.1.4-embedded-figures); **release tag target:** `03cbe4720eaa5926c40e9745c98415126a126313`.
+- **Scientific evidence commit for this maintenance:** `03cbe4720eaa5926c40e9745c98415126a126313` (the preserved v2.1.4 evidence snapshot, not a new scientific freeze or qualification).
+- **Historical v2.1.3 release:** `v2.1.3-final-publication` at `b14cbf7539b16a60e206d6c6f9248fef6f678d99`; not the v2.1.4 target.
+- **Historical documentation/reproduction milestone:** `c5a5b86d705bd6158af77bc52894affcad8f2be1` added the report-reproduction script and documentation/CI corrections; it is not the v1.7 report publication source.
+- **Moving branch:** `science/v2-sap-conformant-mi` may advance for documentation maintenance. Its HEAD is not the immutable release identity.
+- **Report version:** 1.7 — Complete Figure Integration and Visual Integrity. **Scientific qualification:** `PARTIALLY_QUALIFIED` (unchanged).
+
+The tag tree and all five downloadable release assets remain unchanged historical snapshots, including their embedded stale provenance text. Metadata corrections apply to the maintained branch documents and GitHub release description only; they do not alter the published report binaries. Use the immutable tag for reproduction and these maintained instructions for corrected checkout identity. The later documentation-maintenance SHA is recorded in an external closure receipt, not self-referenced here.
 
 ---
 
@@ -30,14 +42,12 @@ This repository provides two distinct pathways for independent verification.
 git clone https://github.com/mobaradez314/vasotonin-synthetic-sap-reproducible-analysis.git
 cd vasotonin-synthetic-sap-reproducible-analysis
 
-# 2. Checkout the definitive release tag (recommended for reproducibility)
-git checkout v2.1.3-final-publication
-# OR checkout the scientific branch for latest maintenance
-# git checkout science/v2-sap-conformant-mi
-
-# 3. Verify commit
-git log --oneline -1
-# Expected: b14cbf7 Publication v1.6: corrected figures 6-10, updated docs to v1.6, updated commit refs to 9e7c30f
+# Checkout and verify the immutable release (not the moving branch)
+git checkout --detach v2.1.4-embedded-figures
+git rev-parse HEAD
+# Expected: 03cbe4720eaa5926c40e9745c98415126a126313
+test "$(git rev-parse HEAD)" = "03cbe4720eaa5926c40e9745c98415126a126313"
+test "$(git rev-parse 'v2.1.4-embedded-figures^{commit}')" = "03cbe4720eaa5926c40e9745c98415126a126313"
 
 # 3. Verify key result files exist
 ls results/*.json
@@ -138,14 +148,12 @@ All numerical values must match the published report (v1.7) exactly within round
 git clone https://github.com/mobaradez314/vasotonin-synthetic-sap-reproducible-analysis.git
 cd vasotonin-synthetic-sap-reproducible-analysis
 
-# 2. Checkout the definitive release tag (recommended for reproducibility)
-git checkout v2.1.3-final-publication
-# OR checkout the scientific branch for latest maintenance
-# git checkout science/v2-sap-conformant-mi
-
-# 3. Verify commit
-git log --oneline -1
-# Expected: b14cbf7 Publication v1.6: corrected figures 6-10, updated docs to v1.6, updated commit refs to 9e7c30f
+# Checkout and verify the immutable release (not the moving branch)
+git checkout --detach v2.1.4-embedded-figures
+git rev-parse HEAD
+# Expected: 03cbe4720eaa5926c40e9745c98415126a126313
+test "$(git rev-parse HEAD)" = "03cbe4720eaa5926c40e9745c98415126a126313"
+test "$(git rev-parse 'v2.1.4-embedded-figures^{commit}')" = "03cbe4720eaa5926c40e9745c98415126a126313"
 
 # 3. Run report reproduction script
 # This generates all 11 figures + Markdown, HTML, DOCX, PDF reports

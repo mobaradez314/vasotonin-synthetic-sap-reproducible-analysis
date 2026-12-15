@@ -4,6 +4,17 @@
 
 ---
 
+## Release provenance
+
+- **Immutable release:** [v2.1.4-embedded-figures](https://github.com/mobaradez314/vasotonin-synthetic-sap-reproducible-analysis/releases/tag/v2.1.4-embedded-figures); **release tag target:** `03cbe4720eaa5926c40e9745c98415126a126313`.
+- **Scientific evidence commit for this maintenance:** `03cbe4720eaa5926c40e9745c98415126a126313` (the preserved v2.1.4 evidence snapshot, not a new scientific freeze or qualification).
+- **Historical v2.1.3 release:** `v2.1.3-final-publication` at `b14cbf7539b16a60e206d6c6f9248fef6f678d99`; not the v2.1.4 target.
+- **Historical documentation/reproduction milestone:** `c5a5b86d705bd6158af77bc52894affcad8f2be1` added the report-reproduction script and documentation/CI corrections; it is not the v1.7 report publication source.
+- **Moving branch:** `science/v2-sap-conformant-mi` may advance for documentation maintenance. Its HEAD is not the immutable release identity.
+- **Report version:** 1.7 — Complete Figure Integration and Visual Integrity. **Scientific qualification:** `PARTIALLY_QUALIFIED` (unchanged).
+
+The tag tree and all five downloadable release assets remain unchanged historical snapshots, including their embedded stale provenance text. Metadata corrections apply to the maintained branch documents and GitHub release description only; they do not alter the published report binaries. Use the immutable tag for reproduction and these maintained instructions for corrected checkout identity. The later documentation-maintenance SHA is recorded in an external closure receipt, not self-referenced here.
+
 ## Study Overview
 
 | Element | Description |
@@ -192,7 +203,7 @@ vasotonin-analysis/
 │   ├── multiplicity_analysis.json         # Fixed-sequence results
 │   └── simulation_full_R37_optB/          # Simulation summary + results (+ NPZ + checkpoints)
 ├── reports/
-│   ├── VASOTONIN_Clinical_Study_Report.md      # Final report (v1.5)
+│   ├── VASOTONIN_Clinical_Study_Report.md      # Report v1.7 Markdown (maintained provenance)
 │   ├── VASOTONIN_Clinical_Study_Report.docx    # Word format
 │   ├── VASOTONIN_Clinical_Study_Report.pdf     # PDF format
 │   └── VASOTONIN_Clinical_Study_Report.html    # HTML format
@@ -209,11 +220,12 @@ vasotonin-analysis/
 # 1. Clone repository
 git clone https://github.com/mobaradez314/vasotonin-synthetic-sap-reproducible-analysis.git
 cd vasotonin-synthetic-sap-reproducible-analysis
-git checkout science/v2-sap-conformant-mi
-
-# 2. Verify commit
-git log --oneline -1
-# Expected: b14cbf7 (Publication v1.6: corrected figures 6-10, updated docs to v1.6)
+# Checkout and verify the immutable release (not the moving branch)
+git checkout --detach v2.1.4-embedded-figures
+git rev-parse HEAD
+# Expected: 03cbe4720eaa5926c40e9745c98415126a126313
+test "$(git rev-parse HEAD)" = "03cbe4720eaa5926c40e9745c98415126a126313"
+test "$(git rev-parse 'v2.1.4-embedded-figures^{commit}')" = "03cbe4720eaa5926c40e9745c98415126a126313"
 
 # 3. Verify key result files exist
 ls results/*.json
@@ -284,7 +296,19 @@ Requires ~11 hours on 6 workers. See `REPRODUCTION_INSTRUCTIONS.md` for full env
 
 ---
 
-## Final Report Files
+## Published Report Assets (v1.7)
+
+| Published asset | SHA256 of downloaded bytes |
+|---|---|
+| [REPRODUCTION_INSTRUCTIONS.md](https://github.com/mobaradez314/vasotonin-synthetic-sap-reproducible-analysis/releases/download/v2.1.4-embedded-figures/REPRODUCTION_INSTRUCTIONS.md) | `b3763b906ab1f963c0b455bdd56840ff6a16bc22155cd1e38f8e494b7a0b2f75` |
+| [SAP_DEVIATION_REGISTER.md](https://github.com/mobaradez314/vasotonin-synthetic-sap-reproducible-analysis/releases/download/v2.1.4-embedded-figures/SAP_DEVIATION_REGISTER.md) | `62446fdba46212c884e73cd36c0f01e1196f88d9874757b50eee56c51ddaf5dc` |
+| [VASOTONIN_Clinical_Study_Report.docx](https://github.com/mobaradez314/vasotonin-synthetic-sap-reproducible-analysis/releases/download/v2.1.4-embedded-figures/VASOTONIN_Clinical_Study_Report.docx) | `55a913777c7cdb7771254d27f4d9777ac3f7d9e61beb18ac79b049ae30ff0ab6` |
+| [VASOTONIN_Clinical_Study_Report.md](https://github.com/mobaradez314/vasotonin-synthetic-sap-reproducible-analysis/releases/download/v2.1.4-embedded-figures/VASOTONIN_Clinical_Study_Report.md) | `22dee94ea6d0edb40431cdc81f0398089f76a88e5854804b2b87f6ad2e04e257` |
+| [VASOTONIN_Clinical_Study_Report.pdf](https://github.com/mobaradez314/vasotonin-synthetic-sap-reproducible-analysis/releases/download/v2.1.4-embedded-figures/VASOTONIN_Clinical_Study_Report.pdf) | `b3e870d9a6c5b495c89fce117d302bf0fd52a88d22812dc7f6fb8d4fd3db3fca` |
+
+The release has five downloadable assets; HTML is not a separate release attachment. Tracked binaries and historical checksum tables must not be confused with downloaded release assets.
+
+### Historical v1.5 Report Checksums (not v2.1.4 asset digests)
 
 | Format | Path | SHA256 |
 |--------|------|--------|
@@ -306,7 +330,7 @@ Requires ~11 hours on 6 workers. See `REPRODUCTION_INSTRUCTIONS.md` for full env
 @software{vasotonin_v2_2026,
   author       = {Marc-Olivier Baradez},
   title        = {VASOTONIN V2: Synthetic Clinical Trial Statistical Analysis},
-  version      = {1.5},
+  version      = {1.7},
   year         = {2026},
   url          = {https://github.com/mobaradez314/vasotonin-synthetic-sap-reproducible-analysis},
   note         = {Synthetic clinical trial with AI-agent statistical analysis and full simulation validation}
@@ -317,20 +341,24 @@ Requires ~11 hours on 6 workers. See `REPRODUCTION_INSTRUCTIONS.md` for full env
 
 ---
 
+## Historical audit provenance
+
+`audit/release_status.json`, `audit/release_candidate_manifest.json`, `audit/scientific_freeze_manifest.json`, versioned completion manifests, and the `FINAL_*` receipts record earlier candidates, freezes and reviews. Their original identifiers and status labels are historical evidence, not the current v2.1.4 release identity; they are intentionally preserved byte-for-byte. The release provenance above supersedes them for current publication metadata.
+
 ## Navigation
 
 | Document | Purpose |
 |----------|---------|
-| [Final Clinical Study Report](reports/VASOTONIN_Clinical_Study_Report.md) | Complete scientific report v1.5 |
+| [Final Clinical Study Report](reports/VASOTONIN_Clinical_Study_Report.md) | Scientific report v1.7; maintained provenance metadata |
 | [SAP Deviation Register](audit/SAP_DEVIATION_REGISTER.md) | 14 material deviations documented |
-| [Final Completion Report](audit/FINAL_COMPLETION_REPORT_v1.4.md) | Final provenance disclosure completion summary |
+| [Final Completion Report](audit/FINAL_COMPLETION_REPORT_v1.4.md) | Historical v1.4 provenance disclosure completion summary |
 | [Reproduction Instructions](REPRODUCTION_INSTRUCTIONS.md) | Two pathways (A: no simulation; B: full) |
 | [R38 Simulation Qualification](audit/rounds/R38/R38_POST_SIMULATION_QUALIFICATION_REPORT.md) | SAP §11 verification |
-| [Final Verification Summary](FINAL_VERIFICATION_SUMMARY.md) | Numerical consistency verification |
-| [Final Recovery Receipt](FINAL_RECOVERY_RECEIPT.md) | Archive recovery test results |
+| [Final Verification Summary](FINAL_VERIFICATION_SUMMARY.md) | Historical v1.1 numerical consistency verification |
+| [Final Recovery Receipt](FINAL_RECOVERY_RECEIPT.md) | Historical v1.1 archive recovery test results |
 
 ---
 
-**Repository State:** Definitive publication-quality complete (v1.5). Responder provenance discrepancy documented (canonical implementation exists with SAP endpoint and MI-aware pooling; persisted result uses different endpoint and simple logistic regression; no established execution-to-result provenance); valid confirmatory inference at responder gate NOT ESTABLISHED; AI workflow limitation documented; multiplicity algorithm verified but integrated qualification PARTIAL. Report numerically consistent with machine-readable evidence. Recovery archives verified. Public release published.
+**Repository State:** Scientific report v1.7; immutable release `v2.1.4-embedded-figures`.  Responder provenance discrepancy documented (canonical implementation exists with SAP endpoint and MI-aware pooling; persisted result uses different endpoint and simple logistic regression; no established execution-to-result provenance); valid confirmatory inference at responder gate NOT ESTABLISHED; AI workflow limitation documented; multiplicity algorithm verified but integrated qualification PARTIAL. Report numerically consistent with machine-readable evidence. Recovery archives verified. Public release published.
 
-*Commit: `b14cbf7` | Branch: `science/v2-sap-conformant-mi` | Report Version: 1.6 (Figure Integrity and Reproducibility Corrections)*
+*Release: `v2.1.4-embedded-figures` | Release tag target: `03cbe4720eaa5926c40e9745c98415126a126313` | Moving branch: `science/v2-sap-conformant-mi` | Report version: 1.7*
