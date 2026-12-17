@@ -1,0 +1,29 @@
+{
+  "r_mmrm_kenward_roger": {
+    "estimate_treatment_effect": [1.0055],
+    "se": [0.5947],
+    "df": [235.4826],
+    "t_stat": [1.6909],
+    "p_value": [0.0922],
+    "ci_lower": [-0.166],
+    "ci_upper": [2.177],
+    "method": ["full Kenward-Roger (mmrm)"],
+    "contrast": ["treatment_arm1 - treatment_arm0 (vasotonin - placebo)"]
+  },
+  "r_mmrm_satterthwaite": {
+    "estimate_treatment_effect": [1.0055],
+    "se": [0.5991],
+    "df": [235.4826],
+    "t_stat": [1.6784],
+    "p_value": [0.0946],
+    "ci_lower": [-0.1747],
+    "ci_upper": [2.1857],
+    "method": ["Satterthwaite (mmrm)"],
+    "contrast": ["treatment_arm1 - treatment_arm0 (vasotonin - placebo)"]
+  },
+  "package_versions": {
+    "mmrm": ["0.3.19"],
+    "emmeans": ["2.0.5"],
+    "R": ["R version 4.3.3 (2024-02-29)"]
+  }
+}
