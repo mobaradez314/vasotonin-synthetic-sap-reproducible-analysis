@@ -1,0 +1,52 @@
+{
+  "endpoint": "Responder (SBP<140 & DBP<90)",
+  "converged": true,
+  "model": "Firth penalized logistic regression (MI-aware, Barnard-Rubin pooling)",
+  "n": 272,
+  "n_imputations": 100,
+  "n_iterations": 10,
+  "df_complete": 255,
+  "responder_rate_placebo": 0.1199,
+  "responder_rate_vasotonin": 0.2257,
+  "risk_difference": {
+    "estimate": 0.105777,
+    "se": 0.046752,
+    "ci_95": [
+      0.013659,
+      0.197896
+    ],
+    "df": 229.5,
+    "p_value": 0.024602
+  },
+  "odds_ratio": {
+    "estimate": 2.030156,
+    "ci_95": [
+      1.081752,
+      3.810055
+    ],
+    "log_or": 0.708113,
+    "se_log_or": 0.319501,
+    "df": 229.4,
+    "p_value": 0.027652
+  },
+  "method": "Firth penalized logistic regression with marginal standardization and Barnard-Rubin pooling",
+  "note": "Firth penalized logistic regression with marginal standardization; Barnard-Rubin pooling with df_complete=255; complete separation detected in all 100 imputations with full covariate model; Firth penalization provides finite unbiased estimates",
+  "covariates": [
+    "treatment",
+    "sbp_baseline",
+    "dbp_baseline",
+    "stratum_sbp_high",
+    "stratum_age_old",
+    "site_SITE-02",
+    "site_SITE-03",
+    "site_SITE-04",
+    "site_SITE-05",
+    "site_SITE-06",
+    "site_SITE-07",
+    "site_SITE-08",
+    "site_SITE-09",
+    "site_SITE-10",
+    "site_SITE-11",
+    "site_SITE-12"
+  ]
+}

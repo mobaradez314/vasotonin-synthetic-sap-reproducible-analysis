@@ -1,0 +1,39 @@
+{
+  "timestamp_utc": "2026-12-09T23:21:35.622362Z",
+  "scenarios": {
+    "null_mar_mmr_repro": {
+      "name": "null_mar_mmr_repro",
+      "n_replicates": 5,
+      "base_seed": 100000,
+      "treatment_effect": 0.0,
+      "mechanism": "MAR",
+      "delta": null,
+      "analysis_method": "MMRM",
+      "n_imputations": 10
+    }
+  },
+  "performance": {
+    "null_mar_mmr_repro": {
+      "n_replicates": 5,
+      "n_converged": 5,
+      "convergence_rate": 1.0,
+      "convergence_rate_mcse": 0.0,
+      "mean_estimate": 0.40412968551860573,
+      "bias": 0.40412968551860573,
+      "bias_mcse": 0.623584000564946,
+      "relative_bias_pct": 0.0,
+      "coverage": 0.8,
+      "coverage_mcse": 0.17888543819998315,
+      "rejection_rate": 0.2,
+      "rejection_rate_mcse": 0.1788854381999832,
+      "empirical_se": 1.3943762149444865,
+      "mean_model_se": 1.030251714921819,
+      "se_ratio": 1.3534325590036014,
+      "mcse_bias": 0.623584000564946,
+      "mcse_coverage": 0.17888543819998315,
+      "mcse_rejection": 0.1788854381999832
+    }
+  },
+  "total_replicates": 5,
+  "max_workers": 1
+}

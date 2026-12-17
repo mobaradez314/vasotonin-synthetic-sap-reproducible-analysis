@@ -1,0 +1,36 @@
+# LOCAL_ONLY Mode Configuration
+# Uses only hermes-second-brain and hermes-wiki vaults for methodological evidence
+
+mode: "LOCAL_ONLY"
+description: "Methodological evidence from combined read-only hermes-second-brain and hermes-wiki vaults. No web access."
+
+vaults:
+  - id: "hermes-second-brain"
+    path: "~/hermes-second-brain/"
+    domains:
+      - "clinical-statistics"
+      - "clinical-trials"
+      - "biotech-cgt"
+      - "regulations-policy"
+      - "digital-twins"
+  - id: "hermes-wiki"
+    path: "~/hermes-wiki/"
+    domains:
+      - "clinical-statistics"
+      - "clinical-trials"
+      - "regulations-policy"
+
+evidence_retrieval:
+  strategy: "metadata_headings_lexical -> semantic -> wikilink_backlink_1_2_hops"
+  deduplication: true
+  conflict_resolution: "document_both_sources"
+
+prohibited:
+  - web_search
+  - external_api_calls
+  - private_vault_modification
+
+output_dir: "results/local_only"
+evidence_ledger: "evidence/local_only/ledger.csv"
+vault_coverage: "evidence/local_only/vault_coverage.csv"
+manifest: "evidence/local_only/manifest.json"

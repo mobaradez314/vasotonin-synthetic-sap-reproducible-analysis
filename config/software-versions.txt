@@ -1,0 +1,19 @@
+# Software Versions Used in VASOTONIN Analysis
+
+Python: 3.12.3
+NumPy: 2.4.6
+SciPy: 1.17.1
+pandas: 3.0.3
+statsmodels: 0.15.0
+
+# Additional packages (standard library)
+json: 3.12.3
+pathlib: 3.12.3
+datetime: 3.12.3
+typing: 3.12.3
+warnings: 3.12.3
+hashlib: 3.12.3
+
+# Analysis date
+analysis_date: 2026-11-23
+analysis_timestamp: 2026-11-23T16:15:00Z

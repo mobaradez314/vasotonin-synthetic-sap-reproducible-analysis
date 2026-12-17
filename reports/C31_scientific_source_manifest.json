@@ -1,0 +1,167 @@
+{
+  "version": "C31-document-qualification",
+  "generated_utc": "2026-12-17T17:51:23.402851+00:00",
+  "scope": "Source identity and qualified interpretation only. No model fitting, MI, simulation, or scientific arithmetic performed.",
+  "source_baseline_commit": "fa1253cedc07d29d43c98cf7e0007dec0180f3d0",
+  "source_identity": {
+    "frozen_sap": {
+      "path": "inputs/frozen/VASOTONIN_Statistical_Analysis_Plan_v2.docx",
+      "archive_path": "inputs/frozen/VASOTONIN_Statistical_Analysis_Plan_v2.docx",
+      "sha256": "fcc0fe23b3518b3c5591d0d2d4b50d658f7a95ac04186b335dff9a585fdbf78a",
+      "bytes": 49219
+    },
+    "frozen_dataset": {
+      "path": "inputs/frozen/VASOTONIN_synthetic_corrected_v2.csv",
+      "archive_path": "inputs/frozen/VASOTONIN_synthetic_corrected_v2.csv",
+      "sha256": "82abced9da313661308b71d27e2c9164b06229cec45264fb19678d52beaf50fd",
+      "bytes": 120318
+    },
+    "frozen_generator": {
+      "path": "inputs/frozen/VASOTONIN_generate_corrected_v2.py",
+      "archive_path": "inputs/frozen/VASOTONIN_generate_corrected_v2.py",
+      "sha256": "bc409122d2ffc8a5541b4e01313698084211df4246004d419cb96c14fbe85e5c",
+      "bytes": 13510
+    },
+    "firth_source": {
+      "path": "src/missingness/firth_logistic.py",
+      "archive_path": "src/missingness/firth_logistic.py",
+      "sha256": "5bd45c806580f4eabb76c5ef4effedf86ab197525377b95b8a98edce68d9a6a0",
+      "bytes": 2690
+    },
+    "primary_full_kr": {
+      "path": "results/local_only/r_mmrm_validation.json",
+      "archive_path": "results/local_only/r_mmrm_validation.json",
+      "sha256": "a47a9a22e08f58c5cef43229a112add42eab188b573ecebbe0ebb34dc980bf83",
+      "bytes": 12114
+    },
+    "dbp_full_kr": {
+      "path": "results/local_only/r_mmrm_dbp_validation.json",
+      "archive_path": "results/local_only/r_mmrm_dbp_validation.json",
+      "sha256": "000ef113333b833ad7ad9dcddefb8e1ab99a2e4713fc714a802f5c8460fcbb18",
+      "bytes": 8860
+    },
+    "hr_full_kr": {
+      "path": "results/local_only/r_mmrm_hr_validation.json",
+      "archive_path": "results/local_only/r_mmrm_hr_validation.json",
+      "sha256": "9dbe549d073f613db9136108dccf191687b9484a94535aaba7e41dc9cbe076be",
+      "bytes": 795
+    },
+    "responder_summary_C30": {
+      "path": "results/responder_analysis.json",
+      "archive_path": "results/responder_analysis.json",
+      "sha256": "42b71ade83f310abdaf5f725ab5e4b6263713eda1e6df7b947e0a1cd9a52a616",
+      "bytes": 1379
+    },
+    "secondary_integrated_C30": {
+      "path": "results/local_only_v2/secondary_endpoints_results_v2.json",
+      "archive_path": "results/local_only_v2/secondary_endpoints_results_v2.json",
+      "sha256": "3641fda28ac4aedf2f9a5d79f4e921e5a0b8da7dc34eff07c51f7040de8fa3b6",
+      "bytes": 5139
+    },
+    "historical_simple_logistic_source": {
+      "path": "reports/pre_review_archive/VASOTONIN_Clinical_Study_Report.md",
+      "archive_path": "reports/pre_review_archive/VASOTONIN_Clinical_Study_Report.md",
+      "sha256": "4bf2cdf9b289ed5c5e75f7e8dd5ae405d0c4ae1830d5133a0d74e05cff6263c1",
+      "bytes": 35576
+    },
+    "historical_deviation_register": {
+      "path": "audit/SAP_DEVIATION_REGISTER.md",
+      "archive_path": "audit/SAP_DEVIATION_REGISTER.md",
+      "sha256": "62446fdba46212c884e73cd36c0f01e1196f88d9874757b50eee56c51ddaf5dc",
+      "bytes": 16306
+    },
+    "responder_100_records_C30": {
+      "path": "/home/mobaradez/hermes-work/c30-checkpoint/responder_execution_evidence.json",
+      "archive_path": "scientific_evidence/responder_execution_evidence.json",
+      "sha256": "f998ad66ec923200c7927b69d96546bc6ea65d6d294f49224415c9a58be03b8b",
+      "bytes": 45696
+    },
+    "multiplicity_numeric_C30_historical": {
+      "path": "results/multiplicity_analysis.json",
+      "archive_path": "results/multiplicity_analysis.json",
+      "sha256": "71ed70c0e176778c147f32ab660d75f2a08840c32a1169cab77d87a7bcc96165",
+      "bytes": 1239
+    },
+    "mar_mi": {
+      "path": "results/mar_mi_analysis.json",
+      "archive_path": "results/mar_mi_analysis.json",
+      "sha256": "036ff356aba2b50a04ad810bbaa7365f44000257236cafa86315364690d5a02d",
+      "bytes": 10009
+    },
+    "historical_simulation": {
+      "path": "results/simulation_full_R37_optB/simulation_summary.json",
+      "archive_path": "results/simulation_full_R37_optB/simulation_summary.json",
+      "sha256": "e1425307ed99993ffca33d5f3508e0bd1485713129aa06edd81f70f5266f8824",
+      "bytes": 11520
+    },
+    "report_markdown": {
+      "path": "reports/VASOTONIN_Clinical_Study_Report.md",
+      "archive_path": "reports/VASOTONIN_Clinical_Study_Report.md",
+      "sha256": "fe01dd3cd573e82210dd5d50d001f0abfa275b27434b77178dc283422aab5207",
+      "bytes": 67821
+    }
+  },
+  "prior_C30_manifest_status": "REJECTED for scientific qualification: empty-file SHA256 placeholders, pending commit, unqualified responder marked confirmatory. Immutable prior manifest not modified.",
+  "independent_external_pooling_review": "Risk difference and log-OR Barnard–Rubin arithmetic independently verified by reviewer conditional on 100 supplied individual records and df_complete=255; C31 does not rerun pooling or fits.",
+  "responder": {
+    "status": "SUPPORTIVE; CONFIRMATORY_GATE_3_ELIGIBILITY_NOT_ESTABLISHED",
+    "risk_difference": {
+      "estimate": 0.10577718046826717,
+      "within_variance": 0.0020118813659866196,
+      "between_variance": 0.0001721655102803448,
+      "total_variance": 0.002185768531369768,
+      "se": 0.046752203492132514,
+      "df": 229.47761047504923,
+      "p": 0.024602074290600583,
+      "ci95": [
+        0.013658719296768429,
+        0.19789564163976592
+      ]
+    },
+    "log_odds_ratio": {
+      "estimate": 0.7081127856825462,
+      "within_variance": 0.09394787776568657,
+      "between_variance": 0.008052413229795809,
+      "total_variance": 0.10208081512778033,
+      "se": 0.3195008843927984,
+      "df": 229.438859825707,
+      "p": 0.02765216085358815
+    },
+    "odds_ratio": {
+      "estimate": 2.0301563010535033,
+      "ci95": [
+        1.0817519448575537,
+        3.8100551852947864
+      ]
+    },
+    "limitations": [
+      "Post hoc Firth after separation, not prespecified as such in frozen SAP",
+      "No independent fit convergence/adjusted-score residual/fallback audit",
+      "10-iteration imputation convergence not established by separate 20-iteration diagnostics"
+    ]
+  },
+  "numeric_gate_sequence": [
+    {
+      "endpoint": "SBP",
+      "p": 0.00076004231436,
+      "scientific_eligibility": "CONFIRMATORY"
+    },
+    {
+      "endpoint": "DBP",
+      "p": 5.2568538349e-05,
+      "scientific_eligibility": "CONFIRMATORY"
+    },
+    {
+      "endpoint": "dual-target responder",
+      "p": 0.024602074290600583,
+      "scientific_eligibility": "NOT_ESTABLISHED; SUPPORTIVE"
+    },
+    {
+      "endpoint": "HR",
+      "p": 0.0922,
+      "scientific_eligibility": "NOT_ESTABLISHED downstream of unresolved Gate 3; numerically nonsignificant"
+    }
+  ],
+  "overall_scientific_qualification": "PARTIALLY_QUALIFIED",
+  "current_sap_compliance": "PARTIAL: Firth separation remedy was post hoc and responder gate is not established; simulation validation for corrected full-KR/Firth pipeline absent"
+}

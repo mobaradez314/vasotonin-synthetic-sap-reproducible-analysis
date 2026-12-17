@@ -1,0 +1,52 @@
+VASOTONIN METHOD-SPECIFIC WORKER LIMIT BENCHMARK
+Started: 2026-12-10T00:09:06.940853Z
+Methods: ['MMRM', 'MAR_MI']
+Worker counts: [1, 2, 4, 6, 8, 10, 12]
+MI imputations: 100 (production)
+
+  MMRM @ 1 workers: 5 replicates
+    -> 93.8s, 5/5 converged, 0.053 reps/sec, peak_mem=9.0MB
+
+  MMRM @ 2 workers: 5 replicates
+    -> 57.9s, 5/5 converged, 0.086 reps/sec, peak_mem=107.9MB
+
+  MMRM @ 4 workers: 5 replicates
+    -> 40.2s, 5/5 converged, 0.124 reps/sec, peak_mem=108.1MB
+
+  MMRM @ 6 workers: 5 replicates
+    -> 26.9s, 5/5 converged, 0.186 reps/sec, peak_mem=108.1MB
+
+  MMRM @ 8 workers: 5 replicates
+    -> 31.0s, 5/5 converged, 0.161 reps/sec, peak_mem=108.1MB
+
+  MMRM @ 10 workers: 5 replicates
+    -> 30.5s, 5/5 converged, 0.164 reps/sec, peak_mem=108.1MB
+
+  MMRM @ 12 workers: 5 replicates
+    -> 30.0s, 5/5 converged, 0.167 reps/sec, peak_mem=108.2MB
+
+  MAR_MI @ 1 workers: 5 replicates
+    -> 212.9s, 5/5 converged, 0.023 reps/sec, peak_mem=108.2MB
+
+  MAR_MI @ 2 workers: 5 replicates
+    -> 133.2s, 5/5 converged, 0.038 reps/sec, peak_mem=250.3MB
+
+  MAR_MI @ 4 workers: 5 replicates
+    -> 98.5s, 5/5 converged, 0.051 reps/sec, peak_mem=250.5MB
+
+  MAR_MI @ 6 workers: 5 replicates
+    -> 70.9s, 5/5 converged, 0.071 reps/sec, peak_mem=250.5MB
+
+  MAR_MI @ 8 workers: 5 replicates
+    -> 72.9s, 5/5 converged, 0.069 reps/sec, peak_mem=250.5MB
+
+  MAR_MI @ 10 workers: 5 replicates
+    -> 73.1s, 5/5 converged, 0.068 reps/sec, peak_mem=250.5MB
+
+  MAR_MI @ 12 workers: 5 replicates
+    -> 72.0s, 5/5 converged, 0.069 reps/sec, peak_mem=250.5MB
+
+======================================================================
+METHOD-SPECIFIC BENCHMARK COMPLETE
+======================================================================
+Results saved to: /home/mobaradez/vasotonin-analysis/results/method_specific_benchmark/method_benchmark_results.json

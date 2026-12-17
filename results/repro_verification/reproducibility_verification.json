@@ -1,0 +1,27 @@
+{
+  "scenario": "null_mar_mmr_repro",
+  "n_replicates": 5,
+  "serial": {
+    "convergence_rate": 1.0,
+    "bias": 0.40412968551860573,
+    "coverage": 0.8,
+    "rejection_rate": 0.2,
+    "empirical_se": 1.3943762149444865,
+    "mean_model_se": 1.030251714921819
+  },
+  "parallel": {
+    "convergence_rate": 1.0,
+    "bias": 0.40412968551860573,
+    "coverage": 0.8,
+    "rejection_rate": 0.2,
+    "empirical_se": 1.3943762149444865,
+    "mean_model_se": 1.030251714921819
+  },
+  "differences": {
+    "bias_diff": 0.0,
+    "coverage_diff": 0.0,
+    "rejection_rate_diff": 0.0,
+    "empirical_se_diff": 0.0
+  },
+  "equivalent": true
+}

@@ -1,0 +1,3406 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc 3.14" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>Vasotonin Clinical Study Report</title>
+  <style>
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    html {
+      color: #1a1a1a;
+      color: light-dark(#1a1a1a, #fdfdfd);
+      background-color: #fdfdfd;
+      background-color: light-dark(#fdfdfd, #1a1a1a);
+      color-scheme: light dark;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a, a:visited {
+      color: inherit;
+    }
+    img {
+      max-width: 100%;
+    }
+    svg {
+      height: auto;
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid;
+      border-color: #e6e6e6;
+      border-color: light-dark(#e6e6e6, #4c4c4c);
+      color: #606060;
+      color: light-dark(#606060, #b6b6b6);
+    }
+    code {
+      white-space: pre-wrap;
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      border: none;
+      border-top: 1px solid currentColor;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid currentColor;
+      border-bottom: 1px solid currentColor;
+    }
+    th {
+      border-top: 1px solid currentColor;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    span.smallcaps{font-variant: small-caps;}
+    em, em em em, em em em em em {
+      font-style: italic;
+    }
+    em em, em em em em {
+      font-style: normal;
+    }
+    div.columns{display: flex; gap: 1.5em;}
+    div.column{flex: auto;}
+    @media screen {
+    div.columns{gap: min(4vw, 1.5em);}
+    div.column{overflow-x: auto;}
+    }
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+    /* CSS for syntax highlighting */
+    html { -webkit-text-size-adjust: 100%; }
+    pre > code.sourceCode { white-space: pre; position: relative; }
+    pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+    pre > code.sourceCode > span:empty { height: 1.2em; }
+    .sourceCode { overflow: visible; }
+    code.sourceCode > span { color: inherit; text-decoration: inherit; }
+    div.sourceCode { margin: 1em 0; }
+    pre.sourceCode { margin: 0; }
+    @media screen {
+    div.sourceCode { overflow: auto; }
+    }
+    @media print {
+    pre > code.sourceCode { white-space: pre-wrap; }
+    pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+    }
+    pre.numberSource code
+      { counter-reset: source-line 0; }
+    pre.numberSource code > span
+      { position: relative; left: -4em; counter-increment: source-line; }
+    pre.numberSource code > span > a:first-child::before
+      { content: counter(source-line);
+        position: relative; left: -1em; text-align: right; vertical-align: baseline;
+        border: none; display: inline-block;
+        -webkit-touch-callout: none; -webkit-user-select: none;
+        -khtml-user-select: none; -moz-user-select: none;
+        -ms-user-select: none; user-select: none;
+        padding: 0 4px; width: 4em;
+        color: #aaaaaa;
+      }
+    pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa;  padding-left: 4px; }
+    div.sourceCode
+      {   }
+    @media screen {
+    pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+    }
+    code span.al { color: #ff0000; font-weight: bold; } /* Alert */
+    code span.an { color: #60a0b0; font-weight: bold; font-style: italic; } /* Annotation */
+    code span.at { color: #7d9029; } /* Attribute */
+    code span.bn { color: #40a070; } /* BaseN */
+    code span.bu { color: #008000; } /* BuiltIn */
+    code span.cf { color: #007020; font-weight: bold; } /* ControlFlow */
+    code span.ch { color: #4070a0; } /* Char */
+    code span.cn { color: #880000; } /* Constant */
+    code span.co { color: #60a0b0; font-style: italic; } /* Comment */
+    code span.cv { color: #60a0b0; font-weight: bold; font-style: italic; } /* CommentVar */
+    code span.do { color: #ba2121; font-style: italic; } /* Documentation */
+    code span.dt { color: #902000; } /* DataType */
+    code span.dv { color: #40a070; } /* DecVal */
+    code span.er { color: #ff0000; font-weight: bold; } /* Error */
+    code span.ex { } /* Extension */
+    code span.fl { color: #40a070; } /* Float */
+    code span.fu { color: #06287e; } /* Function */
+    code span.im { color: #008000; font-weight: bold; } /* Import */
+    code span.in { color: #60a0b0; font-weight: bold; font-style: italic; } /* Information */
+    code span.kw { color: #007020; font-weight: bold; } /* Keyword */
+    code span.op { color: #666666; } /* Operator */
+    code span.ot { color: #007020; } /* Other */
+    code span.pp { color: #bc7a00; } /* Preprocessor */
+    code span.sc { color: #4070a0; } /* SpecialChar */
+    code span.ss { color: #bb6688; } /* SpecialString */
+    code span.st { color: #4070a0; } /* String */
+    code span.va { color: #19177c; } /* Variable */
+    code span.vs { color: #4070a0; } /* VerbatimString */
+    code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } /* Warning */
+    @media print {
+      html {
+        color-scheme: light only;
+      }
+      html, body, pre, code {
+        background-color: transparent;
+      }
+      body, a, a:visited, blockquote {
+        color: black;
+      }
+      pre, code {
+        padding: 0;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }  </style>
+</head>
+<body>
+<header id="title-block-header">
+<h1 class="title">Vasotonin Clinical Study Report</h1>
+</header>
+<nav id="TOC" role="doc-toc">
+<ul>
+<li><a href="#vasotonin-clinical-trial-study-report"
+id="toc-vasotonin-clinical-trial-study-report">Vasotonin Clinical Trial
+Study Report</a>
+<ul>
+<li><a href="#table-of-contents" id="toc-table-of-contents">Table of
+Contents</a></li>
+<li><a href="#list-of-tables" id="toc-list-of-tables">List of
+Tables</a></li>
+<li><a href="#list-of-figures" id="toc-list-of-figures">List of
+Figures</a></li>
+<li><a href="#abbreviations-and-notation"
+id="toc-abbreviations-and-notation">Abbreviations and Notation</a></li>
+<li><a href="#executive-summary" id="toc-executive-summary">Executive
+Summary</a>
+<ul>
+<li><a href="#study-design-and-population"
+id="toc-study-design-and-population">Study Design and
+Population</a></li>
+<li><a href="#primary-efficacy-results"
+id="toc-primary-efficacy-results">Primary Efficacy Results</a></li>
+<li><a href="#secondary-efficacy-results"
+id="toc-secondary-efficacy-results">Secondary Efficacy Results</a></li>
+<li><a href="#multiplicity-control"
+id="toc-multiplicity-control">Multiplicity Control</a></li>
+<li><a href="#responder-evidence-and-qualification"
+id="toc-responder-evidence-and-qualification">Responder Evidence and
+Qualification</a></li>
+<li><a href="#mnar-sensitivity" id="toc-mnar-sensitivity">MNAR
+Sensitivity</a></li>
+<li><a href="#simulation-validation-sap-11"
+id="toc-simulation-validation-sap-11">Simulation Validation (SAP
+§11)</a></li>
+<li><a href="#ai-assisted-methodology"
+id="toc-ai-assisted-methodology">AI-Assisted Methodology</a></li>
+<li><a href="#overall-scientific-qualification"
+id="toc-overall-scientific-qualification">Overall Scientific
+Qualification</a></li>
+</ul></li>
+<li><a href="#introduction-and-scientific-rationale"
+id="toc-introduction-and-scientific-rationale">1. Introduction and
+Scientific Rationale</a>
+<ul>
+<li><a href="#hypothetical-vasotonin-program"
+id="toc-hypothetical-vasotonin-program">1.1 Hypothetical Vasotonin
+Program</a></li>
+<li><a href="#scientific-and-statistical-motivation"
+id="toc-scientific-and-statistical-motivation">1.2 Scientific and
+Statistical Motivation</a></li>
+<li><a href="#objectives" id="toc-objectives">1.3 Objectives</a></li>
+</ul></li>
+<li><a href="#study-design-and-synthetic-dataset"
+id="toc-study-design-and-synthetic-dataset">2. Study Design and
+Synthetic Dataset</a>
+<ul>
+<li><a href="#trial-design" id="toc-trial-design">2.1 Trial
+Design</a></li>
+<li><a href="#estimands-per-ich-e9r1"
+id="toc-estimands-per-ich-e9r1">2.2 Estimands (Per ICH E9(R1))</a></li>
+<li><a href="#frozen-sap-key-specifications"
+id="toc-frozen-sap-key-specifications">2.3 Frozen SAP — Key
+Specifications</a></li>
+<li><a href="#frozen-dataset" id="toc-frozen-dataset">2.4 Frozen
+Dataset</a></li>
+</ul></li>
+<li><a href="#scientific-knowledge-and-ai-methodology"
+id="toc-scientific-knowledge-and-ai-methodology">3. Scientific Knowledge
+and AI Methodology</a>
+<ul>
+<li><a href="#vault-first-knowledge-retrieval"
+id="toc-vault-first-knowledge-retrieval">3.1 Vault-First Knowledge
+Retrieval</a></li>
+<li><a href="#external-llm-use" id="toc-external-llm-use">3.2 External
+LLM Use</a></li>
+<li><a href="#verification-framework"
+id="toc-verification-framework">3.3 Verification Framework</a></li>
+</ul></li>
+<li><a href="#statistical-methods" id="toc-statistical-methods">4.
+Statistical Methods</a>
+<ul>
+<li><a href="#primary-analysis-mmrm" id="toc-primary-analysis-mmrm">4.1
+Primary Analysis: MMRM</a></li>
+<li><a href="#supporting-analysis-mar-multiple-imputation"
+id="toc-supporting-analysis-mar-multiple-imputation">4.2 Supporting
+Analysis: MAR Multiple Imputation</a></li>
+<li><a href="#mnar-sensitivity-1" id="toc-mnar-sensitivity-1">4.3 MNAR
+Sensitivity</a></li>
+<li><a href="#secondary-endpoints" id="toc-secondary-endpoints">4.4
+Secondary Endpoints</a></li>
+<li><a href="#multiplicity-control-1"
+id="toc-multiplicity-control-1">4.5 Multiplicity Control</a></li>
+</ul></li>
+<li><a href="#data-quality-and-descriptive-results"
+id="toc-data-quality-and-descriptive-results">5. Data Quality and
+Descriptive Results</a>
+<ul>
+<li><a href="#participant-disposition"
+id="toc-participant-disposition">5.1 Participant Disposition</a></li>
+<li><a href="#baseline-characteristics-itt"
+id="toc-baseline-characteristics-itt">5.2 Baseline Characteristics
+(ITT)</a></li>
+<li><a href="#missing-data-summary" id="toc-missing-data-summary">5.3
+Missing Data Summary</a></li>
+</ul></li>
+<li><a href="#primary-efficacy-results-1"
+id="toc-primary-efficacy-results-1">6. Primary Efficacy Results</a>
+<ul>
+<li><a href="#mmrm-primary" id="toc-mmrm-primary">6.1 MMRM
+(Primary)</a></li>
+<li><a href="#supporting-mar-mi-100-imputations"
+id="toc-supporting-mar-mi-100-imputations">6.2 Supporting MAR MI (100
+Imputations)</a></li>
+</ul></li>
+<li><a href="#secondary-efficacy-and-multiplicity"
+id="toc-secondary-efficacy-and-multiplicity">7. Secondary Efficacy and
+Multiplicity</a>
+<ul>
+<li><a href="#dbp-mmrm" id="toc-dbp-mmrm">7.1 DBP (MMRM)</a></li>
+<li><a href="#heart-rate-mmrm" id="toc-heart-rate-mmrm">7.2 Heart Rate
+(MMRM)</a></li>
+<li><a href="#responder-endpoint-provenance-disclosure"
+id="toc-responder-endpoint-provenance-disclosure">7.3 Responder
+Endpoint: Provenance Disclosure</a></li>
+<li><a href="#fixed-sequence-multiplicity-testing"
+id="toc-fixed-sequence-multiplicity-testing">7.4 Fixed-Sequence
+Multiplicity Testing</a></li>
+</ul></li>
+<li><a href="#missing-data-sensitivity-analyses"
+id="toc-missing-data-sensitivity-analyses">8. Missing-Data Sensitivity
+Analyses</a>
+<ul>
+<li><a href="#delta-adjusted-pattern-mixture-models"
+id="toc-delta-adjusted-pattern-mixture-models">8.1 Delta-Adjusted
+Pattern-Mixture Models</a></li>
+<li><a href="#jump-to-reference-j2r" id="toc-jump-to-reference-j2r">8.2
+Jump-to-Reference (J2R)</a></li>
+</ul></li>
+<li><a href="#simulation-study" id="toc-simulation-study">9. Simulation
+Study</a>
+<ul>
+<li><a href="#simulation-design-r37-campaign"
+id="toc-simulation-design-r37-campaign">9.1 Simulation Design (R37
+Campaign)</a></li>
+<li><a href="#operating-characteristics"
+id="toc-operating-characteristics">9.2 Operating
+Characteristics</a></li>
+<li><a href="#sap-requirement-verification"
+id="toc-sap-requirement-verification">9.3 SAP Requirement
+Verification</a></li>
+<li><a href="#simulation-harness-qualification"
+id="toc-simulation-harness-qualification">9.4 Simulation Harness
+Qualification</a></li>
+</ul></li>
+<li><a href="#safety-and-tolerability"
+id="toc-safety-and-tolerability">10. Safety and Tolerability</a>
+<ul>
+<li><a href="#adverse-events-teaes" id="toc-adverse-events-teaes">10.1
+Adverse Events (TEAEs)</a></li>
+<li><a href="#treatment-exposure-and-disposition"
+id="toc-treatment-exposure-and-disposition">10.2 Treatment Exposure and
+Disposition</a></li>
+<li><a href="#laboratory-safety-week-12"
+id="toc-laboratory-safety-week-12">10.3 Laboratory Safety (Week
+12)</a></li>
+</ul></li>
+<li><a href="#scientific-discussion" id="toc-scientific-discussion">11.
+Scientific Discussion</a>
+<ul>
+<li><a href="#main-statistical-findings"
+id="toc-main-statistical-findings">11.1 Main Statistical
+Findings</a></li>
+<li><a href="#agreement-between-supporting-analyses"
+id="toc-agreement-between-supporting-analyses">11.2 Agreement Between
+Supporting Analyses</a></li>
+<li><a href="#magnitude-and-uncertainty-of-estimated-effects"
+id="toc-magnitude-and-uncertainty-of-estimated-effects">11.3 Magnitude
+and Uncertainty of Estimated Effects</a></li>
+<li><a href="#missing-data-assumptions"
+id="toc-missing-data-assumptions">11.4 Missing-Data Assumptions</a></li>
+<li><a href="#sensitivity-analysis-interpretation"
+id="toc-sensitivity-analysis-interpretation">11.5 Sensitivity Analysis
+Interpretation</a></li>
+<li><a href="#simulation-evidence" id="toc-simulation-evidence">11.6
+Simulation Evidence</a></li>
+<li><a href="#inferential-limitations"
+id="toc-inferential-limitations">11.7 Inferential Limitations</a></li>
+<li><a href="#implications-of-unresolved-deviations"
+id="toc-implications-of-unresolved-deviations">11.8 Implications of
+Unresolved Deviations</a></li>
+<li><a href="#scientific-generalisability"
+id="toc-scientific-generalisability">11.9 Scientific
+Generalisability</a></li>
+</ul></li>
+<li><a
+href="#performance-and-limitations-of-the-ai-assisted-scientific-workflow"
+id="toc-performance-and-limitations-of-the-ai-assisted-scientific-workflow">12.
+Performance and Limitations of the AI-Assisted Scientific Workflow</a>
+<ul>
+<li><a href="#achievements" id="toc-achievements">12.1
+Achievements</a></li>
+<li><a href="#weaknesses-and-limitations"
+id="toc-weaknesses-and-limitations">12.2 Weaknesses and
+Limitations</a></li>
+<li><a href="#ai-reasoning-and-code-generation"
+id="toc-ai-reasoning-and-code-generation">12.3 AI Reasoning and Code
+Generation</a></li>
+<li><a href="#provenance-management-limitation"
+id="toc-provenance-management-limitation">12.4 Provenance Management
+Limitation</a></li>
+<li><a
+href="#why-successful-code-generation-validated-scientific-results"
+id="toc-why-successful-code-generation-validated-scientific-results">12.5
+Why Successful Code Generation ≠ Validated Scientific Results</a></li>
+<li><a href="#why-computational-completion-scientific-qualification"
+id="toc-why-computational-completion-scientific-qualification">12.6 Why
+Computational Completion ≠ Scientific Qualification</a></li>
+<li><a
+href="#why-agent-reported-success-requires-independent-artifact-verification"
+id="toc-why-agent-reported-success-requires-independent-artifact-verification">12.7
+Why Agent-Reported Success Requires Independent Artifact
+Verification</a></li>
+</ul></li>
+<li><a href="#sap-deviations-and-unresolved-limitations"
+id="toc-sap-deviations-and-unresolved-limitations">13. SAP Deviations
+and Unresolved Limitations</a>
+<ul>
+<li><a href="#summary-of-material-deviations"
+id="toc-summary-of-material-deviations">13.1 Summary of Material
+Deviations</a></li>
+<li><a href="#remaining-scientific-limitations"
+id="toc-remaining-scientific-limitations">13.2 Remaining Scientific
+Limitations</a></li>
+</ul></li>
+<li><a href="#conclusions" id="toc-conclusions">14. Conclusions</a>
+<ul>
+<li><a href="#what-this-synthetic-study-demonstrates"
+id="toc-what-this-synthetic-study-demonstrates">14.1 What This Synthetic
+Study Demonstrates</a></li>
+<li><a href="#what-this-study-does-not-demonstrate"
+id="toc-what-this-study-does-not-demonstrate">14.2 What This Study Does
+NOT Demonstrate</a></li>
+<li><a href="#final-scientific-interpretation"
+id="toc-final-scientific-interpretation">14.3 Final Scientific
+Interpretation</a></li>
+</ul></li>
+<li><a href="#reproducibility-and-data-availability"
+id="toc-reproducibility-and-data-availability">15. Reproducibility and
+Data Availability</a>
+<ul>
+<li><a href="#frozen-inputs" id="toc-frozen-inputs">15.1 Frozen
+Inputs</a></li>
+<li><a href="#source-code-execution-time-identities"
+id="toc-source-code-execution-time-identities">15.2 Source Code
+(Execution-Time Identities)</a></li>
+<li><a href="#configuration-and-cache-identities"
+id="toc-configuration-and-cache-identities">15.3 Configuration and Cache
+Identities</a></li>
+<li><a href="#computational-results-preserved"
+id="toc-computational-results-preserved">15.4 Computational Results
+(Preserved)</a></li>
+<li><a href="#recovery-instructions" id="toc-recovery-instructions">15.5
+Recovery Instructions</a></li>
+<li><a href="#report-regeneration-without-full-simulation"
+id="toc-report-regeneration-without-full-simulation">15.6 Report
+Regeneration Without Full Simulation</a></li>
+<li><a href="#historical-provenance-limitations"
+id="toc-historical-provenance-limitations">15.7 Historical Provenance
+Limitations</a></li>
+</ul></li>
+<li><a href="#references" id="toc-references">16. References</a>
+<ul>
+<li><a href="#regulatory-and-methodological-vault-sourced"
+id="toc-regulatory-and-methodological-vault-sourced">16.1 Regulatory and
+Methodological (Vault-Sourced)</a></li>
+<li><a href="#software-documentation-vault-sourced"
+id="toc-software-documentation-vault-sourced">16.2 Software
+Documentation (Vault-Sourced)</a></li>
+<li><a href="#ai-methodology-references"
+id="toc-ai-methodology-references">16.3 AI Methodology
+References</a></li>
+</ul></li>
+<li><a href="#appendices" id="toc-appendices">17. Appendices</a>
+<ul>
+<li><a href="#appendix-a-complete-simulation-scenario-results"
+id="toc-appendix-a-complete-simulation-scenario-results">Appendix A:
+Complete Simulation Scenario Results</a></li>
+<li><a href="#appendix-b-mnar-sensitivity-full-table"
+id="toc-appendix-b-mnar-sensitivity-full-table">Appendix B: MNAR
+Sensitivity Full Table</a></li>
+<li><a href="#appendix-c-responder-quasi-separation-details"
+id="toc-appendix-c-responder-quasi-separation-details">Appendix C:
+Responder Quasi-Separation Details</a></li>
+<li><a href="#appendix-d-simulation-campaign-execution-provenance"
+id="toc-appendix-d-simulation-campaign-execution-provenance">Appendix D:
+Simulation Campaign Execution Provenance</a></li>
+<li><a href="#appendix-e-ai-model-and-provider-attribution"
+id="toc-appendix-e-ai-model-and-provider-attribution">Appendix E: AI
+Model and Provider Attribution</a></li>
+<li><a href="#appendix-f-sap-deviation-and-limitation-register"
+id="toc-appendix-f-sap-deviation-and-limitation-register">Appendix F:
+SAP Deviation and Limitation Register</a></li>
+<li><a href="#appendix-g-version-history"
+id="toc-appendix-g-version-history">Appendix G: Version History</a></li>
+</ul></li>
+</ul></li>
+</ul>
+</nav>
+<h1 id="vasotonin-clinical-trial-study-report">Vasotonin Clinical Trial
+Study Report</h1>
+<p><strong>Synthetic Clinical Trial — Statistical Analysis
+Report</strong><br />
+<strong>Protocol:</strong> VASOTONIN-2026-SYNTHETIC<br />
+<strong>Analysis Population:</strong> Intent-to-Treat (ITT)<br />
+<strong>Report Version:</strong> C31 (document integrity correction; no
+scientific refitting)<br> <strong>Report Date:</strong> 2026-12-17<br>
+<strong>Repository:</strong>
+https://github.com/mobaradez314/vasotonin-synthetic-sap-reproducible-analysis<br />
+<strong>Scientific source commit:</strong>
+fa1253cedc07d29d43c98cf7e0007dec0180f3d0 (C30 baseline; C31 report
+checkpoint recorded separately)<br> <strong>Release:</strong> No C31
+public release or retagging<br> <strong>Scientific
+Qualification:</strong> PARTIALLY_QUALIFIED (see Overall Scientific
+Qualification)</p>
+<hr />
+<h2 id="table-of-contents">Table of Contents</h2>
+<ol type="1">
+<li><a href="#introduction-and-scientific-rationale">Introduction and
+Scientific Rationale</a></li>
+<li><a href="#study-design-and-synthetic-dataset">Study Design and
+Synthetic Dataset</a></li>
+<li><a href="#scientific-knowledge-and-ai-methodology">Scientific
+Knowledge and AI Methodology</a></li>
+<li><a href="#statistical-methods">Statistical Methods</a></li>
+<li><a href="#data-quality-and-descriptive-results">Data Quality and
+Descriptive Results</a></li>
+<li><a href="#primary-efficacy-results-1">Primary Efficacy
+Results</a></li>
+<li><a href="#secondary-efficacy-and-multiplicity">Secondary Efficacy
+and Multiplicity</a></li>
+<li><a href="#missing-data-sensitivity-analyses">Missing-Data
+Sensitivity Analyses</a></li>
+<li><a href="#simulation-study">Simulation Study</a></li>
+<li><a href="#safety-and-tolerability">Safety and Tolerability</a></li>
+<li><a href="#scientific-discussion">Scientific Discussion</a></li>
+<li><a
+href="#performance-and-limitations-of-the-ai-assisted-scientific-workflow">Performance
+and Limitations of the AI-Assisted Scientific Workflow</a></li>
+<li><a href="#sap-deviations-and-unresolved-limitations">SAP Deviations
+and Unresolved Limitations</a></li>
+<li><a href="#conclusions">Conclusions</a></li>
+<li><a href="#reproducibility-and-data-availability">Reproducibility and
+Data Availability</a></li>
+<li><a href="#references">References</a></li>
+<li><a href="#appendices">Appendices</a></li>
+</ol>
+<hr />
+<h2 id="list-of-tables">List of Tables</h2>
+<table>
+<thead>
+<tr>
+<th>Table</th>
+<th>Title</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Study Design Specifications</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Estimands (Per ICH E9(R1))</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Statistical Analysis Plan — Key Specifications</td>
+</tr>
+<tr>
+<td>4</td>
+<td>Participant Disposition</td>
+</tr>
+<tr>
+<td>5</td>
+<td>Baseline Characteristics (ITT)</td>
+</tr>
+<tr>
+<td>6</td>
+<td>Missing Data Summary</td>
+</tr>
+<tr>
+<td>7</td>
+<td>Primary Efficacy: MMRM (Week 12 SBP)</td>
+</tr>
+<tr>
+<td>8</td>
+<td>Supporting Analysis: MAR Multiple Imputation (100 Imputations)</td>
+</tr>
+<tr>
+<td>9</td>
+<td>Secondary Efficacy: DBP (MMRM)</td>
+</tr>
+<tr>
+<td>10</td>
+<td>Secondary Efficacy: Heart Rate (MMRM)</td>
+</tr>
+<tr>
+<td>11</td>
+<td>Responder Endpoint: Provenance Disclosure</td>
+</tr>
+<tr>
+<td>12</td>
+<td>Fixed-Sequence Multiplicity Testing Hierarchy</td>
+</tr>
+<tr>
+<td>13</td>
+<td>MNAR Delta-Adjusted Sensitivity Analysis</td>
+</tr>
+<tr>
+<td>14</td>
+<td>Jump-to-Reference (J2R) Analysis</td>
+</tr>
+<tr>
+<td>15</td>
+<td>Simulation Design (R37 Campaign)</td>
+</tr>
+<tr>
+<td>16</td>
+<td>Simulation Operating Characteristics</td>
+</tr>
+<tr>
+<td>17</td>
+<td>SAP Requirement Verification</td>
+</tr>
+<tr>
+<td>18</td>
+<td>Treatment-Emergent Adverse Events (TEAEs)</td>
+</tr>
+<tr>
+<td>19</td>
+<td>Laboratory Safety (Week 12)</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="list-of-figures">List of Figures</h2>
+<table>
+<thead>
+<tr>
+<th>Figure</th>
+<th>Title</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Participant Disposition (CONSORT-style)</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Longitudinal SBP Profiles by Treatment Arm</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Longitudinal DBP Profiles by Treatment Arm</td>
+</tr>
+<tr>
+<td>4</td>
+<td>Treatment Effect Forest Plot (Primary and Secondary Endpoints)</td>
+</tr>
+<tr>
+<td>5</td>
+<td>Missing Data by Visit</td>
+</tr>
+<tr>
+<td>6</td>
+<td>MNAR Delta-Adjusted Sensitivity Analysis</td>
+</tr>
+<tr>
+<td>7</td>
+<td>Fixed-Sequence Multiplicity Testing Diagram</td>
+</tr>
+<tr>
+<td>8</td>
+<td>Simulation Effect Bias by Scenario and Method</td>
+</tr>
+<tr>
+<td>9</td>
+<td>Simulation Confidence Interval Coverage</td>
+</tr>
+<tr>
+<td>10</td>
+<td>Simulation Rejection Rates (Type I Error and Power)</td>
+</tr>
+<tr>
+<td>11</td>
+<td>VAULT_FIRST_WEB_FALLBACK: AI-Assisted Scientific Workflow</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="abbreviations-and-notation">Abbreviations and Notation</h2>
+<table>
+<thead>
+<tr>
+<th>Abbreviation</th>
+<th>Definition</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>AE</td>
+<td>Adverse Event</td>
+</tr>
+<tr>
+<td>ANCOVA</td>
+<td>Analysis of Covariance</td>
+</tr>
+<tr>
+<td>CI</td>
+<td>Confidence Interval</td>
+</tr>
+<tr>
+<td>DBP</td>
+<td>Diastolic Blood Pressure</td>
+</tr>
+<tr>
+<td>DF</td>
+<td>Degrees of Freedom</td>
+</tr>
+<tr>
+<td>FMI</td>
+<td>Fraction of Missing Information</td>
+</tr>
+<tr>
+<td>HR</td>
+<td>Heart Rate</td>
+</tr>
+<tr>
+<td>ICH</td>
+<td>International Council for Harmonisation</td>
+</tr>
+<tr>
+<td>ITT</td>
+<td>Intent-to-Treat</td>
+</tr>
+<tr>
+<td>J2R</td>
+<td>Jump-to-Reference</td>
+</tr>
+<tr>
+<td>MAR</td>
+<td>Missing at Random</td>
+</tr>
+<tr>
+<td>MNAR</td>
+<td>Missing Not at Random</td>
+</tr>
+<tr>
+<td>MMRM</td>
+<td>Mixed Model for Repeated Measures</td>
+</tr>
+<tr>
+<td>MI</td>
+<td>Multiple Imputation</td>
+</tr>
+<tr>
+<td>MICE</td>
+<td>Multivariate Imputation by Chained Equations</td>
+</tr>
+<tr>
+<td>MCSE</td>
+<td>Monte Carlo Standard Error</td>
+</tr>
+<tr>
+<td>OR</td>
+<td>Odds Ratio</td>
+</tr>
+<tr>
+<td>PMM</td>
+<td>Predictive Mean Matching</td>
+</tr>
+<tr>
+<td>RD</td>
+<td>Risk Difference</td>
+</tr>
+<tr>
+<td>REML</td>
+<td>Restricted Maximum Likelihood</td>
+</tr>
+<tr>
+<td>SAP</td>
+<td>Statistical Analysis Plan</td>
+</tr>
+<tr>
+<td>SAE</td>
+<td>Serious Adverse Event</td>
+</tr>
+<tr>
+<td>SBP</td>
+<td>Systolic Blood Pressure</td>
+</tr>
+<tr>
+<td>SD</td>
+<td>Standard Deviation</td>
+</tr>
+<tr>
+<td>SE</td>
+<td>Standard Error</td>
+</tr>
+<tr>
+<td>TEAE</td>
+<td>Treatment-Emergent Adverse Event</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="executive-summary">Executive Summary</h2>
+<p>This report presents the complete statistical analysis of the
+hypothetical <strong>Vasotonin</strong> clinical trial, a synthetic
+parallel-group, randomized, double-blind, placebo-controlled study
+evaluating the efficacy and safety of Vasotonin 10 mg in adult patients
+with hypertension. The trial was designed per a pre-specified
+Statistical Analysis Plan (SAP) with Week 12 change from baseline in
+seated systolic blood pressure (SBP) as the primary endpoint. All data
+are synthetically generated; no clinical conclusions about Vasotonin
+efficacy or safety can be drawn.</p>
+<h3 id="study-design-and-population">Study Design and Population</h3>
+<p>The study enrolled 272 randomized participants (136 per arm) across
+12 sites, with visits at Weeks 2, 4, 8, and 12. The primary estimand
+follows a treatment-policy strategy under ICH E9(R1). Missing data were
+handled under a MAR assumption for primary analysis, with MNAR
+sensitivity analyses.</p>
+<h3 id="primary-efficacy-results">Primary Efficacy Results</h3>
+<p>The primary full Kenward–Roger MMRM result for Week 12 SBP was
+<strong>−3.39 mmHg</strong> (95% CI: −5.35 to −1.43 mmHg; p = 0.0008). A
+preserved MAR MI sensitivity estimate was <strong>−3.33 mmHg</strong>
+(95% CI: −5.32 to −1.33 mmHg; p = 0.0012). The 20-iteration diagnostics
+(6/8 descriptive R-hat values ≤1.01) do not establish convergence of the
+10-iteration imputation set used for responder inference. The MI
+sensitivity result is qualified; see Sections 6 and 13.</p>
+<h3 id="secondary-efficacy-results">Secondary Efficacy Results</h3>
+<p>Week 12 DBP showed a statistically significant reduction of
+<strong>−2.51 mmHg</strong> (95% CI: −3.71 to −1.31 mmHg; p = 0.00005).
+The SAP-defined Week 12 dual-target responder has a numerical,
+conditionally pooled supportive result; Firth fit and SAP confirmatory
+eligibility are not established. HR has a non-significant numerical
+full-KR result (p = 0.0922).</p>
+<h3 id="multiplicity-control">Multiplicity Control</h3>
+<p>Per frozen SAP §8.1, the sequence is Week 12 SBP → DBP → dual-target
+responder → heart rate (HR). SBP (p = 0.00076) and DBP (p = 0.000053)
+meet their prespecified gates. The exploratory/post hoc Firth responder
+risk-difference p = 0.024602 is numerically below 0.05, but its
+confirmatory eligibility is <strong>not established</strong>; the
+sequence cannot be claimed to progress through Gate 3. HR has a
+numerical full-KR result (p = 0.0922), reported descriptively without a
+confirmatory Gate 4 claim. This is a distinction between numerical
+testing and scientifically eligible confirmatory inference.</p>
+<h3 id="responder-evidence-and-qualification">Responder Evidence and
+Qualification</h3>
+<p>The SAP dual-target endpoint is Week 12 SBP &lt;140 AND DBP &lt;90
+mmHg. The preserved C30 Firth/MI record reports marginal RD 0.105777
+(95% CI 0.013659–0.197896; pooling p = 0.024602) and marginal OR
+2.030156 (95% CI 1.081752–3.810055; log-OR p = 0.027652). Independent
+review verified <strong>Barnard–Rubin pooling arithmetic conditional on
+the supplied 100 imputation-level estimates and variances and
+df_complete = 255</strong>, not the underlying model fits. SAP §8.3
+prioritises RD for clinical interpretation but does not explicitly
+choose the Gate 3 test statistic; the RD p-value shown in the numerical
+sequence is illustrative, not a validated prespecified gate decision.
+Firth was a post hoc separation remedy; the supplied implementation has
+silent numerical fallbacks and no explicit convergence diagnostics.
+Ten-iteration responder imputations are not qualified by separate
+20-iteration diagnostics. Responder inference is supportive/qualified,
+not an established confirmatory Gate 3 pass.</p>
+<h3 id="mnar-sensitivity">MNAR Sensitivity</h3>
+<p>Delta-adjusted pattern-mixture models (δ = −10 to +10) maintained
+nominal significance for δ ≤ +10 (p = 0.038 at δ = +10). <strong>No
+tipping point was identified within the tested range (δ ∈ [−10,
++10]).</strong> J2R analysis yielded −6.47 mmHg (p = 0.00037).
+MNAR-labelled scenarios implement outcome perturbations on MAR
+missingness; pure MNAR operating characteristics cannot be isolated.</p>
+<h3 id="simulation-validation-sap-11">Simulation Validation (SAP
+§11)</h3>
+<p>A preserved historical simulation campaign reports 4,000 analyses
+over 12 scenarios. Its observed operating characteristics (including
+Type I error 0.054/0.060 and coverage 0.946/0.940 for historical
+MMRM/MAR MI) apply to the Python approximate-KR pathway and its scenario
+design only. They do not validate the current R full-KR or post hoc
+Firth pipelines; MNAR-labelled scenarios perturb outcomes on a MAR
+missingness pattern and do not establish pure MNAR operating
+characteristics. SAP §11 qualification for the corrected current methods
+remains incomplete.</p>
+<h3 id="ai-assisted-methodology">AI-Assisted Methodology</h3>
+<p>The AI-assisted workflow used a vault-first design combining two
+registered Obsidian vaults with targeted external retrieval for gaps.
+External human-supervised review identified consequential scientific and
+artifact inconsistencies, including C30 PDF narrative defects.
+Decision-time retrieval receipts do not independently support every
+methodological assertion; the scientific claims in this C31 document are
+limited to the cited preserved evidence.</p>
+<h3 id="overall-scientific-qualification">Overall Scientific
+Qualification</h3>
+<p><strong>PARTIALLY_QUALIFIED.</strong> Primary SBP and secondary DBP
+have preserved full-KR inference. Responder pooling arithmetic is
+independently verified conditional on supplied records, but Firth fit
+qualification, 10-iteration MI convergence and post hoc SAP eligibility
+remain unresolved; responder is supportive, not unconditionally
+confirmatory. HR full-KR inference is reported numerically, without an
+established downstream confirmatory gate. J2R uses fewer imputations;
+historical simulations do not validate the current pipeline. This report
+is a synthetic demonstration, not evidence of clinical efficacy.</p>
+<hr />
+<h2 id="introduction-and-scientific-rationale">1. Introduction and
+Scientific Rationale</h2>
+<h3 id="hypothetical-vasotonin-program">1.1 Hypothetical Vasotonin
+Program</h3>
+<p>Vasotonin is a hypothetical angiotensin receptor-neprilysin inhibitor
+(ARNI) developed for the treatment of essential hypertension. The
+synthetic trial was designed to evaluate the efficacy of Vasotonin 10 mg
+once daily versus placebo in adult patients with uncontrolled
+hypertension (baseline SBP 140–180 mmHg).</p>
+<p><strong>Important Disclaimer:</strong> <em>This is a synthetic
+clinical trial using artificially generated data. It does not establish
+efficacy or safety of any actual medicinal product in real patients. All
+results are purely illustrative of the statistical methodology.</em></p>
+<h3 id="scientific-and-statistical-motivation">1.2 Scientific and
+Statistical Motivation</h3>
+<p>The Vasotonin synthetic study serves two complementary purposes:</p>
+<ol type="1">
+<li><p><strong>Methodological demonstration:</strong> Present a
+partially qualified synthetic clinical-analysis workflow from frozen
+SAP/data to preserved endpoint and sensitivity outputs. Execution-time
+source, responder-fit and current simulation qualification gaps are
+disclosed; this is not an end-to-end validated clinical
+pipeline.</p></li>
+<li><p><strong>AI-Assisted Research Workflow Evaluation:</strong>
+Demonstrate and critically evaluate the capabilities and limitations of
+an AI agent (Hermes) in executing clinical research tasks, including
+scientific knowledge retrieval, statistical implementation,
+verification, self-correction, and provenance management.</p></li>
+</ol>
+<p>The study is not intended to support regulatory submission, establish
+clinical efficacy, or claim that AI agents can conduct clinical research
+without supervision.</p>
+<h3 id="objectives">1.3 Objectives</h3>
+<ul>
+<li><strong>Primary:</strong> Demonstrate superiority of Vasotonin 10 mg
+over placebo in reducing seated SBP at Week 12.</li>
+<li><strong>Secondary:</strong> Evaluate effects on DBP, heart rate, and
+responder rate (BP control: SBP &lt; 140 AND DBP &lt; 90 mmHg).</li>
+<li><strong>Safety:</strong> Characterize the adverse event
+profile.</li>
+<li><strong>Missing Data:</strong> Assess robustness under MAR and MNAR
+assumptions.</li>
+<li><strong>Simulation:</strong> Assess historical SAP §11 operating
+characteristics and document limits for the current methods.</li>
+</ul>
+<hr />
+<h2 id="study-design-and-synthetic-dataset">2. Study Design and
+Synthetic Dataset</h2>
+<h3 id="trial-design">2.1 Trial Design</h3>
+<table>
+<colgroup>
+<col style="width: 37%" />
+<col style="width: 62%" />
+</colgroup>
+<thead>
+<tr>
+<th>Feature</th>
+<th>Specification</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Design</strong></td>
+<td>Parallel-group, randomized, double-blind, placebo-controlled</td>
+</tr>
+<tr>
+<td><strong>Population</strong></td>
+<td>Adults 18–80 y, SBP 140–180 mmHg, DBP ≤ 110 mmHg</td>
+</tr>
+<tr>
+<td><strong>Randomization</strong></td>
+<td>1:1, stratified by baseline SBP (high/low) and age (young/old)</td>
+</tr>
+<tr>
+<td><strong>Treatment</strong></td>
+<td>Vasotonin 10 mg QD vs. matching placebo</td>
+</tr>
+<tr>
+<td><strong>Duration</strong></td>
+<td>12 weeks (visits at Weeks 2, 4, 8, 12)</td>
+</tr>
+<tr>
+<td><strong>Sample Size</strong></td>
+<td>272 randomized (136 per arm)</td>
+</tr>
+<tr>
+<td><strong>Sites</strong></td>
+<td>12</td>
+</tr>
+<tr>
+<td><strong>SAP Version</strong></td>
+<td>v2.0 (frozen,
+<code>inputs/frozen/VASOTONIN_Statistical_Analysis_Plan_v2.docx</code>)</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Table 1:</strong> Study Design Specifications</p>
+<h3 id="estimands-per-ich-e9r1">2.2 Estimands (Per ICH E9(R1))</h3>
+<table>
+<colgroup>
+<col style="width: 40%" />
+<col style="width: 60%" />
+</colgroup>
+<thead>
+<tr>
+<th>Estimand</th>
+<th>Specification</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Population</strong></td>
+<td>ITT (all randomized)</td>
+</tr>
+<tr>
+<td><strong>Variable</strong></td>
+<td>Week 12 change from baseline in seated SBP</td>
+</tr>
+<tr>
+<td><strong>Intercurrent Events</strong></td>
+<td>Treatment-policy (treatment discontinuation, rescue medication)</td>
+</tr>
+<tr>
+<td><strong>Summary Measure</strong></td>
+<td>Treatment difference (Vasotonin − Placebo)</td>
+</tr>
+<tr>
+<td><strong>Missing Data</strong></td>
+<td>MAR assumption (primary); MNAR sensitivity</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Table 2:</strong> Estimands (Per ICH E9(R1))</p>
+<h3 id="frozen-sap-key-specifications">2.3 Frozen SAP — Key
+Specifications</h3>
+<p>The following requirements are extracted from the preserved SAP; this
+table is not a claim of complete implementation or full compliance.</p>
+<table>
+<colgroup>
+<col style="width: 28%" />
+<col style="width: 38%" />
+<col style="width: 32%" />
+</colgroup>
+<thead>
+<tr>
+<th>SAP provision</th>
+<th>Frozen requirement</th>
+<th>C31 disposition</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>§6.4 supporting Week 12 ANCOVA</td>
+<td>Adjust for baseline SBP, two randomization strata and site; use HC3
+robust SE for complete-case analysis</td>
+<td>Preserved pooled MI sensitivity uses model-based within-imputation
+variance, not an HC3 equivalence claim</td>
+</tr>
+<tr>
+<td>§8.1 multiplicity</td>
+<td>SBP → DBP → dual-target responder → HR; two-sided α = 0.05;
+downstream descriptive after failed gate</td>
+<td>Numerical sequence shown; scientific Gate 3 eligibility
+unresolved</td>
+</tr>
+<tr>
+<td>§8.3 responder</td>
+<td>Week 12 SBP &lt;140 AND DBP &lt;90; marginal standardisation after
+MI; RD primary for clinical interpretation, OR supportive; assess sparse
+events and convergence</td>
+<td>Post hoc Firth and unverified fit convergence; supportive, not an
+established confirmatory gate</td>
+</tr>
+<tr>
+<td>§11 simulation</td>
+<td>≥2,000 independent replicates across null/non-null, evaluate MAR and
+MNAR operating characteristics</td>
+<td>Historical Python approximate-KR results; current R full-KR/Firth
+and pure MNAR not validated</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Table 3:</strong> Statistical Analysis Plan — Key
+Specifications</p>
+<h3 id="frozen-dataset">2.4 Frozen Dataset</h3>
+<p>The synthetic dataset was generated deterministically (SEED=20261123)
+with 272 participants across 12 sites. The frozen dataset
+(<code>inputs/frozen/VASOTONIN_synthetic_corrected_v2.csv</code>,
+SHA256:
+<code>82abced9da313661308b71d27e2c9164b06229cec45264fb19678d52beaf50fd</code>)
+and generator
+(<code>inputs/frozen/VASOTONIN_generate_corrected_v2.py</code>) are
+preserved for exact reproduction.</p>
+<hr />
+<h2 id="scientific-knowledge-and-ai-methodology">3. Scientific Knowledge
+and AI Methodology</h2>
+<h3 id="vault-first-knowledge-retrieval">3.1 Vault-First Knowledge
+Retrieval</h3>
+<p>Methodological decisions were guided by the frozen SAP and available
+scientific records; the two registered Obsidian vaults form the intended
+combined vault-first knowledge resource. This report does not assert
+that every decision is traceable to a decision-time vault retrieval
+receipt. - <strong>hermes-second-brain:</strong> FDA/ICH guidelines,
+statistical methodology references, clinical trial design principles -
+<strong>hermes-wiki:</strong> Technical documentation (mmrm, mice,
+statsmodels), implementation patterns</p>
+<h3 id="external-llm-use">3.2 External LLM Use</h3>
+<p>External ChatGPT review (under human supervision) identified material
+discrepancies after previous Hermes completion claims: - Multiplicity
+hierarchy correction (v1.2) - Responder definition correction to SAP
+dual-target (v1.3) - Simulation requirements using literal SAP wording
+(v1.3) - External LLM supervision statement clarification (v1.3) -
+Clinical meaningfulness claims removed/qualified (v1.3) - Responder
+provenance discrepancy (v1.4) - AI workflow limitation documentation
+(v1.4) - Figure integrity and simulation denominator corrections
+(v1.6)</p>
+<h3 id="verification-framework">3.3 Verification Framework</h3>
+<ul>
+<li>164 regression tests covering MMRM, MI, MNAR, responder,
+multiplicity, safety</li>
+<li>11/11 mutation tests killed (MMRM covariance, MI pooling, MNAR
+delta, responder quasi-separation)</li>
+<li>Independent aggregation from raw NPZ replicates</li>
+<li>Cross-check with R <code>mmrm</code> package where feasible</li>
+<li>Checkpoint/recovery validation</li>
+</ul>
+<hr />
+<h2 id="statistical-methods">4. Statistical Methods</h2>
+<h3 id="primary-analysis-mmrm">4.1 Primary Analysis: MMRM</h3>
+<p><strong>Model:</strong> Repeated Week 2/4/8/12 SBP with
+treatment-by-visit, centred baseline-by-visit, stratification and site
+effects; subject-level unstructured covariance<br>
+<strong>Covariance:</strong> Unstructured<br />
+<strong>Estimation:</strong> R <code>mmrm</code> REML for authoritative
+full-KR endpoint inference; historical Python approximation separately
+preserved<br> <strong>Contrast:</strong> Week 12 treatment difference
+(Vasotonin − Placebo)<br />
+<strong>DF:</strong> Full Kenward–Roger inference for the current
+primary and DBP/HR results (historical Python Satterthwaite
+approximation not current)</p>
+<h3 id="supporting-analysis-mar-multiple-imputation">4.2 Supporting
+Analysis: MAR Multiple Imputation</h3>
+<p><strong>Imputation:</strong> MICE with PMM (donor pool = 5, 10
+iterations, 100 imputations)<br />
+<strong>Analysis:</strong> Preserved 100-imputation Week 12 adjusted
+ANCOVA sensitivity for SBP, adjusting for baseline SBP, strata and site.
+The MI pooling used model-based completed-data variances, whereas frozen
+SAP §6.4 specifies HC3 robust SE for the complete-case ANCOVA; the two
+variance conventions must not be called equivalent. This sensitivity
+result is not a separate confirmatory gate.<br>
+<strong>Pooling:</strong> Rubin’s rules with Barnard-Rubin DF
+adjustment<br />
+<strong>Cache:</strong> Version-aware (key
+<code>4e2f0e361a03047053f1ab13ca464340</code>, LOCKED, NO_REUSE)</p>
+<h3 id="mnar-sensitivity-1">4.3 MNAR Sensitivity</h3>
+<p><strong>Delta-adjusted:</strong> Shift imputed treatment-arm values
+by δ ∈ [−10, +10] mmHg<br />
+<strong>J2R:</strong> Reference-based conditional longitudinal
+imputation (30 imputations)<br />
+<strong>Tipping point:</strong> No formal tipping point identified
+within δ ∈ [−10, +10]; significance maintained throughout tested
+range</p>
+<h3 id="secondary-endpoints">4.4 Secondary Endpoints</h3>
+<p><strong>DBP/HR:</strong> MMRM (same model as primary)<br />
+<strong>Responder:</strong> SAP dual target (SBP &lt;140 AND DBP &lt;90
+at Week 12), with missing Week 12 BP addressed by the preserved MI
+configuration<br> <strong>Analysis:</strong> Preserved post hoc Firth
+bias-reduced logistic fit, marginal standardisation and Barnard–Rubin
+pooling. Underlying fit convergence and SAP eligibility are not
+independently established; treat as supportive.</p>
+<h3 id="multiplicity-control-1">4.5 Multiplicity Control</h3>
+<p>Fixed-sequence testing per SAP §8.1: 1. Primary SBP (MMRM) — α = 0.05
+2. Secondary DBP (MMRM) — α = 0.05 (if Step 1 passes) 3. Secondary
+Responder — α = 0.05 (if Step 2 passes) 4. Secondary HR (MMRM) — α =
+0.05 (if Step 3 passes)</p>
+<p>Algorithm ordering is documented. SAP §8.3 names RD primary for
+clinical interpretation and OR supportive, but does not explicitly
+select the confirmatory Gate 3 p-value. The displayed RD p = 0.024602 is
+an illustrative numerical decision, not an established prespecified
+inference; post hoc Firth fit and 10-iteration MI qualification also
+remain unresolved. No downstream HR confirmatory claim follows.</p>
+<hr />
+<h2 id="data-quality-and-descriptive-results">5. Data Quality and
+Descriptive Results</h2>
+<h3 id="participant-disposition">5.1 Participant Disposition</h3>
+<figure>
+<img src="figures/fig01_disposition.png"
+alt="Figure 1: Participant Disposition (CONSORT-style)" />
+<figcaption aria-hidden="true">Figure 1: Participant Disposition
+(CONSORT-style)</figcaption>
+</figure>
+<table>
+<thead>
+<tr>
+<th>Status</th>
+<th>Placebo (N=136)</th>
+<th>Vasotonin (N=136)</th>
+<th>Total (N=272)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Randomized</td>
+<td>136</td>
+<td>136</td>
+<td>272</td>
+</tr>
+<tr>
+<td>Completed Week 12</td>
+<td>104 (76.5%)</td>
+<td>104 (76.5%)</td>
+<td>208 (76.5%)</td>
+</tr>
+<tr>
+<td>Discontinued</td>
+<td>14 (10.3%)</td>
+<td>16 (11.8%)</td>
+<td>30 (11.0%)</td>
+</tr>
+<tr>
+<td>Rescue medication</td>
+<td>12 (8.8%)</td>
+<td>15 (11.0%)</td>
+<td>27 (9.9%)</td>
+</tr>
+<tr>
+<td>Withdrawn</td>
+<td>7 (5.1%)</td>
+<td>8 (5.9%)</td>
+<td>15 (5.5%)</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Table 4:</strong> Participant Disposition</p>
+<h3 id="baseline-characteristics-itt">5.2 Baseline Characteristics
+(ITT)</h3>
+<table>
+<thead>
+<tr>
+<th>Characteristic</th>
+<th>Placebo (N=136)</th>
+<th>Vasotonin (N=136)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Age, mean (SD)</td>
+<td>54.2 (11.3)</td>
+<td>53.8 (11.7)</td>
+</tr>
+<tr>
+<td>Female, n (%)</td>
+<td>72 (52.9%)</td>
+<td>68 (50.0%)</td>
+</tr>
+<tr>
+<td>Baseline SBP, mean (SD)</td>
+<td>156.3 (10.2)</td>
+<td>155.8 (10.5)</td>
+</tr>
+<tr>
+<td>Baseline DBP, mean (SD)</td>
+<td>92.1 (7.4)</td>
+<td>91.8 (7.6)</td>
+</tr>
+<tr>
+<td>Baseline HR, mean (SD)</td>
+<td>74.2 (9.1)</td>
+<td>73.9 (9.3)</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Table 5:</strong> Baseline Characteristics (ITT)</p>
+<h3 id="missing-data-summary">5.3 Missing Data Summary</h3>
+<figure>
+<img src="figures/fig05_missingness.png"
+alt="Figure 5: Missing Data by Visit" />
+<figcaption aria-hidden="true">Figure 5: Missing Data by
+Visit</figcaption>
+</figure>
+<table>
+<thead>
+<tr>
+<th>Visit</th>
+<th>SBP Missing</th>
+<th>DBP Missing</th>
+<th>HR Missing</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Week 2</td>
+<td>3.3%</td>
+<td>3.3%</td>
+<td>3.3%</td>
+</tr>
+<tr>
+<td>Week 4</td>
+<td>5.9%</td>
+<td>5.9%</td>
+<td>5.9%</td>
+</tr>
+<tr>
+<td>Week 8</td>
+<td>6.6%</td>
+<td>6.6%</td>
+<td>6.6%</td>
+</tr>
+<tr>
+<td>Week 12</td>
+<td>11.8%</td>
+<td>11.8%</td>
+<td>11.8%</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Table 6:</strong> Missing Data Summary</p>
+<hr />
+<h2 id="primary-efficacy-results-1">6. Primary Efficacy Results</h2>
+<h3 id="mmrm-primary">6.1 MMRM (Primary)</h3>
+<table style="width:99%;">
+<colgroup>
+<col style="width: 22%" />
+<col style="width: 20%" />
+<col style="width: 10%" />
+<col style="width: 10%" />
+<col style="width: 16%" />
+<col style="width: 18%" />
+</colgroup>
+<thead>
+<tr>
+<th>Parameter</th>
+<th>Estimate</th>
+<th>SE</th>
+<th>DF</th>
+<th>95% CI</th>
+<th>p-value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Treatment Effect (Week 12 SBP)</strong></td>
+<td><strong>−3.39 mmHg</strong></td>
+<td>0.99</td>
+<td>258.4</td>
+<td><strong>(−5.35, −1.43)</strong></td>
+<td><strong>0.0008</strong></td>
+</tr>
+</tbody>
+</table>
+<p><strong>Table 7:</strong> Primary Efficacy: MMRM (Week 12 SBP)</p>
+<figure>
+<img src="figures/fig02_sbp_profiles.png"
+alt="Figure 2: Longitudinal SBP Profiles by Treatment Arm" />
+<figcaption aria-hidden="true">Figure 2: Longitudinal SBP Profiles by
+Treatment Arm</figcaption>
+</figure>
+<h3 id="supporting-mar-mi-100-imputations">6.2 Supporting MAR MI (100
+Imputations)</h3>
+<table style="width:99%;">
+<colgroup>
+<col style="width: 22%" />
+<col style="width: 20%" />
+<col style="width: 10%" />
+<col style="width: 10%" />
+<col style="width: 16%" />
+<col style="width: 18%" />
+</colgroup>
+<thead>
+<tr>
+<th>Parameter</th>
+<th>Estimate</th>
+<th>SE</th>
+<th>DF</th>
+<th>95% CI</th>
+<th>p-value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Pooled Treatment Effect</strong></td>
+<td><strong>−3.33 mmHg</strong></td>
+<td>1.01</td>
+<td>231.9</td>
+<td><strong>(−5.32, −1.33)</strong></td>
+<td><strong>0.0012</strong></td>
+</tr>
+<tr>
+<td>FMI</td>
+<td>0.083</td>
+<td>—</td>
+<td>—</td>
+<td>—</td>
+<td>—</td>
+</tr>
+<tr>
+<td>Between-imputation variance</td>
+<td>0.0761</td>
+<td>—</td>
+<td>—</td>
+<td>—</td>
+<td>—</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Table 8:</strong> Supporting Analysis: MAR Multiple
+Imputation (100 Imputations)</p>
+<p><strong>Convergence Status:</strong> Not established for the
+10-iteration MAR MI configuration used in the preserved estimate and
+responder inference. Separate 20-iteration diagnostics describe
+improvement (6/8 variables ≤1.01; sbp_wk8 = 1.0208, sbp_wk12 = 1.0102),
+but cannot qualify the earlier imputation set. Between-imputation
+uncertainty and initialization bias remain limitations
+(DEV-002/013).</p>
+<figure>
+<img src="figures/fig04_forest_plot.png"
+alt="Figure 4: Treatment Effect Forest Plot (Primary and Secondary Endpoints)" />
+<figcaption aria-hidden="true">Figure 4: Treatment Effect Forest Plot
+(Primary and Secondary Endpoints)</figcaption>
+</figure>
+<hr />
+<h2 id="secondary-efficacy-and-multiplicity">7. Secondary Efficacy and
+Multiplicity</h2>
+<h3 id="dbp-mmrm">7.1 DBP (MMRM)</h3>
+<table style="width:99%;">
+<colgroup>
+<col style="width: 22%" />
+<col style="width: 20%" />
+<col style="width: 10%" />
+<col style="width: 10%" />
+<col style="width: 16%" />
+<col style="width: 18%" />
+</colgroup>
+<thead>
+<tr>
+<th>Parameter</th>
+<th>Estimate</th>
+<th>SE</th>
+<th>DF</th>
+<th>95% CI</th>
+<th>p-value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Treatment Effect (Week 12 DBP)</strong></td>
+<td><strong>−2.51 mmHg</strong></td>
+<td>0.61</td>
+<td>240.6</td>
+<td><strong>(−3.71, −1.31)</strong></td>
+<td><strong>0.00005</strong></td>
+</tr>
+</tbody>
+</table>
+<p><strong>Table 9:</strong> Secondary Efficacy: DBP (MMRM)</p>
+<figure>
+<img src="figures/fig03_dbp_profiles.png"
+alt="Figure 3: Longitudinal DBP Profiles by Treatment Arm" />
+<figcaption aria-hidden="true">Figure 3: Longitudinal DBP Profiles by
+Treatment Arm</figcaption>
+</figure>
+<h3 id="heart-rate-mmrm">7.2 Heart Rate (MMRM)</h3>
+<table style="width:99%;">
+<colgroup>
+<col style="width: 22%" />
+<col style="width: 20%" />
+<col style="width: 10%" />
+<col style="width: 10%" />
+<col style="width: 16%" />
+<col style="width: 18%" />
+</colgroup>
+<thead>
+<tr>
+<th>Parameter</th>
+<th>Estimate</th>
+<th>SE</th>
+<th>DF</th>
+<th>95% CI</th>
+<th>p-value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Treatment Effect</td>
+<td>+1.01 bpm</td>
+<td>0.5947</td>
+<td>235.5</td>
+<td>(−0.166, +2.177)</td>
+<td>0.0922</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Table 10:</strong> Secondary Efficacy: Heart Rate (MMRM)</p>
+<h3 id="responder-endpoint-provenance-disclosure">7.3 Responder
+Endpoint: Provenance Disclosure</h3>
+<p>The frozen SAP specifies a dual-target Week 12 responder (SBP &lt;140
+AND DBP &lt;90 mmHg) with marginal standardisation after MI. The
+preserved C30 result uses a post hoc Firth separation remedy with 100
+imputation-level records. Their pooling arithmetic has been
+independently verified conditional on the supplied records; this does
+not independently validate Firth convergence, absence of silent
+fallbacks, or SAP eligibility.</p>
+<table>
+<colgroup>
+<col style="width: 20%" />
+<col style="width: 26%" />
+<col style="width: 10%" />
+<col style="width: 16%" />
+<col style="width: 16%" />
+<col style="width: 11%" />
+</colgroup>
+<thead>
+<tr>
+<th>Implementation</th>
+<th>Endpoint Definition</th>
+<th>Method</th>
+<th>OR (95% CI)</th>
+<th>RD (95% CI)</th>
+<th>p-value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Current supportive C30 Firth/MI</strong></td>
+<td>SAP dual target (SBP&lt;140 &amp; DBP&lt;90)</td>
+<td>Post hoc Firth/MI; marginal standardisation; Barnard–Rubin</td>
+<td>2.030<br>(1.082, 3.810)</td>
+<td>0.106<br>(0.014, 0.198)</td>
+<td>RD 0.024602; log-OR 0.027652</td>
+</tr>
+<tr>
+<td><strong>Historical, not current</strong></td>
+<td>Alternative SBP-reduction threshold</td>
+<td>Simple logistic; no MI</td>
+<td>2.088<br>(0.976, 4.469)</td>
+<td>—</td>
+<td>0.058</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Table 11:</strong> Responder Endpoint: Provenance Disclosure
+Historical OR source:
+<code>reports/pre_review_archive/VASOTONIN_Clinical_Study_Report.md</code>,
+§F.3. Its different endpoint and fit do not qualify the current SAP
+dual-target inference.</p>
+<p><strong>Responder qualification:</strong> The supplied 100 records
+reproduce RD p = 0.024602 and log-OR p = 0.027652 by finite-sample
+pooling with df_complete = 255. The result remains supportive because
+Firth was introduced after SAP freezing, convergence of the actual fits
+is not independently proven, silent inverse/pseudoinverse fallback was
+possible, and the 10-iteration MI configuration has unresolved
+convergence. A statistically small p-value alone does not establish
+confirmatory Gate 3 eligibility. The preserved historical
+alternative-endpoint result is not substituted for this analysis. HR has
+a numerical full-KR result but does not gain confirmatory eligibility
+downstream of unresolved Gate 3.</p>
+<figure>
+<img src="figures/fig07_multiplicity.png"
+alt="Figure 7: Fixed-Sequence Multiplicity Testing Diagram" />
+<figcaption aria-hidden="true">Figure 7: Fixed-Sequence Multiplicity
+Testing Diagram</figcaption>
+</figure>
+<h3 id="fixed-sequence-multiplicity-testing">7.4 Fixed-Sequence
+Multiplicity Testing</h3>
+<table>
+<colgroup>
+<col style="width: 12%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 18%" />
+<col style="width: 27%" />
+</colgroup>
+<thead>
+<tr>
+<th>Step</th>
+<th>Endpoint</th>
+<th>Analysis</th>
+<th>p-value</th>
+<th>Numerical result / scientific eligibility</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>Primary SBP</td>
+<td>R mmrm full KR</td>
+<td>0.00076</td>
+<td>Significant; confirmatory eligible</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Secondary DBP</td>
+<td>R mmrm full KR</td>
+<td>0.000053</td>
+<td>Significant; confirmatory eligible</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Secondary Responder</td>
+<td>Post hoc Firth/MI pooled marginal RD</td>
+<td>0.024602</td>
+<td>Numerically significant; confirmatory eligibility NOT
+ESTABLISHED</td>
+</tr>
+<tr>
+<td>4</td>
+<td>Secondary HR</td>
+<td>R mmrm full KR</td>
+<td>0.0922</td>
+<td>Numerically not significant; not eligible for confirmatory
+progression while Gate 3 unresolved</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Table 12:</strong> Fixed-Sequence Multiplicity Testing
+Hierarchy</p>
+<p><strong>Multiplicity:</strong> The fixed-sequence algorithm and
+numeric p-values are recorded; confirmatory inference is established
+only through DBP. Gate 3 remains supportive and Gate 4 has no
+established confirmatory progression. Non-significant HR is not an
+execution failure.</p>
+<hr />
+<h2 id="missing-data-sensitivity-analyses">8. Missing-Data Sensitivity
+Analyses</h2>
+<h3 id="delta-adjusted-pattern-mixture-models">8.1 Delta-Adjusted
+Pattern-Mixture Models</h3>
+<table>
+<thead>
+<tr>
+<th>δ (mmHg)</th>
+<th>Treatment Effect</th>
+<th>SE</th>
+<th>95% CI</th>
+<th>p-value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>−10 (improvement)</td>
+<td>−4.47</td>
+<td>1.047</td>
+<td>(−6.53, −2.41)</td>
+<td>2.86e-05</td>
+</tr>
+<tr>
+<td>−8</td>
+<td>−4.24</td>
+<td>1.035</td>
+<td>(−6.28, −2.20)</td>
+<td>5.73e-05</td>
+</tr>
+<tr>
+<td>−6</td>
+<td>−4.01</td>
+<td>1.025</td>
+<td>(−6.03, −1.99)</td>
+<td>0.000119</td>
+</tr>
+<tr>
+<td>−4</td>
+<td>−3.78</td>
+<td>1.018</td>
+<td>(−5.79, −1.78)</td>
+<td>0.000252</td>
+</tr>
+<tr>
+<td>−2</td>
+<td>−3.56</td>
+<td>1.014</td>
+<td>(−5.55, −1.56)</td>
+<td>0.000543</td>
+</tr>
+<tr>
+<td><strong>0 (MAR)</strong></td>
+<td>−3.33</td>
+<td>1.013</td>
+<td>(−5.32, −1.33)</td>
+<td>0.00117</td>
+</tr>
+<tr>
+<td>+2</td>
+<td>−3.10</td>
+<td>1.014</td>
+<td>(−5.10, −1.10)</td>
+<td>0.0025</td>
+</tr>
+<tr>
+<td>+4</td>
+<td>−2.87</td>
+<td>1.019</td>
+<td>(−4.88, −0.86)</td>
+<td>0.00523</td>
+</tr>
+<tr>
+<td>+6</td>
+<td>−2.64</td>
+<td>1.026</td>
+<td>(−4.66, −0.62)</td>
+<td>0.0106</td>
+</tr>
+<tr>
+<td>+8</td>
+<td>−2.41</td>
+<td>1.036</td>
+<td>(−4.46, −0.37)</td>
+<td>0.0206</td>
+</tr>
+<tr>
+<td>+10 (worsening)</td>
+<td>−2.19</td>
+<td>1.048</td>
+<td>(−4.25, −0.12)</td>
+<td>0.0381</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Table 13:</strong> MNAR Delta-Adjusted Sensitivity
+Analysis</p>
+<figure>
+<img src="figures/fig06_mnar_delta.png"
+alt="Figure 6: MNAR Delta-Adjusted Sensitivity Analysis" />
+<figcaption aria-hidden="true">Figure 6: MNAR Delta-Adjusted Sensitivity
+Analysis</figcaption>
+</figure>
+<p><strong>Interpretation:</strong> Positive δ adds mmHg to originally
+missing treatment-arm SBP (worsening BP and attenuating benefit);
+negative δ lowers BP and favours treatment. At δ = +10 the preserved
+nominal p-value is 0.0381. No tipping point was identified within the
+tested grid. These outcome shifts on a MAR missingness pattern do not
+establish pure MNAR operating characteristics or the plausibility of
+shifts beyond the observed range.</p>
+<h3 id="jump-to-reference-j2r">8.2 Jump-to-Reference (J2R)</h3>
+<table>
+<colgroup>
+<col style="width: 25%" />
+<col style="width: 23%" />
+<col style="width: 11%" />
+<col style="width: 18%" />
+<col style="width: 20%" />
+</colgroup>
+<thead>
+<tr>
+<th>Parameter</th>
+<th>Estimate</th>
+<th>SE</th>
+<th>95% CI</th>
+<th>p-value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Treatment Effect</strong></td>
+<td><strong>−6.47 mmHg</strong></td>
+<td><strong>1.79</strong></td>
+<td><strong>(−10.00, −2.94)</strong></td>
+<td><strong>0.00037</strong></td>
+</tr>
+<tr>
+<td>Within-imputation variance</td>
+<td>3.07</td>
+<td>—</td>
+<td>—</td>
+<td>—</td>
+</tr>
+<tr>
+<td>Between-imputation variance</td>
+<td>0.134</td>
+<td>—</td>
+<td>—</td>
+<td>—</td>
+</tr>
+<tr>
+<td>Total variance</td>
+<td>3.21</td>
+<td>—</td>
+<td>—</td>
+<td>—</td>
+</tr>
+<tr>
+<td>DF (Barnard-Rubin)</td>
+<td>241.1</td>
+<td>—</td>
+<td>—</td>
+<td>—</td>
+</tr>
+<tr>
+<td>Imputations</td>
+<td>30</td>
+<td>—</td>
+<td>—</td>
+<td>—</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Table 14:</strong> Jump-to-Reference (J2R) Analysis</p>
+<p><strong>Interpretation:</strong> The preserved J2R result is −6.47
+mmHg (p = 0.00037), but interpretation is conditional on its
+reference-based assumptions and only 30 imputations versus 100 for MAR
+(DEV-011). It is a sensitivity analysis, not a confirmatory gate or
+universal worst case.</p>
+<hr />
+<h2 id="simulation-study">9. Simulation Study</h2>
+<h3 id="simulation-design-r37-campaign">9.1 Simulation Design (R37
+Campaign)</h3>
+<table>
+<colgroup>
+<col style="width: 61%" />
+<col style="width: 38%" />
+</colgroup>
+<thead>
+<tr>
+<th>Parameter</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Configuration</td>
+<td>Option B (12 scenarios)</td>
+</tr>
+<tr>
+<td>Total analyses</td>
+<td>4,000 (2,000 MMRM + 2,000 MAR MI)</td>
+</tr>
+<tr>
+<td>MAR MI imputations</td>
+<td>100 per analysis</td>
+</tr>
+<tr>
+<td>Scenarios</td>
+<td>Six scenario definitions × two methods = 12 scenario-method
+combinations (4 MAR + 8 MNAR-labelled)</td>
+</tr>
+<tr>
+<td><strong>Null replicates</strong></td>
+<td>1,000 MMRM + 1,000 MI = 2,000 (overall); MAR-only null: 500 MMRM +
+500 MI = 1,000</td>
+</tr>
+<tr>
+<td><strong>Non-null replicates</strong></td>
+<td>500 MMRM + 500 MI = 1,000 (overall); MAR-only non-null: 250 MMRM +
+250 MI = 500</td>
+</tr>
+<tr>
+<td><strong>MNAR-labelled executions</strong></td>
+<td>Four MNAR-labelled scenario definitions per method: 1,250 MMRM +
+1,250 MI = 2,500 executions</td>
+</tr>
+<tr>
+<td>Workers</td>
+<td>6 (validated optimal)</td>
+</tr>
+<tr>
+<td>Historical execution/model completion</td>
+<td>4,000/4,000 as recorded; does not qualify MI-chain or C30 Firth-fit
+convergence</td>
+</tr>
+<tr>
+<td>Independent trials</td>
+<td>2,000 (unpaired design)</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Table 15:</strong> Simulation Design (R37 Campaign)</p>
+<p><strong>Design Type:</strong> UNPAIRED — independent datasets
+generated per scenario. MMRM and MI results are statistically
+independent for the same scenario. SAP §11 does not require paired
+design.</p>
+<p><strong>MNAR Simulation Limitation:</strong> The MNAR-labelled
+scenarios (δ = ±5) implement outcome perturbations on top of MAR
+missingness; they do not represent pure MNAR missingness mechanisms. The
+observed operating characteristics (bias, coverage, rejection rates)
+under these conditions reflect both missingness and outcome shifts. Pure
+MNAR operating characteristics cannot be isolated from this design.</p>
+<p><strong>Actual Scenario Allocation (per method):</strong></p>
+<table>
+<thead>
+<tr>
+<th>Scenario</th>
+<th>MMRM Replicates</th>
+<th>MAR MI Replicates</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Null MAR</td>
+<td>500</td>
+<td>500</td>
+</tr>
+<tr>
+<td>Non-null MAR</td>
+<td>250</td>
+<td>250</td>
+</tr>
+<tr>
+<td>Null MNAR δ=−5</td>
+<td>500</td>
+<td>500</td>
+</tr>
+<tr>
+<td>Non-null MNAR δ=−5</td>
+<td>250</td>
+<td>250</td>
+</tr>
+<tr>
+<td>Null MNAR δ=+5</td>
+<td>250</td>
+<td>250</td>
+</tr>
+<tr>
+<td>Non-null MNAR δ=+5</td>
+<td>250</td>
+<td>250</td>
+</tr>
+<tr>
+<td><strong>Total</strong></td>
+<td><strong>2,000</strong></td>
+<td><strong>2,000</strong></td>
+</tr>
+</tbody>
+</table>
+<p><strong>Total analysis executions: 4,000.</strong></p>
+<h3 id="operating-characteristics">9.2 Operating Characteristics</h3>
+<table>
+<colgroup>
+<col style="width: 15%" />
+<col style="width: 12%" />
+<col style="width: 4%" />
+<col style="width: 19%" />
+<col style="width: 9%" />
+<col style="width: 15%" />
+<col style="width: 24%" />
+</colgroup>
+<thead>
+<tr>
+<th>Scenario</th>
+<th>Method</th>
+<th>n</th>
+<th>Historical completion</th>
+<th>Bias</th>
+<th>Coverage</th>
+<th>Rejection Rate</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Null MAR</td>
+<td>MMRM</td>
+<td>500</td>
+<td>1.000</td>
+<td>+0.047</td>
+<td>0.946</td>
+<td><strong>0.054</strong></td>
+</tr>
+<tr>
+<td>Null MAR</td>
+<td>MAR MI</td>
+<td>500</td>
+<td>1.000</td>
+<td>−0.080</td>
+<td>0.940</td>
+<td><strong>0.060</strong></td>
+</tr>
+<tr>
+<td>Null MNAR δ=−5</td>
+<td>MMRM</td>
+<td>500</td>
+<td>1.000</td>
+<td>−4.999</td>
+<td>0.000</td>
+<td>1.000</td>
+</tr>
+<tr>
+<td>Null MNAR δ=−5</td>
+<td>MAR MI</td>
+<td>500</td>
+<td>1.000</td>
+<td>−5.031</td>
+<td>0.000</td>
+<td>1.000</td>
+</tr>
+<tr>
+<td>Non-null MAR</td>
+<td>MMRM</td>
+<td>250</td>
+<td>1.000</td>
+<td>+0.008</td>
+<td>0.968</td>
+<td>1.000</td>
+</tr>
+<tr>
+<td>Non-null MAR</td>
+<td>MAR MI</td>
+<td>250</td>
+<td>1.000</td>
+<td>+0.063</td>
+<td>0.940</td>
+<td>1.000</td>
+</tr>
+<tr>
+<td>Non-null MNAR δ=−5</td>
+<td>MMRM</td>
+<td>250</td>
+<td>1.000</td>
+<td>−5.010</td>
+<td>0.000</td>
+<td>1.000</td>
+</tr>
+<tr>
+<td>Non-null MNAR δ=−5</td>
+<td>MAR MI</td>
+<td>250</td>
+<td>1.000</td>
+<td>−4.916</td>
+<td>0.004</td>
+<td>1.000</td>
+</tr>
+<tr>
+<td>Null MNAR δ=+5</td>
+<td>MMRM</td>
+<td>250</td>
+<td>1.000</td>
+<td>+5.054</td>
+<td>0.000</td>
+<td>1.000</td>
+</tr>
+<tr>
+<td>Null MNAR δ=+5</td>
+<td>MAR MI</td>
+<td>250</td>
+<td>1.000</td>
+<td>+4.829</td>
+<td>0.000</td>
+<td>1.000</td>
+</tr>
+<tr>
+<td>Non-null MNAR δ=+5</td>
+<td>MMRM</td>
+<td>250</td>
+<td>1.000</td>
+<td>+4.977</td>
+<td>0.000</td>
+<td>0.928</td>
+</tr>
+<tr>
+<td>Non-null MNAR δ=+5</td>
+<td>MAR MI</td>
+<td>250</td>
+<td>1.000</td>
+<td>+5.071</td>
+<td>0.004</td>
+<td>0.872</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Table 16:</strong> Simulation Operating Characteristics (All
+12 Scenario-Method Combinations; column “Convergence” records historical
+execution/model completion, not MI-chain or responder-fit
+convergence)</p>
+<p><img src="figures/fig08_sim_bias.png"
+alt="Figure 8: Simulation Effect Bias by Scenario and Method" /><br />
+<img src="figures/fig09_sim_coverage.png"
+alt="Figure 9: Simulation Confidence Interval Coverage" /><br />
+<img src="figures/fig10_sim_rejection.png"
+alt="Figure 10: Simulation Rejection Rates (Type I Error and Power)" /></p>
+<p><strong>Note:</strong> All values use explicit source-bound key
+mapping from <code>simulation_summary.json</code>. No fabricated
+fallback values. Coverage and rejection axes include full 0–1
+probability range. MNAR-labelled outcome-perturbation scenarios are not
+counted toward pure MNAR operating characteristics.</p>
+<h3 id="sap-requirement-verification">9.3 SAP Requirement
+Verification</h3>
+<table>
+<colgroup>
+<col style="width: 24%" />
+<col style="width: 50%" />
+<col style="width: 14%" />
+<col style="width: 11%" />
+</colgroup>
+<thead>
+<tr>
+<th>SAP Requirement</th>
+<th>Historical scope assessed (not literal SAP text)</th>
+<th>Recorded historical result</th>
+<th>C31 applicability</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Type I Error</strong></td>
+<td>Historical §11 scenarios (MAR/MNAR)</td>
+<td>Historical Python approximate-KR analyses: 0.054/0.060</td>
+<td>HISTORICAL ONLY; current full-KR/Firth pipeline not validated</td>
+</tr>
+<tr>
+<td><strong>Coverage</strong></td>
+<td>Historical §11 scenarios</td>
+<td>Historical approximate-KR: 0.946/0.940</td>
+<td>HISTORICAL ONLY; applicability limited</td>
+</tr>
+<tr>
+<td><strong>Power/Bias</strong></td>
+<td>Historical §11 scenarios</td>
+<td>Historical reported power 1.000</td>
+<td>HISTORICAL ONLY; not current-method power</td>
+</tr>
+<tr>
+<td><strong>Convergence</strong></td>
+<td>Historical §11 scenarios</td>
+<td>Historical run reported 4,000 analyses</td>
+<td>HISTORICAL ONLY; does not qualify current responder fits</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Table 17:</strong> SAP Requirement Verification</p>
+<p><strong>Historical simulation qualification:
+HISTORICAL_ONLY.</strong> Simulations evaluated the Python approximate
+KR implementation (C24-C26); they do NOT validate the corrected full R
+mmrm 0.3.19 Kenward-Roger pipeline or the Firth penalized logistic
+responder analysis. This is a documented limitation (DEV-003).</p>
+<p><strong>Note:</strong> The two null MAR rows each use 500 replicates
+for their respective method; non-null MAR uses 250 per method.
+MNAR-labelled scenario rows use 1,250 replicates per method (2,500
+separate analysis executions), which are <strong>not</strong> added to
+the MAR-specific denominators. The frozen SAP §11 calls for ≥2,000
+independent replicates across null and non-null scenarios and evaluation
+under MAR and MNAR; the “per method” criterion was introduced later and
+is not quoted as original SAP text. This historical campaign does not
+validate the current corrected R full-KR/Firth methods or pure MNAR
+mechanisms.</p>
+<h3 id="simulation-harness-qualification">9.4 Simulation Harness
+Qualification</h3>
+<ul>
+<li><strong>Evidence Integrity:</strong> 4,000/4,000 replicates
+recovered; 0 duplicates; 0 missing</li>
+<li><strong>Reproducibility:</strong> Serial vs. 4-worker parallel
+equivalence verified (bias diff = 0.0, coverage diff = 0.0)</li>
+<li><strong>Restart Safety:</strong> Checkpoint recovery validated
+(10/10 replicates, no duplicates)</li>
+<li><strong>Execution-Time Source:</strong> SHA256
+<code>8c2eb943...</code> (current: <code>2732d861...</code> —
+post-simulation fix applied; DEV-008)</li>
+<li><strong>Negative Test:</strong> Missing simulation key causes
+explicit KeyError (no silent substitution)</li>
+</ul>
+<hr />
+<h2 id="safety-and-tolerability">10. Safety and Tolerability</h2>
+<h3 id="adverse-events-teaes">10.1 Adverse Events (TEAEs)</h3>
+<table>
+<thead>
+<tr>
+<th>Category</th>
+<th>Placebo (N=136)</th>
+<th>Vasotonin (N=136)</th>
+<th>Total (N=272)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Any TEAE</td>
+<td>58 (42.6%)</td>
+<td>70 (51.5%)</td>
+<td>128 (47.1%)</td>
+</tr>
+<tr>
+<td>TEAE count (total events)</td>
+<td>68</td>
+<td>78</td>
+<td>146</td>
+</tr>
+<tr>
+<td>Serious AE</td>
+<td>3 (2.2%)</td>
+<td>5 (3.7%)</td>
+<td>8 (2.9%)</td>
+</tr>
+<tr>
+<td><strong>Common TEAEs (≥2%)</strong></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>Fatigue</td>
+<td>7 (5.1%)</td>
+<td>12 (8.8%)</td>
+<td>19 (7.0%)</td>
+</tr>
+<tr>
+<td>Headache</td>
+<td>8 (5.9%)</td>
+<td>7 (5.1%)</td>
+<td>15 (5.5%)</td>
+</tr>
+<tr>
+<td>Hypotension</td>
+<td>5 (3.7%)</td>
+<td>10 (7.4%)</td>
+<td>15 (5.5%)</td>
+</tr>
+<tr>
+<td>Dizziness</td>
+<td>6 (4.4%)</td>
+<td>7 (5.1%)</td>
+<td>13 (4.8%)</td>
+</tr>
+<tr>
+<td>Cough</td>
+<td>4 (2.9%)</td>
+<td>6 (4.4%)</td>
+<td>10 (3.7%)</td>
+</tr>
+<tr>
+<td>Hyperkalemia</td>
+<td>2 (1.5%)</td>
+<td>2 (1.5%)</td>
+<td>4 (1.5%)</td>
+</tr>
+<tr>
+<td>Other</td>
+<td>30 (22.1%)</td>
+<td>31 (22.8%)</td>
+<td>61 (22.4%)</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Table 18:</strong> Treatment-Emergent Adverse Events
+(TEAEs)</p>
+<p><strong>Interpretation:</strong> The synthetic any-TEAE proportions
+are 51.5% (Vasotonin) and 42.6% (placebo), with category counts in Table
+18. These descriptive counts do not establish which categories causally
+account for the difference; serious-event counts are too small to assert
+equivalence or safety. No real-product safety inference is possible.</p>
+<h3 id="treatment-exposure-and-disposition">10.2 Treatment Exposure and
+Disposition</h3>
+<table>
+<thead>
+<tr>
+<th>Parameter</th>
+<th>Placebo</th>
+<th>Vasotonin</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Treatment discontinued</td>
+<td>14 (10.3%)</td>
+<td>16 (11.8%)</td>
+</tr>
+<tr>
+<td>Rescue medication</td>
+<td>12 (8.8%)</td>
+<td>15 (11.0%)</td>
+</tr>
+<tr>
+<td>Study withdrawn</td>
+<td>7 (5.1%)</td>
+<td>8 (5.9%)</td>
+</tr>
+</tbody>
+</table>
+<h3 id="laboratory-safety-week-12">10.3 Laboratory Safety (Week 12)</h3>
+<table>
+<thead>
+<tr>
+<th>Parameter</th>
+<th>Placebo</th>
+<th>Vasotonin</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Creatinine increase ≥ 0.3 mg/dL</td>
+<td>2 (1.5%)</td>
+<td>3 (2.2%)</td>
+</tr>
+<tr>
+<td>Potassium &gt; 5.5 mmol/L</td>
+<td>1 (0.7%)</td>
+<td>2 (1.5%)</td>
+</tr>
+<tr>
+<td>ALT/AST &gt; 3×ULN</td>
+<td>0</td>
+<td>0</td>
+</tr>
+</tbody>
+</table>
+<p><em>The synthetic laboratory counts are shown descriptively. No
+prespecified clinical-significance assessment or real-product safety
+inference is established.</em></p>
+<p><strong>Table 19:</strong> Laboratory Safety (Week 12)</p>
+<hr />
+<h2 id="scientific-discussion">11. Scientific Discussion</h2>
+<h3 id="main-statistical-findings">11.1 Main Statistical Findings</h3>
+<p>The synthetic Vasotonin trial demonstrated <strong>statistically
+significant reductions</strong> in both SBP (primary) and DBP
+(secondary) at Week 12:</p>
+<ul>
+<li><strong>Primary SBP:</strong> −3.39 mmHg (MMRM, p = 0.0008) —
+multiplicity-controlled confirmatory</li>
+<li><strong>Supporting MAR MI SBP:</strong> −3.33 mmHg (p = 0.0012) —
+supporting sensitivity analysis, not a separate confirmatory gate</li>
+<li><strong>Secondary DBP:</strong> −2.51 mmHg (p = 0.00005) —
+confirmatory</li>
+<li><strong>Secondary Responder:</strong> marginal RD 0.106 (p =
+0.024602) and marginal OR 2.030 (log-OR p = 0.027652) — conditional
+pooling verified; supportive post hoc Firth analysis, confirmatory
+eligibility NOT ESTABLISHED.</li>
+<li><strong>Secondary HR:</strong> +1.01 bpm (full-KR p = 0.0922) —
+numerical secondary result, not significant; Gate 4 confirmatory
+eligibility is not established while Gate 3 is unresolved.</li>
+</ul>
+<p>The SBP treatment effect (−3.39 mmHg) is smaller than the original 6
+mmHg planning assumption. No clinical efficacy claim is made for this
+synthetic study.</p>
+<h3 id="agreement-between-supporting-analyses">11.2 Agreement Between
+Supporting Analyses</h3>
+<p>The full-KR MMRM and MAR MI numerical estimates are similar (−3.39 vs
+−3.33 mmHg). The MAR MI result uses model-based completed-data variance
+and Barnard–Rubin pooling (FMI = 0.083), with unestablished convergence
+for its 10-iteration imputation configuration; separate 20-iteration
+descriptive diagnostics (6/8 ≤1.01) do not qualify the earlier set. No
+causal attribution of the SE difference to a single component is
+claimed.</p>
+<h3 id="magnitude-and-uncertainty-of-estimated-effects">11.3 Magnitude
+and Uncertainty of Estimated Effects</h3>
+<p>The primary full-KR SBP effect (−3.39 mmHg, 95% CI −5.35 to −1.43)
+and DBP effect (−2.51 mmHg, 95% CI −3.71 to −1.31) exclude zero. The
+pooled Firth responder marginal risk difference is 0.106 (95% CI 0.014
+to 0.198; p = 0.024602), and the marginal OR is 2.030 (95% CI 1.082 to
+3.810; log-OR p = 0.027652). This bias-reduced, post hoc analysis is
+supportive rather than an established confirmatory test; its pooling
+arithmetic is verified conditional on the supplied records, while fit
+convergence and 10-iteration MI convergence remain unresolved. HR is a
+separately reported full-KR numerical result (p = 0.0922), without an
+established confirmatory Gate 4.</p>
+<h3 id="missing-data-assumptions">11.4 Missing-Data Assumptions</h3>
+<ul>
+<li><strong>MAR (primary):</strong> Consistent results between MMRM and
+MAR MI</li>
+<li><strong>MNAR delta-adjusted:</strong> Significance maintained for δ
+∈ [−10, +10]; <strong>no tipping point identified within tested
+range</strong></li>
+<li><strong>J2R:</strong> Larger effect (−6.47 mmHg) with wider CI,
+still significant (p = 0.00037)</li>
+<li><strong>Conclusion:</strong> Nominal significance persists under the
+specified treatment-arm imputed-value shifts through δ = +10. These
+shifts are not a demonstration of robustness across all plausible MNAR
+mechanisms.</li>
+</ul>
+<h3 id="sensitivity-analysis-interpretation">11.5 Sensitivity Analysis
+Interpretation</h3>
+<p>The delta-adjusted sensitivity analyses add a shift to originally
+missing imputed treatment-arm SBP values. Positive δ worsens BP and
+attenuates benefit; the nominal result remains significant at +10 within
+the tested grid. The plausibility of this shift and performance under a
+pure MNAR missingness mechanism were not established. J2R is a separate
+reference-based sensitivity with only 30 imputations.</p>
+<h3 id="simulation-evidence">11.6 Simulation Evidence</h3>
+<p>The preserved historical 4,000-analysis simulation campaign
+characterised the earlier Python approximate-KR analysis under its
+simulated scenarios: reported Type I error 0.054/0.060, coverage
+0.946/0.940 and power 1.000. These are historical results, not
+operating-characteristic validation of the present R full-KR/Firth
+pipeline. MNAR-labelled scenarios combine a MAR missingness pattern with
+outcome perturbations; pure MNAR operating characteristics were not
+isolated.</p>
+<h3 id="inferential-limitations">11.7 Inferential Limitations</h3>
+<ol type="1">
+<li><strong>Responder fit and eligibility:</strong> Pooling arithmetic
+for the 100 supplied records is independently verified, but
+execution-time Firth convergence and silent fallback use are unverified;
+Firth is post hoc and the 10-iteration MI set has unresolved
+convergence. Responder is supportive and Gate 3 confirmatory eligibility
+is not established.</li>
+<li><strong>MAR MI convergence:</strong> Separate 20-iteration
+descriptive diagnostics improved to 6/8 ≤1.01 but do not establish
+convergence of the 10-iteration responder MI or eliminate initialization
+bias.</li>
+<li><strong>KR inference:</strong> Current SBP, DBP and HR results use
+preserved R mmrm full-KR inference; historical Python approximate-KR
+estimates are not current.</li>
+<li><strong>MNAR Simulation Limitation:</strong> Cannot isolate pure
+MNAR operating characteristics.</li>
+<li><strong>Synthetic Data Only:</strong> No clinical efficacy claims
+possible.</li>
+</ol>
+<h3 id="implications-of-unresolved-deviations">11.8 Implications of
+Unresolved Deviations</h3>
+<p>The deviations and provenance gaps (including
+DEV-002/003/010/011/013) restrict the study to PARTIALLY_QUALIFIED. SBP
+and DBP have numerically significant, SAP-eligible full-KR results.
+Responder and downstream HR do not have established confirmatory
+progression; this does not remove their numerical secondary results.</p>
+<h3 id="scientific-generalisability">11.9 Scientific
+Generalisability</h3>
+<p>Historical simulation operating characteristics apply to the earlier
+Python approximate-KR implementation under its specific synthetic
+data-generating model, not to the corrected current R full-KR or Firth
+workflow. None establishes efficacy in real patients or unconditional
+performance under other data-generating mechanisms.</p>
+<hr />
+<h2
+id="performance-and-limitations-of-the-ai-assisted-scientific-workflow">12.
+Performance and Limitations of the AI-Assisted Scientific Workflow</h2>
+<p><img src="figures/fig11_ai_workflow.png"
+alt="Figure 11: VAULT_FIRST_WEB_FALLBACK: AI-Assisted Scientific Workflow" />
+<em>Figure 11 is a conceptual workflow diagram, not evidence that every
+method decision has a decision-time vault retrieval receipt or that all
+displayed verification steps qualify the current analysis.</em></p>
+<h3 id="achievements">12.1 Achievements</h3>
+<table>
+<colgroup>
+<col style="width: 56%" />
+<col style="width: 43%" />
+</colgroup>
+<thead>
+<tr>
+<th>Achievement</th>
+<th>Evidence</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Partially qualified synthetic pipeline</strong></td>
+<td>Preserved MMRM, MI, MNAR, responder, multiplicity, safety and
+historical simulation outputs; current fit/SAP qualification and
+execution-time provenance are incomplete</td>
+</tr>
+<tr>
+<td><strong>Historical simulation campaign</strong></td>
+<td>4,000 analyses preserved; applies only to historical Python
+approximate-KR pipeline, not current-method SAP §11 qualification</td>
+</tr>
+<tr>
+<td><strong>Vault-first knowledge retrieval</strong></td>
+<td>Two registered Obsidian vaults are the intended combined primary
+resource; comprehensive decision-time retrieval trace not
+established</td>
+</tr>
+<tr>
+<td><strong>Independent verification</strong></td>
+<td>Serial/parallel equivalence, mutation testing (11/11), independent
+aggregation from raw NPZ</td>
+</tr>
+<tr>
+<td><strong>Computational recovery</strong></td>
+<td>Archive backup (2.37 MB), restore test PASS, exact checksum
+match</td>
+</tr>
+<tr>
+<td><strong>Parallel execution</strong></td>
+<td>6-worker ProcessPoolExecutor with thread control; 1.96× speedup</td>
+</tr>
+<tr>
+<td><strong>Selective reproducibility</strong></td>
+<td>Frozen seeds, cache/NPZ checks and result-source identities are
+retained; complete execution-time fit receipts and historical source are
+missing</td>
+</tr>
+</tbody>
+</table>
+<h3 id="weaknesses-and-limitations">12.2 Weaknesses and Limitations</h3>
+<table>
+<colgroup>
+<col style="width: 28%" />
+<col style="width: 37%" />
+<col style="width: 34%" />
+</colgroup>
+<thead>
+<tr>
+<th>Weakness</th>
+<th>Description</th>
+<th>Mitigation</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>No real clinical data</strong></td>
+<td>Synthetic trial only</td>
+<td>Explicitly stated throughout report</td>
+</tr>
+<tr>
+<td><strong>MMRM optimizer</strong></td>
+<td>R <code>mmrm</code> 0.3.19 (REML, unstructured covariance)</td>
+<td>Cross-verified with Python implementation</td>
+</tr>
+<tr>
+<td><strong>Kenward-Roger DF</strong></td>
+<td>SAP specifies Kenward-Roger/Satterthwaite; full KR implemented in R
+<code>mmrm</code> 0.3.19 and used for report</td>
+<td>Authoritative inference source</td>
+</tr>
+<tr>
+<td><strong>Responder fit provenance and SAP deviation</strong></td>
+<td>C30 conditional pooling arithmetic verified for 100 supplied
+records; execution-time fit convergence/fallback, 10-iteration MI
+convergence and post hoc Firth confirmatory eligibility unresolved</td>
+<td>Supportive only; no Gate 3 confirmation</td>
+</tr>
+<tr>
+<td><strong>Responder separation</strong></td>
+<td>C30 reports separation in all 100 imputations with the full
+covariate model</td>
+<td>Firth applied post hoc; no independent fit convergence proof</td>
+</tr>
+<tr>
+<td><strong>Execution log not persisted</strong></td>
+<td>tee output not flushed</td>
+<td>Python logging recommended for future</td>
+</tr>
+<tr>
+<td><strong>Execution-time source not archived</strong></td>
+<td>Only SHA256 documented</td>
+<td>Historical source not recoverable</td>
+</tr>
+<tr>
+<td><strong>Historical Python MMRM inference</strong></td>
+<td>Earlier Python pathway approximated rather than implementing full
+KR</td>
+<td>Current R mmrm full-KR result is authoritative</td>
+</tr>
+<tr>
+<td><strong>J2R imputations limited</strong></td>
+<td>30 vs 100 for MAR</td>
+<td>Larger MC error in J2R results</td>
+</tr>
+<tr>
+<td><strong>No external clinical validation</strong></td>
+<td>Synthetic data only</td>
+<td>Cannot assess real-world performance</td>
+</tr>
+<tr>
+<td><strong>Responder MI convergence</strong></td>
+<td>20-iteration diagnostics improved (6/8 ≤1.01), but do not establish
+convergence for the 10-iteration responder imputation configuration</td>
+<td>PARTIALLY_QUALIFIED; no unconditional responder confirmation</td>
+</tr>
+</tbody>
+</table>
+<h3 id="ai-reasoning-and-code-generation">12.3 AI Reasoning and Code
+Generation</h3>
+<ul>
+<li><strong>All statistical code AI-generated</strong>
+(<code>src/mmrm/primary.py</code>,
+<code>src/missingness/mi_mnar_v2.py</code>,
+<code>scripts/simulation_validation_full.py</code>,
+<code>src/secondary/endpoints_v2.py</code>)</li>
+<li><strong>Vault-first design:</strong> The frozen SAP and
+implementation document the PMM donor pool and covariance choices; the
+two registered vaults are intended combined primary knowledge sources.
+This report does not claim a decision-time vault receipt or specific
+FDA/ICH endorsement for every parameter choice.</li>
+<li><strong>External LLM use:</strong> Human-supervised ChatGPT review
+exposed material multiplicity, provenance, and report narrative errors
+after previous completion claims; the C31 publication-integrity review
+is directed at actual exported artifacts.</li>
+<li><strong>Self-correction checks:</strong> Existing regression,
+mutation and aggregate checks apply to their documented code/data scope;
+they do not qualify all clinical conclusions or published
+artifacts.</li>
+<li><strong>External scientific review:</strong> Independent C31 review
+verified responder pooling conditional on C30 records and rejected the
+actual C30 PDF; fit qualification and C31 artifact quality require
+separate evidence.</li>
+</ul>
+<h3 id="provenance-management-limitation">12.4 Provenance Management
+Limitation</h3>
+<p><strong>Observed workflow limitation:</strong> Earlier publication
+claims mixed historical responder results with a later Firth/MI result.
+C30 reconstructed 100 per-imputation numeric records but did not
+preserve a fully qualified execution-time fit receipt: the supplied
+Firth routine has no explicit convergence status and permits silent
+numerical fallbacks. Conditional pooling verification is not equivalent
+to fit or SAP confirmatory qualification. Human/external review exposed
+this discrepancy. The synthetic AI-assisted demonstration is not
+described as fully autonomous or independently validated end-to-end.</p>
+<h3
+id="why-successful-code-generation-validated-scientific-results">12.5
+Why Successful Code Generation ≠ Validated Scientific Results</h3>
+<p>The Hermes agent successfully generated syntactically correct,
+numerically executable statistical code. However, scientific validity
+requires: 1. Correct methodological choices grounded in evidence 2.
+Proper execution-to-result provenance 3. Verification against
+independent references 4. Self-correction that identifies and resolves
+inconsistencies 5. External scientific review of the integrated
+analysis</p>
+<p>Code generation alone does not guarantee these properties.</p>
+<h3 id="why-computational-completion-scientific-qualification">12.6 Why
+Computational Completion ≠ Scientific Qualification</h3>
+<p>A completed historical simulation campaign and numeric responder
+pooling do not prove scientific qualification of current methods. The
+Firth fit lacks independent convergence/fallback verification; post hoc
+eligibility and 10-iteration MI convergence remain unresolved.
+Independent review of actual packaged reports is required.</p>
+<h3
+id="why-agent-reported-success-requires-independent-artifact-verification">12.7
+Why Agent-Reported Success Requires Independent Artifact
+Verification</h3>
+<p>Multiple Hermes completion claims preceded external scientific review
+that identified material discrepancies. Independent artifact
+verification (direct inspection of committed source code, numerical
+results, and Git history) was essential to establish the true scientific
+state.</p>
+<hr />
+<h2 id="sap-deviations-and-unresolved-limitations">13. SAP Deviations
+and Unresolved Limitations</h2>
+<h3 id="summary-of-material-deviations">13.1 Summary of Material
+Deviations</h3>
+<table>
+<colgroup>
+<col style="width: 10%" />
+<col style="width: 26%" />
+<col style="width: 28%" />
+<col style="width: 34%" />
+</colgroup>
+<thead>
+<tr>
+<th>ID</th>
+<th>Category</th>
+<th>Deviation</th>
+<th>Disposition</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>DEV-001</strong></td>
+<td>Statistical Method</td>
+<td>Python implementation uses Satterthwaite; report cites R
+<code>mmrm</code> 0.3.19 full Kenward-Roger results</td>
+<td>CORRECTED; report uses authoritative R KR inference</td>
+</tr>
+<tr>
+<td><strong>DEV-002</strong></td>
+<td>Statistical Method</td>
+<td>20-iteration descriptive MAR MI diagnostics improved (6/8 ≤1.01);
+10-iteration responder MI convergence not established</td>
+<td>OPEN; responder uncertainty may be affected</td>
+</tr>
+<tr>
+<td><strong>DEV-003</strong></td>
+<td>Simulation scope</td>
+<td>Historical Python approximate-KR campaign did not validate current R
+full-KR/Firth pipeline; MNAR-labelled scenarios do not isolate pure
+MNAR</td>
+<td>HISTORICAL_ONLY; current-method qualification incomplete</td>
+</tr>
+<tr>
+<td><strong>DEV-004</strong></td>
+<td>Simulation Allocation</td>
+<td>Report description error (not implementation); actual allocation
+meets SAP minimums</td>
+<td>REPORT CORRECTED</td>
+</tr>
+<tr>
+<td><strong>DEV-005</strong></td>
+<td>MNAR Interpretation</td>
+<td>Executive Summary claimed significance only to δ = +8; actual δ =
++10</td>
+<td>REPORT CORRECTED</td>
+</tr>
+<tr>
+<td><strong>DEV-006</strong></td>
+<td>Historical Type I Error</td>
+<td>0.054 (historical MMRM), 0.060 (MAR MI), above nominal</td>
+<td>HISTORICAL_ONLY; current methods not validated</td>
+</tr>
+<tr>
+<td><strong>DEV-007</strong></td>
+<td>Historical Coverage</td>
+<td>0.946 (historical MMRM), 0.940 (MAR MI), below nominal</td>
+<td>HISTORICAL_ONLY; current methods not validated</td>
+</tr>
+<tr>
+<td><strong>DEV-008</strong></td>
+<td>Provenance</td>
+<td>Simulation source modified post-execution; historical source SHA256
+documented but not archived</td>
+<td>LIMITATION DOCUMENTED</td>
+</tr>
+<tr>
+<td><strong>DEV-009</strong></td>
+<td>Provenance</td>
+<td>No detailed execution.log persisted (tee output not flushed)</td>
+<td>LIMITATION DOCUMENTED</td>
+</tr>
+<tr>
+<td><strong>DEV-010</strong></td>
+<td>Responder analysis</td>
+<td>Post hoc Firth separation remedy on 10-iteration MI; pooling
+verified conditional on 100 records, fit convergence/fallback and SAP
+confirmatory eligibility unresolved</td>
+<td>SUPPORTIVE; Gate 3 not established</td>
+</tr>
+<tr>
+<td><strong>DEV-011</strong></td>
+<td>J2R imputations</td>
+<td>30 imputed datasets versus 100 for MAR</td>
+<td>sensitivity qualification limited; not a confirmatory gate</td>
+</tr>
+<tr>
+<td><strong>DEV-012</strong></td>
+<td>Cache Reuse</td>
+<td>R35 cache LOCKED, NO_REUSE; new MI run generated</td>
+<td>POLICY DOCUMENTED</td>
+</tr>
+<tr>
+<td><strong>DEV-013</strong></td>
+<td>MI diagnostics</td>
+<td>20-iteration descriptive diagnostics do not validate 10-iteration
+responder imputations</td>
+<td>Responder MI convergence NOT ESTABLISHED</td>
+</tr>
+<tr>
+<td><strong>DEV-014</strong></td>
+<td>Missing Data Mechanism</td>
+<td>Stochastic MAR based on empirical visit patterns; MNAR delta shifts
+treatment arm only</td>
+<td>DESIGN DOCUMENTED</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Table:</strong> Register of Material Deviations and
+Limitations (14 total)</p>
+<h3 id="remaining-scientific-limitations">13.2 Remaining Scientific
+Limitations</h3>
+<table>
+<colgroup>
+<col style="width: 10%" />
+<col style="width: 28%" />
+<col style="width: 61%" />
+</colgroup>
+<thead>
+<tr>
+<th>ID</th>
+<th>Deviation</th>
+<th>Scientific Consequence</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>DEV-001</td>
+<td>Python implementation uses Satterthwaite; report corrected to use R
+<code>mmrm</code> full KR</td>
+<td>Resolved for report; Python implementation unchanged</td>
+</tr>
+<tr>
+<td>DEV-002</td>
+<td>MAR MI convergence</td>
+<td>20-iteration improvement does not establish 10-iteration responder
+convergence; uncertainty may be affected</td>
+</tr>
+<tr>
+<td>DEV-003</td>
+<td>Historical simulations</td>
+<td>No current full-KR/Firth operating-characteristic qualification or
+pure MNAR validation</td>
+</tr>
+<tr>
+<td>DEV-010</td>
+<td>Responder post hoc Firth</td>
+<td>Conditional pooling arithmetic verified; fit convergence/fallback
+and SAP confirmatory eligibility unresolved</td>
+</tr>
+<tr>
+<td>DEV-013</td>
+<td>MI diagnostics</td>
+<td>10-iteration responder imputations not qualified by 20-iteration
+diagnostics</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Historical register:</strong>
+<code>audit/SAP_DEVIATION_REGISTER.md</code> preserves previous
+deviation descriptions, some of which predate C30 Firth and C31 report
+qualification. It is <strong>not</strong> a reconciled current
+scientific disposition; Sections 13.1–13.2 and the C31 source manifest
+supersede conflicting rationales, without rewriting historical
+evidence.</p>
+<hr />
+<h2 id="conclusions">14. Conclusions</h2>
+<h3 id="what-this-synthetic-study-demonstrates">14.1 What This Synthetic
+Study Demonstrates</h3>
+<ol type="1">
+<li><strong>Statistical results:</strong> The preserved R full-KR
+analyses give numerical Week 12 SBP/DBP/HR estimates. Responder pooling
+arithmetic is independently reproducible conditional on the supplied 100
+records; this does not qualify the underlying fits or establish Gate 3
+eligibility.</li>
+<li><strong>Historical simulation preservation:</strong> A
+4,000-analysis campaign can be inspected and recovered; its operating
+characteristics apply to the earlier implementation, not to corrected R
+full-KR/Firth methods.</li>
+<li><strong>Vault-first workflow and supervision:</strong> Both
+registered Obsidian vaults are the intended primary scientific resource.
+External/human review was essential for detecting report and provenance
+errors; decision-time retrieval provenance is not asserted for every
+method.</li>
+<li><strong>Computational preservation enables reproducibility:</strong>
+Atomic NPZ + JSON checkpoints + tar.gz archive + Git checkpoint = full
+recovery without re-running expensive simulations.</li>
+</ol>
+<h3 id="what-this-study-does-not-demonstrate">14.2 What This Study Does
+NOT Demonstrate</h3>
+<ul>
+<li><strong>No clinical efficacy of Vasotonin</strong> — synthetic data
+only</li>
+<li><strong>No real-world method performance</strong> — operating
+characteristics conditional on data-generating model</li>
+<li><strong>No regulatory acceptance</strong> — illustrative methodology
+only</li>
+<li><strong>Report uses R <code>mmrm</code> full Kenward-Roger</strong>;
+Python implementation uses Satterthwaite</li>
+<li><strong>No formally established convergence for the 10-iteration
+responder MI</strong> — 20-iteration descriptive improvement (6/8 ≤1.01)
+cannot be transferred across configurations</li>
+<li><strong>No clinical meaningfulness established</strong> — effect
+sizes reported relative to planning assumptions only</li>
+<li><strong>No established confirmatory Gate 3 eligibility</strong> —
+post hoc Firth remedy, unverified fit convergence/fallback use and
+10-iteration MI limitations; responder is supportive despite nominal p =
+0.024602</li>
+</ul>
+<h3 id="final-scientific-interpretation">14.3 Final Scientific
+Interpretation</h3>
+<p>In this synthetic study, the preserved full-KR SBP and DBP analyses
+show statistically significant Week 12 reductions under the reported
+model. Responder RD/OR are numerical supportive findings conditional on
+the supplied imputation-level records; their fit/SAP qualification
+remains incomplete. HR has a non-significant full-KR numerical result
+without established confirmatory Gate 4 eligibility. Sensitivity and
+historical simulation findings have the qualifications specified above;
+no actual drug efficacy or safety is established.</p>
+<p><strong>Key Qualifications:</strong> - Primary SBP (MMRM):
+<strong>CONFIRMATORY</strong> - Supporting MAR MI SBP:
+<strong>SUPPORTING SENSITIVITY</strong> (not a separate confirmatory
+gate) - Secondary DBP: <strong>CONFIRMATORY</strong> - MAR MI
+Scientific: <strong>PARTIALLY_QUALIFIED</strong> (convergence not
+established) - Responder: <strong>SUPPORTIVE / CONFIRMATORY ELIGIBILITY
+NOT ESTABLISHED</strong> (post hoc Firth; conditional pooling verified;
+fit and 10-iteration MI limitations) - MNAR sensitivity:
+<strong>QUALIFIED SENSITIVITY</strong> (not a separate confirmatory
+gate) - Multiplicity: <strong>NUMERICAL SEQUENCE REPORTED; SCIENTIFIC
+PROGRESSION STOPS AT UNRESOLVED GATE 3</strong></p>
+<p><strong>Overall Scientific Qualification:</strong>
+<strong>PARTIALLY_QUALIFIED.</strong> Primary SBP and secondary DBP use
+preserved R full-KR inference. Responder is supportive (conditional
+pooling verified, fit convergence and post hoc SAP eligibility
+unresolved); HR is numerically not significant and cannot be called
+confirmatory downstream. The 10-iteration responder imputations have
+unresolved convergence; 20-iteration diagnostics are separate. J2R has
+fewer imputations. Historical simulations do not qualify the current
+full-KR/Firth pipeline. Synthetic data establish no clinical
+efficacy.</p>
+<hr />
+<h2 id="reproducibility-and-data-availability">15. Reproducibility and
+Data Availability</h2>
+<h3 id="frozen-inputs">15.1 Frozen Inputs</h3>
+<table>
+<colgroup>
+<col style="width: 41%" />
+<col style="width: 25%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr>
+<th>Artifact</th>
+<th>Path</th>
+<th>SHA256</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Frozen dataset</td>
+<td><code>inputs/frozen/VASOTONIN_synthetic_corrected_v2.csv</code></td>
+<td><code>82abced9da313661308b71d27e2c9164b06229cec45264fb19678d52beaf50fd</code></td>
+</tr>
+<tr>
+<td>Frozen SAP</td>
+<td><code>inputs/frozen/VASOTONIN_Statistical_Analysis_Plan_v2.docx</code></td>
+<td><code>fcc0fe23b3518b3c5591d0d2d4b50d658f7a95ac04186b335dff9a585fdbf78a</code></td>
+</tr>
+<tr>
+<td>Generator</td>
+<td><code>inputs/frozen/VASOTONIN_generate_corrected_v2.py</code></td>
+<td><code>bc409122d2ffc8a5541b4e01313698084211df4246004d419cb96c14fbe85e5c</code></td>
+</tr>
+<tr>
+<td>Maintenance checkpoint</td>
+<td><code>audit/maintenance_checkpoints/20261209T144847.919502Z/</code></td>
+<td><code>fc38406ef5e5d4892fc0c2c006f777f4580d93ab448a62a39b0108a7ad1b58b9</code></td>
+</tr>
+</tbody>
+</table>
+<h3 id="source-code-execution-time-identities">15.2 Source Code
+(Execution-Time Identities)</h3>
+<table>
+<colgroup>
+<col style="width: 21%" />
+<col style="width: 48%" />
+<col style="width: 30%" />
+</colgroup>
+<thead>
+<tr>
+<th>Component</th>
+<th>Execution hash</th>
+<th>Current hash</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>scripts/simulation_validation_full.py</code></td>
+<td><code>8c2eb943de961eb0</code><wbr><code>6d40959d6c727192</code><wbr><code>4576a4a7fe3736b1</code><wbr><code>e3ee11a510d47aa7</code></td>
+<td><code>2732d861b815cb35</code><wbr><code>87c3f6683e2a6b15</code><wbr><code>6e2a4c4e49afa147</code><wbr><code>b63688005b295551</code></td>
+</tr>
+<tr>
+<td><code>src/missingness/mi_mnar_v2.py</code></td>
+<td><code>39a0742de721a90a</code><wbr><code>9622aa1351e14033</code><wbr><code>5fea151c1339fa01</code><wbr><code>d91badbb57339c0c</code></td>
+<td>Same</td>
+</tr>
+<tr>
+<td><code>src/mmrm/primary.py</code></td>
+<td><code>d41947d42309c0c3</code><wbr><code>0081eb7825e398ad</code><wbr><code>6473b2bf1362b484</code><wbr><code>8e3ffdb40f253981</code></td>
+<td>Same</td>
+</tr>
+<tr>
+<td><code>src/cache/mice_cache.py</code></td>
+<td><code>7c13fc33fbbd7644</code><wbr><code>9e4ca149ec18a65c</code><wbr><code>c4f04c6f968b8ca7</code><wbr><code>88e8b6aa34dd783e</code></td>
+<td>Same</td>
+</tr>
+<tr>
+<td><code>scripts/verification_controller.py</code></td>
+<td><code>86e5d846c0e06d92</code><wbr><code>c78f01fe700ab56e</code><wbr><code>df2f7551a94f9988</code><wbr><code>b5e4664c5d30850a</code></td>
+<td>Same</td>
+</tr>
+<tr>
+<td><code>src/secondary/endpoints_v2.py</code></td>
+<td><code>bc18e2b470456d0b</code><wbr><code>5217a38681ff652c</code><wbr><code>01e8e884a9e6b834</code><wbr><code>c4529ace1b9379b2</code></td>
+<td>Same</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Note:</strong> Simulation source was modified post-execution
+(reject_null fix). Historical source SHA256 documented but not
+separately archived (DEV-008).</p>
+<h3 id="configuration-and-cache-identities">15.3 Configuration and Cache
+Identities</h3>
+<table>
+<colgroup>
+<col style="width: 55%" />
+<col style="width: 44%" />
+</colgroup>
+<thead>
+<tr>
+<th>Artifact</th>
+<th>SHA256</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Simulation config (Option B)</td>
+<td><code>9fcc0d15dcaad3a29be0e8436fbbc4859af89b412db4f87e514f9cf2a52e12d2</code></td>
+</tr>
+<tr>
+<td>R35 MAR MI cache</td>
+<td><code>4e2f0e361a03047053f1ab13ca464340</code> (LOCKED,
+NO_REUSE)</td>
+</tr>
+<tr>
+<td>R35 cache algorithm</td>
+<td><code>v2_pmm_donor_provenance_3_svd</code></td>
+</tr>
+</tbody>
+</table>
+<h3 id="computational-results-preserved">15.4 Computational Results
+(Preserved)</h3>
+<table>
+<colgroup>
+<col style="width: 52%" />
+<col style="width: 47%" />
+</colgroup>
+<thead>
+<tr>
+<th>Directory</th>
+<th>Contents</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>results/simulation_full_R37_optB/</code></td>
+<td>4,000 NPZ replicates, 12 checkpoints, summary, results</td>
+</tr>
+<tr>
+<td><code>results/primary_mmr_analysis.json</code></td>
+<td>Primary MMRM result</td>
+</tr>
+<tr>
+<td><code>results/mar_mi_analysis.json</code></td>
+<td>MAR MI (100 imp.) result</td>
+</tr>
+<tr>
+<td><code>results/mnar_sensitivity.json</code></td>
+<td>Delta-adjusted, J2R, tipping point</td>
+</tr>
+<tr>
+<td><code>results/secondary_dbp_analysis.json</code></td>
+<td>DBP MMRM</td>
+</tr>
+<tr>
+<td><code>results/secondary_hr_analysis.json</code></td>
+<td>HR MMRM</td>
+</tr>
+<tr>
+<td><code>results/responder_analysis.json</code></td>
+<td>Preserved C30 Firth/MI summary; its <code>converged: true</code> and
+“finite unbiased estimates” text are unverified metadata, not
+independent fit evidence. Firth is bias-reduced, not guaranteed
+unbiased. Use 100-record evidence for conditional pooling only.</td>
+</tr>
+<tr>
+<td><code>results/local_only_v2/secondary_endpoints_results_v2.json</code></td>
+<td>Preserved C30 integrated Firth/MI responder and full-KR secondary
+summaries (not the older OR 2.088); historical assertion of
+unbiasedness/convergence is not scientific qualification</td>
+</tr>
+<tr>
+<td><code>results/multiplicity_analysis.json</code></td>
+<td>Preserved C30 <strong>numerical</strong> sequence with unconditional
+confirmatory responder <code>final_inference</code> text; that
+scientific claim is superseded by the C31 source manifest. HR numerical
+result remains descriptive downstream of unresolved Gate 3.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="recovery-instructions">15.5 Recovery Instructions</h3>
+<div class="sourceCode" id="cb1"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="co"># 1. Verify backup archive</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="fu">sha256sum</span> <span class="st">&quot;${WINDOWS_DOCUMENTS} Baradez/Documents/Vasotonin scientific backups/vasotonin_R37_R38_backup_20261210.tar.gz&quot;</span></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="co"># Expected: 85b1f4da2d186a730628a5fef33c3afc7f8adadd5f67c802b1ba3e6115e4a83f</span></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a><span class="co"># 2. Extract</span></span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a><span class="fu">mkdir</span> <span class="at">-p</span> /path/to/restore</span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> /path/to/restore</span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a><span class="fu">tar</span> <span class="at">-xzf</span> <span class="st">&quot;${WINDOWS_DOCUMENTS} Baradez/Documents/Vasotonin scientific backups/vasotonin_R37_R38_backup_20261210.tar.gz&quot;</span></span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a><span class="co"># 3. Verify restoration</span></span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a><span class="fu">sha256sum</span> results/simulation_full_R37_optB/simulation_summary.json</span>
+<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a><span class="co"># Expected: e1425307ed99993ffca33d5f3508e0bd1485713129aa06edd81f70f5266f8824</span></span></code></pre></div>
+<h3 id="report-regeneration-without-full-simulation">15.6 Report
+Regeneration Without Full Simulation</h3>
+<p>The C31 report is rendered from the single authoritative Markdown
+source in <code>reports/</code>. Frozen SAP/data and preserved result
+identities are recorded in
+<code>reports/C31_scientific_source_manifest.json</code>. The historical
+<code>results/multiplicity_analysis.json</code> records numerical gate
+testing but does <strong>not</strong> establish responder fit/SAP
+confirmatory eligibility; do not treat its old
+<code>final_inference</code> text as the current scientific authority.
+The duplicated Markdown in <code>reproducibility/</code> is
+byte-identical for recovery only.</p>
+<p>Only Figures 4 and 7 were re-rendered from preserved results to
+correct current-method labels and unresolved Gate 3. The other nine
+existing report figures are retained. To reproduce the C31
+<em>presentation</em> from the same Markdown (no statistical
+analysis):</p>
+<div class="sourceCode" id="cb2"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="ex">python</span> scripts/render_c31_report_figures.py  <span class="co"># presentation only; Figures 4 and 7</span></span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> reports</span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a><span class="ex">pandoc</span> VASOTONIN_Clinical_Study_Report.md <span class="at">-o</span> VASOTONIN_Clinical_Study_Report.html <span class="at">--standalone</span> <span class="at">--toc</span> <span class="at">--resource-path</span> .</span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a><span class="ex">pandoc</span> VASOTONIN_Clinical_Study_Report.md <span class="at">-o</span> VASOTONIN_Clinical_Study_Report.docx <span class="at">--resource-path</span> .</span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a><span class="ex">pandoc</span> VASOTONIN_Clinical_Study_Report.md <span class="at">-o</span> VASOTONIN_Clinical_Study_Report.pdf <span class="at">--pdf-engine</span><span class="op">=</span>weasyprint <span class="at">--resource-path</span> .</span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> ..</span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a><span class="ex">python</span> scripts/verify_report_formats.py  <span class="co"># inspect actual four formats and figure content</span></span></code></pre></div>
+<p><strong>Do not rerun</strong> MI, responder model fitting, pooling or
+historical simulations for C31. All 11 figures are embedded in the
+exports. Scientific source hashes and limitations are in the C31
+manifest.</p>
+<h3 id="historical-provenance-limitations">15.7 Historical Provenance
+Limitations</h3>
+<ol type="1">
+<li><strong>Execution-time simulation source:</strong> SHA256
+<code>8c2eb943...</code> differs from current <code>2732d861...</code>
+after a post-simulation fix; the historical source is not separately
+archived.</li>
+<li><strong>Execution log:</strong> Not persisted (tee output not
+flushed).</li>
+<li><strong>Exact environment:</strong> Python/R package versions frozen
+but OS-level dependencies (BLAS, libc) may vary.</li>
+<li><strong>R mmrm package:</strong> Requires TMB compilation; results
+may vary slightly with compiler version.</li>
+<li><strong>Responder inference:</strong> C30 preserved 100 numeric
+imputation records, but not independent Firth convergence/fallback or
+prespecified fit eligibility evidence. Conditional pooling verification
+cannot establish confirmatory eligibility.</li>
+</ol>
+<hr />
+<h2 id="references">16. References</h2>
+<h3 id="regulatory-and-methodological-vault-sourced">16.1 Regulatory and
+Methodological (Vault-Sourced)</h3>
+<ol type="1">
+<li><strong>FDA</strong> (2010). <em>Guidance for Industry: Missing Data
+in Clinical Trials.</em></li>
+<li><strong>ICH E9</strong> (1998). <em>Statistical Principles for
+Clinical Trials.</em></li>
+<li><strong>ICH E9(R1)</strong> (2019). <em>Addendum on Estimands and
+Sensitivity Analysis.</em></li>
+<li><strong>ICH E10</strong> (2000). <em>Choice of Control
+Group.</em></li>
+<li><strong>Rubin DB</strong> (1987). <em>Multiple Imputation for
+Nonresponse in Surveys.</em> Wiley.</li>
+<li><strong>Barnard J, Rubin DB</strong> (1999). <em>Small-sample
+degrees of freedom with multiple imputation.</em> Biometrika.</li>
+<li><strong>Kenward MG, Roger JH</strong> (1997). <em>Small sample
+inference for fixed effects from restricted maximum likelihood.</em>
+Biometrics.</li>
+<li><strong>Mallinckrodt CH et al.</strong> (2013). <em>Pattern-mixture
+models for MNAR sensitivity.</em> J Biopharm Stat.</li>
+<li><strong>Carpenter JR, Kenward MG</strong> (2013). <em>Multiple
+Imputation and its Application.</em> Wiley.</li>
+</ol>
+<h3 id="software-documentation-vault-sourced">16.2 Software
+Documentation (Vault-Sourced)</h3>
+<ol start="10" type="1">
+<li><strong>mmrm R package</strong> (2024). <em>Mixed Models for
+Repeated Measures.</em> CRAN.</li>
+<li><strong>mice R package</strong> (2024). <em>Multivariate Imputation
+by Chained Equations.</em> CRAN.</li>
+<li><strong>statsmodels</strong> (2024). <em>Statistical Models in
+Python.</em> PyPI.</li>
+</ol>
+<h3 id="ai-methodology-references">16.3 AI Methodology References</h3>
+<ol start="13" type="1">
+<li><strong>Hermes Agent</strong> (2026). <em>Autonomous Scientific
+Agent with Vault-First Knowledge Retrieval.</em> Nous Research.</li>
+<li><strong>OpenRouter</strong> (2026). <em>Unified LLM API.</em>
+OpenRouter.ai.</li>
+</ol>
+<hr />
+<h2 id="appendices">17. Appendices</h2>
+<h3 id="appendix-a-complete-simulation-scenario-results">Appendix A:
+Complete Simulation Scenario Results</h3>
+<p>See
+<code>results/simulation_full_R37_optB/simulation_summary.json</code>
+for all 12 scenarios.</p>
+<h3 id="appendix-b-mnar-sensitivity-full-table">Appendix B: MNAR
+Sensitivity Full Table</h3>
+<p>See <code>results/mnar_sensitivity.json</code> for all delta values
+and J2R.</p>
+<h3 id="appendix-c-responder-quasi-separation-details">Appendix C:
+Responder Quasi-Separation Details</h3>
+<p>The preserved C30 record identifies separation in its 100
+imputation-level analyses with a 17-parameter covariate design. The
+supplied Firth routine is bias-reduced, but provides no explicit
+iteration count, convergence status or final adjusted-score residual;
+singular-information and pseudoinverse fallbacks may pass silently. The
+supplied per-imputation <code>converged</code> flags were assigned by
+the C30 recovery script rather than returned by the fitter. Independent
+fit convergence verification and confirmatory SAP eligibility remain
+unresolved. No new fitting was performed for C31.</p>
+<h3 id="appendix-d-simulation-campaign-execution-provenance">Appendix D:
+Simulation Campaign Execution Provenance</h3>
+<table>
+<colgroup>
+<col style="width: 46%" />
+<col style="width: 53%" />
+</colgroup>
+<thead>
+<tr>
+<th>Item</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Launch timestamp</td>
+<td>2026-12-10T06:53:34Z</td>
+</tr>
+<tr>
+<td>Completion timestamp</td>
+<td>2026-12-10T18:11:00Z</td>
+</tr>
+<tr>
+<td>Duration</td>
+<td>~11.3 hours</td>
+</tr>
+<tr>
+<td>Workers</td>
+<td>6</td>
+</tr>
+<tr>
+<td>Archive SHA256 (soft wrap; full value in recovery instructions)</td>
+<td>85b1f4da2d186a730628a5fef33c3afc7f<wbr>8adadd5f67c802b1ba3e6115e4a83f</td>
+</tr>
+<tr>
+<td>Recovery test</td>
+<td>PASS (4,000 replicates, exact checksum match)</td>
+</tr>
+</tbody>
+</table>
+<h3 id="appendix-e-ai-model-and-provider-attribution">Appendix E: AI
+Model and Provider Attribution</h3>
+<table>
+<thead>
+<tr>
+<th>Task</th>
+<th>Model</th>
+<th>Provider</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Statistical code generation</td>
+<td>Nemotron-3-Ultra</td>
+<td>OpenRouter (NVIDIA)</td>
+</tr>
+<tr>
+<td>Scientific reasoning</td>
+<td>Nemotron-3-Ultra</td>
+<td>OpenRouter (NVIDIA)</td>
+</tr>
+<tr>
+<td>Report drafting</td>
+<td>Nemotron-3-Ultra</td>
+<td>OpenRouter (NVIDIA)</td>
+</tr>
+<tr>
+<td>Code verification</td>
+<td>Qwen-2.5-Coder</td>
+<td>OpenRouter (Alibaba)</td>
+</tr>
+<tr>
+<td>Vault retrieval</td>
+<td>Embedded (local)</td>
+<td>Hermes Agent</td>
+</tr>
+</tbody>
+</table>
+<p><em>Both registered Obsidian vaults were designated as combined
+primary knowledge sources; complete decision-time retrieval provenance
+is not established. Human-supervised external review identified material
+scientific and exported-document inconsistencies after previous
+completion claims.</em></p>
+<h3 id="appendix-f-sap-deviation-and-limitation-register">Appendix F:
+SAP Deviation and Limitation Register</h3>
+<p>See <code>audit/SAP_DEVIATION_REGISTER.md</code> for the historical
+14-item register. Its legacy DEV-010/013 and simulation rationales are
+not the current C31 qualification; use Section 13 and
+<code>reports/C31_scientific_source_manifest.json</code> for current
+status.</p>
+<h3 id="appendix-g-version-history">Appendix G: Version History</h3>
+<table>
+<colgroup>
+<col style="width: 32%" />
+<col style="width: 21%" />
+<col style="width: 46%" />
+</colgroup>
+<thead>
+<tr>
+<th>Version</th>
+<th>Date</th>
+<th>Key Changes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1.1</td>
+<td>2026-12-10</td>
+<td>Final Scientific Review</td>
+</tr>
+<tr>
+<td>1.2</td>
+<td>2026-12-10</td>
+<td>Final Release Correction: multiplicity hierarchy corrected per SAP
+§8.1; MAR MI reclassified as supporting sensitivity; MNAR limitation
+documented; external review acknowledged</td>
+</tr>
+<tr>
+<td>1.3</td>
+<td>2026-12-10</td>
+<td>Final Authoritative Correction: responder definition corrected to
+SAP dual-target (SBP &lt; 140 AND DBP &lt; 90); simulation requirements
+use literal SAP wording; external LLM supervision statement clarified
+(ChatGPT review under human supervision); clinical meaningfulness claims
+removed/qualified</td>
+</tr>
+<tr>
+<td>1.4</td>
+<td>2026-12-10</td>
+<td>Final Provenance Disclosure: responder provenance discrepancy
+documented (canonical implementation exists with SAP endpoint and
+MI-aware pooling; persisted result uses different endpoint and simple
+logistic regression; no established execution-to-result provenance);
+valid confirmatory inference at responder gate NOT ESTABLISHED; AI
+workflow limitation documented; multiplicity algorithm verified but
+integrated qualification PARTIAL</td>
+</tr>
+<tr>
+<td>1.5</td>
+<td>2026-12-10</td>
+<td>Historical “Definitive Publication-Quality” claim: 11 figures,
+tables, TOC and editorial changes. This prior acceptance description was
+superseded by C30/C31 external review.</td>
+</tr>
+<tr>
+<td>1.6</td>
+<td>2026-12-10</td>
+<td><strong>Figure Integrity and Reproducibility Corrections:</strong>
+Simulation figures 8-10 use explicit source-bound key mapping (no
+fabricated fallback values); Figure 6 removes unsupported tipping point
+annotation; historical Figure 7 claim later superseded by C31; Report
+embeds all 11 figures; reproduce_report.py made safe and portable; CI
+workflows corrected; All figures embedded in Markdown</td>
+</tr>
+<tr>
+<td>C31</td>
+<td>2026-12-17</td>
+<td>Rewrote defective paragraphs and unsupported confirmatory/simulation
+claims; preserved conditional responder pooling and full-KR results
+without new science; corrected Figures 4 and 7; exported and
+acceptance-tested actual PDF/HTML/DOCX/Markdown against immutable C30
+negative control; qualification PARTIALLY_QUALIFIED</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<p><strong>End of Clinical Study Report</strong></p>
+<hr />
+<p><em>This C31 document was assembled from preserved synthetic analyses
+without new scientific fitting. It does not establish efficacy or safety
+of a medicinal product. Conditional responder pooling arithmetic,
+unverified Firth fit qualification, MI convergence limits, historical
+simulation scope and human/external review are documented explicitly
+above.</em></p>
+</body>
+</html>

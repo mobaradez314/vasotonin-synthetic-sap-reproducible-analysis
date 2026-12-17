@@ -1,0 +1,214 @@
+{
+  "null_mar_mmr_restart": [
+    {
+      "replicate_id": 1,
+      "seed": 100001,
+      "scenario": "null_mar_mmr_restart",
+      "treatment_effect": 0.0,
+      "mechanism": "MAR",
+      "delta": null,
+      "converged": true,
+      "estimate": 0.16166914414738875,
+      "se": 1.0103172189711196,
+      "df": 247.0,
+      "ci_95": [
+        -1.8282665577538544,
+        2.151604846048632
+      ],
+      "p_value": 0.8729975183429889,
+      "reject_null": "False",
+      "error": null,
+      "elapsed_seconds": 30.607039213180542,
+      "timestamp_utc": "2026-12-09T23:23:06.165495Z"
+    },
+    {
+      "replicate_id": 0,
+      "seed": 100000,
+      "scenario": "null_mar_mmr_restart",
+      "treatment_effect": 0.0,
+      "mechanism": "MAR",
+      "delta": null,
+      "converged": true,
+      "estimate": -0.841065316186359,
+      "se": 1.0710074567203682,
+      "df": 247.0,
+      "ci_95": [
+        -2.950537405854103,
+        1.2684067734813846
+      ],
+      "p_value": 0.43302857602552985,
+      "reject_null": "False",
+      "error": null,
+      "elapsed_seconds": 30.836421966552734,
+      "timestamp_utc": "2026-12-09T23:23:06.394690Z"
+    },
+    {
+      "replicate_id": 2,
+      "seed": 100002,
+      "scenario": "null_mar_mmr_restart",
+      "treatment_effect": 0.0,
+      "mechanism": "MAR",
+      "delta": null,
+      "converged": true,
+      "estimate": 2.296780770027444,
+      "se": 1.0529249986621037,
+      "df": 247.0,
+      "ci_95": [
+        0.22292415656124076,
+        4.370637383493648
+      ],
+      "p_value": 0.03010213289141674,
+      "reject_null": "True",
+      "error": null,
+      "elapsed_seconds": 30.871491193771362,
+      "timestamp_utc": "2026-12-09T23:23:06.430059Z"
+    },
+    {
+      "replicate_id": 3,
+      "seed": 100003,
+      "scenario": "null_mar_mmr_restart",
+      "treatment_effect": 0.0,
+      "mechanism": "MAR",
+      "delta": null,
+      "converged": true,
+      "estimate": 1.3204937442602205,
+      "se": 1.0363967492203525,
+      "df": 247.0,
+      "ci_95": [
+        -0.72080858522816,
+        3.361796073748601
+      ],
+      "p_value": 0.20381841615989532,
+      "reject_null": "False",
+      "error": null,
+      "elapsed_seconds": 31.599136114120483,
+      "timestamp_utc": "2026-12-09T23:23:07.157755Z"
+    },
+    {
+      "replicate_id": 5,
+      "seed": 100005,
+      "scenario": "null_mar_mmr_restart",
+      "treatment_effect": 0.0,
+      "mechanism": "MAR",
+      "delta": null,
+      "converged": true,
+      "estimate": -1.6323359247473923,
+      "se": 1.0400757452610236,
+      "df": 247.0,
+      "ci_95": [
+        -3.6808844591217396,
+        0.41621260962695494
+      ],
+      "p_value": 0.11782571400934055,
+      "reject_null": "False",
+      "error": null,
+      "elapsed_seconds": 32.42636060714722,
+      "timestamp_utc": "2026-12-09T23:23:38.822245Z"
+    },
+    {
+      "replicate_id": 6,
+      "seed": 100006,
+      "scenario": "null_mar_mmr_restart",
+      "treatment_effect": 0.0,
+      "mechanism": "MAR",
+      "delta": null,
+      "converged": true,
+      "estimate": 2.076695301705165,
+      "se": 1.0001117899755199,
+      "df": 247.0,
+      "ci_95": [
+        0.10686036333663007,
+        4.046530240073699
+      ],
+      "p_value": 0.03888540254191285,
+      "reject_null": "True",
+      "error": null,
+      "elapsed_seconds": 33.09924936294556,
+      "timestamp_utc": "2026-12-09T23:23:39.530529Z"
+    },
+    {
+      "replicate_id": 7,
+      "seed": 100007,
+      "scenario": "null_mar_mmr_restart",
+      "treatment_effect": 0.0,
+      "mechanism": "MAR",
+      "delta": null,
+      "converged": true,
+      "estimate": 0.6428340531256341,
+      "se": 1.0532912592119361,
+      "df": 247.0,
+      "ci_95": [
+        -1.4317439525237607,
+        2.7174120587750292
+      ],
+      "p_value": 0.5422176745303893,
+      "reject_null": "False",
+      "error": null,
+      "elapsed_seconds": 33.553396463394165,
+      "timestamp_utc": "2026-12-09T23:23:40.712416Z"
+    },
+    {
+      "replicate_id": 4,
+      "seed": 100004,
+      "scenario": "null_mar_mmr_restart",
+      "treatment_effect": 0.0,
+      "mechanism": "MAR",
+      "delta": null,
+      "converged": true,
+      "estimate": -0.9172299146556658,
+      "se": 0.9806121510351511,
+      "df": 247.0,
+      "ci_95": [
+        -2.848658076446504,
+        1.0141982471351723
+      ],
+      "p_value": 0.35051398947785006,
+      "reject_null": "False",
+      "error": null,
+      "elapsed_seconds": 35.799551486968994,
+      "timestamp_utc": "2026-12-09T23:23:41.966253Z"
+    },
+    {
+      "replicate_id": 8,
+      "seed": 100008,
+      "scenario": "null_mar_mmr_restart",
+      "treatment_effect": 0.0,
+      "mechanism": "MAR",
+      "delta": null,
+      "converged": true,
+      "estimate": -1.2245755457001457,
+      "se": 0.9469632968642553,
+      "df": 247.0,
+      "ci_95": [
+        -3.0897284278209773,
+        0.6405773364206859
+      ],
+      "p_value": 0.19716370533261404,
+      "reject_null": "False",
+      "error": null,
+      "elapsed_seconds": 20.9496009349823,
+      "timestamp_utc": "2026-12-09T23:23:59.772762Z"
+    },
+    {
+      "replicate_id": 9,
+      "seed": 100009,
+      "scenario": "null_mar_mmr_restart",
+      "treatment_effect": 0.0,
+      "mechanism": "MAR",
+      "delta": null,
+      "converged": true,
+      "estimate": 1.161211665407572,
+      "se": 1.0038910224965387,
+      "df": 247.0,
+      "ci_95": [
+        -0.8160669050976299,
+        3.1384902359127738
+      ],
+      "p_value": 0.2485079808365883,
+      "reject_null": "False",
+      "error": null,
+      "elapsed_seconds": 24.575697422027588,
+      "timestamp_utc": "2026-12-09T23:24:04.107459Z"
+    }
+  ]
+}

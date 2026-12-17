@@ -1,0 +1,109 @@
+{
+  "null_mar_mmr_repro": [
+    {
+      "replicate_id": 0,
+      "seed": 100000,
+      "scenario": "null_mar_mmr_repro",
+      "treatment_effect": 0.0,
+      "mechanism": "MAR",
+      "delta": null,
+      "converged": true,
+      "estimate": -0.841065316186359,
+      "se": 1.0710074567203682,
+      "df": 247.0,
+      "ci_95": [
+        -2.950537405854103,
+        1.2684067734813846
+      ],
+      "p_value": 0.43302857602552985,
+      "reject_null": "False",
+      "error": null,
+      "elapsed_seconds": 19.146063566207886,
+      "timestamp_utc": "2026-12-09T23:20:15.718880Z"
+    },
+    {
+      "replicate_id": 1,
+      "seed": 100001,
+      "scenario": "null_mar_mmr_repro",
+      "treatment_effect": 0.0,
+      "mechanism": "MAR",
+      "delta": null,
+      "converged": true,
+      "estimate": 0.16166914414738875,
+      "se": 1.0103172189711196,
+      "df": 247.0,
+      "ci_95": [
+        -1.8282665577538544,
+        2.151604846048632
+      ],
+      "p_value": 0.8729975183429889,
+      "reject_null": "False",
+      "error": null,
+      "elapsed_seconds": 19.216516971588135,
+      "timestamp_utc": "2026-12-09T23:20:34.936927Z"
+    },
+    {
+      "replicate_id": 2,
+      "seed": 100002,
+      "scenario": "null_mar_mmr_repro",
+      "treatment_effect": 0.0,
+      "mechanism": "MAR",
+      "delta": null,
+      "converged": true,
+      "estimate": 2.296780770027444,
+      "se": 1.0529249986621037,
+      "df": 247.0,
+      "ci_95": [
+        0.22292415656124076,
+        4.370637383493648
+      ],
+      "p_value": 0.03010213289141674,
+      "reject_null": "True",
+      "error": null,
+      "elapsed_seconds": 19.00003695487976,
+      "timestamp_utc": "2026-12-09T23:20:53.938617Z"
+    },
+    {
+      "replicate_id": 3,
+      "seed": 100003,
+      "scenario": "null_mar_mmr_repro",
+      "treatment_effect": 0.0,
+      "mechanism": "MAR",
+      "delta": null,
+      "converged": true,
+      "estimate": 1.3204937442602205,
+      "se": 1.0363967492203525,
+      "df": 247.0,
+      "ci_95": [
+        -0.72080858522816,
+        3.361796073748601
+      ],
+      "p_value": 0.20381841615989532,
+      "reject_null": "False",
+      "error": null,
+      "elapsed_seconds": 19.899028062820435,
+      "timestamp_utc": "2026-12-09T23:21:13.839093Z"
+    },
+    {
+      "replicate_id": 4,
+      "seed": 100004,
+      "scenario": "null_mar_mmr_repro",
+      "treatment_effect": 0.0,
+      "mechanism": "MAR",
+      "delta": null,
+      "converged": true,
+      "estimate": -0.9172299146556658,
+      "se": 0.9806121510351511,
+      "df": 247.0,
+      "ci_95": [
+        -2.848658076446504,
+        1.0141982471351723
+      ],
+      "p_value": 0.35051398947785006,
+      "reject_null": "False",
+      "error": null,
+      "elapsed_seconds": 21.77913999557495,
+      "timestamp_utc": "2026-12-09T23:21:35.619717Z"
+    }
+  ]
+}

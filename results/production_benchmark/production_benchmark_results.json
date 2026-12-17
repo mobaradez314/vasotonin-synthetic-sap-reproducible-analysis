@@ -1,0 +1,219 @@
+{
+  "timestamp_utc": "2026-12-09T23:54:32.227019Z",
+  "worker_counts": [
+    1,
+    2,
+    4,
+    6,
+    8
+  ],
+  "scenarios": [
+    {
+      "name": "bench_mmar_mmr_prod",
+      "n_replicates": 5,
+      "base_seed": 900000,
+      "treatment_effect": 0.0,
+      "mechanism": "MAR",
+      "delta": null,
+      "analysis_method": "MMRM",
+      "n_imputations": 10
+    },
+    {
+      "name": "bench_mmar_mi_prod",
+      "n_replicates": 3,
+      "base_seed": 910000,
+      "treatment_effect": 0.0,
+      "mechanism": "MAR",
+      "delta": null,
+      "analysis_method": "MAR_MI",
+      "n_imputations": 100
+    }
+  ],
+  "results": {
+    "1": {
+      "workers": 1,
+      "elapsed_seconds": 217.5825583934784,
+      "total_replicates": 8,
+      "total_converged": 8,
+      "convergence_rate": 1.0,
+      "throughput_reps_per_sec": 0.036767652973050916,
+      "memory_before_mb": 129.49609375,
+      "memory_after_mb": 225.91015625,
+      "memory_peak_mb": 96.4140625,
+      "cpu_percent": 0.8,
+      "scenario_results": {
+        "bench_mmar_mmr_prod": {
+          "analysis_method": "MMRM",
+          "replicates": 5,
+          "converged": 5,
+          "convergence_rate": 1.0,
+          "bias": 0.2802292641946639,
+          "coverage": 0.6,
+          "rejection_rate": 0.4,
+          "elapsed_seconds": 217.5825583934784
+        },
+        "bench_mmar_mi_prod": {
+          "analysis_method": "MAR_MI",
+          "replicates": 3,
+          "converged": 3,
+          "convergence_rate": 1.0,
+          "bias": -0.46642506073726225,
+          "coverage": 1.0,
+          "rejection_rate": 0.0,
+          "elapsed_seconds": 217.5825583934784
+        }
+      },
+      "timestamp_utc": "2026-12-09T23:58:09.910448Z",
+      "speedup_vs_1": 1.0,
+      "parallel_efficiency": 1.0
+    },
+    "2": {
+      "workers": 2,
+      "elapsed_seconds": 141.2923755645752,
+      "total_replicates": 8,
+      "total_converged": 8,
+      "convergence_rate": 1.0,
+      "throughput_reps_per_sec": 0.05662018186072426,
+      "memory_before_mb": 225.91015625,
+      "memory_after_mb": 224.9296875,
+      "memory_peak_mb": 245.0234375,
+      "cpu_percent": 1.6,
+      "scenario_results": {
+        "bench_mmar_mmr_prod": {
+          "analysis_method": "MMRM",
+          "replicates": 5,
+          "converged": 5,
+          "convergence_rate": 1.0,
+          "bias": 0.2802292641946639,
+          "coverage": 0.6,
+          "rejection_rate": 0.4,
+          "elapsed_seconds": 141.2923755645752
+        },
+        "bench_mmar_mi_prod": {
+          "analysis_method": "MAR_MI",
+          "replicates": 3,
+          "converged": 3,
+          "convergence_rate": 1.0,
+          "bias": -0.46642506073726225,
+          "coverage": 1.0,
+          "rejection_rate": 0.0,
+          "elapsed_seconds": 141.2923755645752
+        }
+      },
+      "timestamp_utc": "2026-12-10T00:00:31.304788Z",
+      "speedup_vs_1": 1.5399455032450502,
+      "parallel_efficiency": 0.7699727516225251
+    },
+    "4": {
+      "workers": 4,
+      "elapsed_seconds": 94.39100217819214,
+      "total_replicates": 8,
+      "total_converged": 8,
+      "convergence_rate": 1.0,
+      "throughput_reps_per_sec": 0.08475384110126866,
+      "memory_before_mb": 224.9296875,
+      "memory_after_mb": 224.9296875,
+      "memory_peak_mb": 245.04296875,
+      "cpu_percent": 0.0,
+      "scenario_results": {
+        "bench_mmar_mmr_prod": {
+          "analysis_method": "MMRM",
+          "replicates": 5,
+          "converged": 5,
+          "convergence_rate": 1.0,
+          "bias": 0.2802292641946639,
+          "coverage": 0.6,
+          "rejection_rate": 0.4,
+          "elapsed_seconds": 94.39100217819214
+        },
+        "bench_mmar_mi_prod": {
+          "analysis_method": "MAR_MI",
+          "replicates": 3,
+          "converged": 3,
+          "convergence_rate": 1.0,
+          "bias": -0.46642506073726225,
+          "coverage": 1.0,
+          "rejection_rate": 0.0,
+          "elapsed_seconds": 94.39100217819214
+        }
+      },
+      "timestamp_utc": "2026-12-10T00:02:05.797850Z",
+      "speedup_vs_1": 2.305119697561047,
+      "parallel_efficiency": 0.5762799243902618
+    },
+    "6": {
+      "workers": 6,
+      "elapsed_seconds": 86.22762513160706,
+      "total_replicates": 8,
+      "total_converged": 8,
+      "convergence_rate": 1.0,
+      "throughput_reps_per_sec": 0.09277769146244955,
+      "memory_before_mb": 224.9296875,
+      "memory_after_mb": 224.9296875,
+      "memory_peak_mb": 245.140625,
+      "cpu_percent": 0.0,
+      "scenario_results": {
+        "bench_mmar_mmr_prod": {
+          "analysis_method": "MMRM",
+          "replicates": 5,
+          "converged": 5,
+          "convergence_rate": 1.0,
+          "bias": 0.28022926419466393,
+          "coverage": 0.6,
+          "rejection_rate": 0.4,
+          "elapsed_seconds": 86.22762513160706
+        },
+        "bench_mmar_mi_prod": {
+          "analysis_method": "MAR_MI",
+          "replicates": 3,
+          "converged": 3,
+          "convergence_rate": 1.0,
+          "bias": -0.46642506073726225,
+          "coverage": 1.0,
+          "rejection_rate": 0.0,
+          "elapsed_seconds": 86.22762513160706
+        }
+      },
+      "timestamp_utc": "2026-12-10T00:03:32.126868Z",
+      "speedup_vs_1": 2.523350933780069,
+      "parallel_efficiency": 0.42055848896334486
+    },
+    "8": {
+      "workers": 8,
+      "elapsed_seconds": 87.18481016159058,
+      "total_replicates": 8,
+      "total_converged": 8,
+      "convergence_rate": 1.0,
+      "throughput_reps_per_sec": 0.09175910327925924,
+      "memory_before_mb": 224.9296875,
+      "memory_after_mb": 224.9296875,
+      "memory_peak_mb": 245.140625,
+      "cpu_percent": 1.7,
+      "scenario_results": {
+        "bench_mmar_mmr_prod": {
+          "analysis_method": "MMRM",
+          "replicates": 5,
+          "converged": 5,
+          "convergence_rate": 1.0,
+          "bias": 0.28022926419466393,
+          "coverage": 0.6,
+          "rejection_rate": 0.4,
+          "elapsed_seconds": 87.18481016159058
+        },
+        "bench_mmar_mi_prod": {
+          "analysis_method": "MAR_MI",
+          "replicates": 3,
+          "converged": 3,
+          "convergence_rate": 1.0,
+          "bias": -0.46642506073726225,
+          "coverage": 1.0,
+          "rejection_rate": 0.0,
+          "elapsed_seconds": 87.18481016159058
+        }
+      },
+      "timestamp_utc": "2026-12-10T00:04:59.413386Z",
+      "speedup_vs_1": 2.4956475559240796,
+      "parallel_efficiency": 0.31195594449050995
+    }
+  }
+}

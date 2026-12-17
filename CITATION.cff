@@ -1,0 +1,43 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it as below."
+authors:
+  - family-names: Baradez
+    given-names: Marc-Olivier
+title: "PROJECT VASOTONIN: Knowledge-Augmented AI and a Synthetic Clinical Trial Demonstration"
+url: "https://github.com/mobaradez314/vasotonin-synthetic-sap-reproducible-analysis"
+repository-code: "https://github.com/mobaradez314/vasotonin-synthetic-sap-reproducible-analysis"
+license: "MIT"
+version: "v2.2.0-c31-reproducible-demo"
+# date-released: OMITTED until actual public release
+keywords:
+  - "clinical-trial"
+  - "statistical-analysis"
+  - "reproducible-research"
+  - "MMRM"
+  - "multiple-imputation"
+  - "synthetic-data"
+  - "hypertension"
+  - "VASOTONIN"
+  - "knowledge-augmented-ai"
+references:
+  - type: "software"
+    title: "SciPy"
+    url: "https://scipy.org"
+  - type: "software"
+    title: "NumPy"
+    url: "https://numpy.org"
+  - type: "software"
+    title: "pandas"
+    url: "https://pandas.pydata.org"
+  - type: "software"
+    title: "statsmodels"
+    url: "https://www.statsmodels.org"
+    version: "0.15"
+  - type: "software"
+    title: "R mmrm"
+    url: "https://github.com/mmrm-development/mmrm"
+    version: "0.3.19"
+  - type: "software"
+    title: "R mice"
+    url: "https://www.gerkovink.com/mice/"
+    version: "3.20.0"

@@ -1,0 +1,25 @@
+# VASOTONIN V2 Report-Only Dependency Lock
+# Generated from verified C33-R1 environment
+# Python 3.12.3
+# This lock ensures report reproduction compatibility
+
+# Core report dependencies
+python-docx==1.2.0
+PyMuPDF==1.26.7
+weasyprint==62.1
+pydyf==0.10.0
+
+# Transitive dependencies (verified working combination)
+cairocffi==1.7.1
+CairoSVG==2.9.1
+cssselect2==0.10.1
+fonttools==4.69.1
+html5lib==1.1
+tinycss2==1.5.1
+pyphen==0.19.0
+six==1.17.0
+Pillow==13.0.0
+cffi==2.1.1
+pycparser==3.0
+defusedxml==0.7.1
+webencodings==0.6.1

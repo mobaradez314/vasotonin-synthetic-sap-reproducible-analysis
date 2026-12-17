@@ -1,0 +1,19 @@
+{
+  "config": {
+    "name": "bench_mmar_mi_prod",
+    "n_replicates": 3,
+    "base_seed": 910000,
+    "treatment_effect": 0.0,
+    "mechanism": "MAR",
+    "delta": null,
+    "analysis_method": "MAR_MI",
+    "n_imputations": 100
+  },
+  "completed_replicates": [
+    0,
+    1,
+    2
+  ],
+  "next_replicate_id": 3,
+  "timestamp_utc": "2026-12-10T00:04:59.286654Z"
+}

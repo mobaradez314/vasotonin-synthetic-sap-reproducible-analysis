@@ -1,0 +1,174 @@
+{
+  "bench_mmar_mmr_prod": [
+    {
+      "replicate_id": 2,
+      "seed": 900002,
+      "scenario": "bench_mmar_mmr_prod",
+      "treatment_effect": 0.0,
+      "mechanism": "MAR",
+      "delta": null,
+      "converged": true,
+      "estimate": -1.7488104064938605,
+      "se": 0.9816148009528787,
+      "df": 247.0,
+      "ci_95": [
+        -3.682213402356938,
+        0.18459258936921707
+      ],
+      "p_value": 0.07604886239202326,
+      "reject_null": "False",
+      "error": null,
+      "elapsed_seconds": 25.026572227478027,
+      "timestamp_utc": "2026-12-10T00:02:30.857624Z"
+    },
+    {
+      "replicate_id": 3,
+      "seed": 900003,
+      "scenario": "bench_mmar_mmr_prod",
+      "treatment_effect": 0.0,
+      "mechanism": "MAR",
+      "delta": null,
+      "converged": true,
+      "estimate": 2.299415268734567,
+      "se": 0.9934588571187849,
+      "df": 247.0,
+      "ci_95": [
+        0.3426840450859008,
+        4.256146492383233
+      ],
+      "p_value": 0.02145810161942132,
+      "reject_null": "True",
+      "error": null,
+      "elapsed_seconds": 28.392982244491577,
+      "timestamp_utc": "2026-12-10T00:02:34.224202Z"
+    },
+    {
+      "replicate_id": 4,
+      "seed": 900004,
+      "scenario": "bench_mmar_mmr_prod",
+      "treatment_effect": 0.0,
+      "mechanism": "MAR",
+      "delta": null,
+      "converged": true,
+      "estimate": -0.2287847601188464,
+      "se": 0.9943801550666754,
+      "df": 247.0,
+      "ci_95": [
+        -2.1873305857995975,
+        1.729761065561905
+      ],
+      "p_value": 0.8182217750708645,
+      "reject_null": "False",
+      "error": null,
+      "elapsed_seconds": 28.765730619430542,
+      "timestamp_utc": "2026-12-10T00:02:34.597093Z"
+    },
+    {
+      "replicate_id": 0,
+      "seed": 900000,
+      "scenario": "bench_mmar_mmr_prod",
+      "treatment_effect": 0.0,
+      "mechanism": "MAR",
+      "delta": null,
+      "converged": true,
+      "estimate": 2.4960693806452667,
+      "se": 1.0443627637707902,
+      "df": 247.0,
+      "ci_95": [
+        0.4390770713583394,
+        4.5530616899321945
+      ],
+      "p_value": 0.01759687699867304,
+      "reject_null": "True",
+      "error": null,
+      "elapsed_seconds": 29.74412727355957,
+      "timestamp_utc": "2026-12-10T00:02:35.574630Z"
+    },
+    {
+      "replicate_id": 1,
+      "seed": 900001,
+      "scenario": "bench_mmar_mmr_prod",
+      "treatment_effect": 0.0,
+      "mechanism": "MAR",
+      "delta": null,
+      "converged": true,
+      "estimate": -1.416743161793807,
+      "se": 0.9985825202143748,
+      "df": 247.0,
+      "ci_95": [
+        -3.383566027876135,
+        0.5500797042885206
+      ],
+      "p_value": 0.15723125941424101,
+      "reject_null": "False",
+      "error": null,
+      "elapsed_seconds": 29.858990907669067,
+      "timestamp_utc": "2026-12-10T00:02:35.689659Z"
+    }
+  ],
+  "bench_mmar_mi_prod": [
+    {
+      "replicate_id": 2,
+      "seed": 910002,
+      "scenario": "bench_mmar_mi_prod",
+      "treatment_effect": 0.0,
+      "mechanism": "MAR",
+      "delta": null,
+      "converged": true,
+      "estimate": 0.6654124208226797,
+      "se": 1.0259229619660366,
+      "df": 239.43413349536374,
+      "ci_95": [
+        -1.3555750009912049,
+        2.6863998426365643
+      ],
+      "p_value": null,
+      "reject_null": false,
+      "error": null,
+      "elapsed_seconds": 47.41633152961731,
+      "timestamp_utc": "2026-12-10T00:03:23.149150Z"
+    },
+    {
+      "replicate_id": 0,
+      "seed": 910000,
+      "scenario": "bench_mmar_mi_prod",
+      "treatment_effect": 0.0,
+      "mechanism": "MAR",
+      "delta": null,
+      "converged": true,
+      "estimate": -0.7761357555392177,
+      "se": 0.9891567401675305,
+      "df": 233.21456786156054,
+      "ci_95": [
+        -2.7249606290941117,
+        1.1726891180156764
+      ],
+      "p_value": null,
+      "reject_null": false,
+      "error": null,
+      "elapsed_seconds": 52.82983207702637,
+      "timestamp_utc": "2026-12-10T00:03:28.562362Z"
+    },
+    {
+      "replicate_id": 1,
+      "seed": 910001,
+      "scenario": "bench_mmar_mi_prod",
+      "treatment_effect": 0.0,
+      "mechanism": "MAR",
+      "delta": null,
+      "converged": true,
+      "estimate": -1.2885518474952489,
+      "se": 0.9778503050778319,
+      "df": 233.46752476114162,
+      "ci_95": [
+        -3.2150900291577837,
+        0.6379863341672862
+      ],
+      "p_value": null,
+      "reject_null": false,
+      "error": null,
+      "elapsed_seconds": 56.26447606086731,
+      "timestamp_utc": "2026-12-10T00:03:31.997154Z"
+    }
+  ]
+}

@@ -1,0 +1,69 @@
+{
+  "timestamp_utc": "2026-12-10T00:04:59.311608Z",
+  "scenarios": {
+    "bench_mmar_mmr_prod": {
+      "name": "bench_mmar_mmr_prod",
+      "n_replicates": 5,
+      "base_seed": 900000,
+      "treatment_effect": 0.0,
+      "mechanism": "MAR",
+      "delta": null,
+      "analysis_method": "MMRM",
+      "n_imputations": 10
+    },
+    "bench_mmar_mi_prod": {
+      "name": "bench_mmar_mi_prod",
+      "n_replicates": 3,
+      "base_seed": 910000,
+      "treatment_effect": 0.0,
+      "mechanism": "MAR",
+      "delta": null,
+      "analysis_method": "MAR_MI",
+      "n_imputations": 100
+    }
+  },
+  "performance": {
+    "bench_mmar_mmr_prod": {
+      "n_replicates": 5,
+      "n_converged": 5,
+      "convergence_rate": 1.0,
+      "convergence_rate_mcse": 0.0,
+      "mean_estimate": 0.28022926419466393,
+      "bias": 0.28022926419466393,
+      "bias_mcse": 0.9011901081165523,
+      "relative_bias_pct": 0.0,
+      "coverage": 0.6,
+      "coverage_mcse": 0.21908902300206645,
+      "rejection_rate": 0.4,
+      "rejection_rate_mcse": 0.21908902300206645,
+      "empirical_se": 2.015122342398996,
+      "mean_model_se": 1.0024798194247007,
+      "se_ratio": 2.0101375642209205,
+      "mcse_bias": 0.9011901081165523,
+      "mcse_coverage": 0.21908902300206645,
+      "mcse_rejection": 0.21908902300206645
+    },
+    "bench_mmar_mi_prod": {
+      "n_replicates": 3,
+      "n_converged": 3,
+      "convergence_rate": 1.0,
+      "convergence_rate_mcse": 0.0,
+      "mean_estimate": -0.46642506073726225,
+      "bias": -0.46642506073726225,
+      "bias_mcse": 0.5849315134617149,
+      "relative_bias_pct": 0.0,
+      "coverage": 1.0,
+      "coverage_mcse": 0.0,
+      "rejection_rate": 0.0,
+      "rejection_rate_mcse": 0.0,
+      "empirical_se": 1.0131311002638488,
+      "mean_model_se": 0.9976433357371332,
+      "se_ratio": 1.015524350208055,
+      "mcse_bias": 0.5849315134617149,
+      "mcse_coverage": 0.0,
+      "mcse_rejection": 0.0
+    }
+  },
+  "total_replicates": 8,
+  "max_workers": 8
+}

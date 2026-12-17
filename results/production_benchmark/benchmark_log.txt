@@ -1,0 +1,87 @@
+VASOTONIN PRODUCTION-EQUIVALENT PARALLEL BENCHMARK
+Started: 2026-12-09T23:54:32.226985Z
+Scenarios: ['bench_mmar_mmr_prod', 'bench_mmar_mi_prod']
+Worker counts: [1, 2, 4, 6, 8]
+MI imputations: 100 (production)
+MMRM replicates: 5, MI replicates: 3
+
+======================================================================
+BENCHMARK: 1 worker(s)
+======================================================================
+Scenarios: ['bench_mmar_mmr_prod', 'bench_mmar_mi_prod']
+Replicates: [5, 3]
+Output: /home/mobaradez/vasotonin-analysis/results/production_benchmark/workers_1
+Started: 2026-12-09T23:54:32.227314Z
+  Completed in 217.6s
+  Total converged: 8/8
+  Throughput: 0.037 reps/sec
+  Peak memory: 96.4 MB
+  CPU: 0.8%
+    bench_mmar_mmr_prod (MMRM): 5/5 converged
+    bench_mmar_mi_prod (MAR_MI): 3/3 converged
+
+======================================================================
+BENCHMARK: 2 worker(s)
+======================================================================
+Scenarios: ['bench_mmar_mmr_prod', 'bench_mmar_mi_prod']
+Replicates: [5, 3]
+Output: /home/mobaradez/vasotonin-analysis/results/production_benchmark/workers_2
+Started: 2026-12-09T23:58:09.911129Z
+  Completed in 141.3s
+  Total converged: 8/8
+  Throughput: 0.057 reps/sec
+  Peak memory: 245.0 MB
+  CPU: 1.6%
+    bench_mmar_mmr_prod (MMRM): 5/5 converged
+    bench_mmar_mi_prod (MAR_MI): 3/3 converged
+
+======================================================================
+BENCHMARK: 4 worker(s)
+======================================================================
+Scenarios: ['bench_mmar_mmr_prod', 'bench_mmar_mi_prod']
+Replicates: [5, 3]
+Output: /home/mobaradez/vasotonin-analysis/results/production_benchmark/workers_4
+Started: 2026-12-10T00:00:31.305637Z
+  Completed in 94.4s
+  Total converged: 8/8
+  Throughput: 0.085 reps/sec
+  Peak memory: 245.0 MB
+  CPU: 0.0%
+    bench_mmar_mmr_prod (MMRM): 5/5 converged
+    bench_mmar_mi_prod (MAR_MI): 3/3 converged
+
+======================================================================
+BENCHMARK: 6 worker(s)
+======================================================================
+Scenarios: ['bench_mmar_mmr_prod', 'bench_mmar_mi_prod']
+Replicates: [5, 3]
+Output: /home/mobaradez/vasotonin-analysis/results/production_benchmark/workers_6
+Started: 2026-12-10T00:02:05.798482Z
+  Completed in 86.2s
+  Total converged: 8/8
+  Throughput: 0.093 reps/sec
+  Peak memory: 245.1 MB
+  CPU: 0.0%
+    bench_mmar_mmr_prod (MMRM): 5/5 converged
+    bench_mmar_mi_prod (MAR_MI): 3/3 converged
+
+======================================================================
+BENCHMARK: 8 worker(s)
+======================================================================
+Scenarios: ['bench_mmar_mmr_prod', 'bench_mmar_mi_prod']
+Replicates: [5, 3]
+Output: /home/mobaradez/vasotonin-analysis/results/production_benchmark/workers_8
+Started: 2026-12-10T00:03:32.127467Z
+  Completed in 87.2s
+  Total converged: 8/8
+  Throughput: 0.092 reps/sec
+  Peak memory: 245.1 MB
+  CPU: 1.7%
+    bench_mmar_mmr_prod (MMRM): 5/5 converged
+    bench_mmar_mi_prod (MAR_MI): 3/3 converged
+
+======================================================================
+BENCHMARK COMPLETE
+======================================================================
+Results saved to: /home/mobaradez/vasotonin-analysis/results/production_benchmark/production_benchmark_results.json
+Log saved to: /home/mobaradez/vasotonin-analysis/results/production_benchmark/benchmark_log.txt
