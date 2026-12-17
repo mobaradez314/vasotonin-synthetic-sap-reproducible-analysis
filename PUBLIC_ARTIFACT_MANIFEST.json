@@ -1,0 +1,64 @@
+{
+  "generated_at": "2026-12-17T20:28:59.091018+00:00",
+  "final_snapshot_commit": "43d7bfa2ba948eb1ce6d2e40c721cc8c9a8a10c2",
+  "c31_baseline_commit": "2fe58fd7e4f5b36157ccc48627afcbf2d1746b6c",
+  "artifacts": {
+    "reports/VASOTONIN_Clinical_Study_Report.md": {
+      "expected_sha256": "fe01dd3cd573e82210dd5d50d001f0abfa275b27434b77178dc283422aab5207",
+      "actual_sha256": "fe01dd3cd573e82210dd5d50d001f0abfa275b27434b77178dc283422aab5207",
+      "match": true
+    },
+    "reports/VASOTONIN_Clinical_Study_Report.html": {
+      "expected_sha256": "d6e04f75b538bfbaa09dc8025c7646a4c7f03260ddc7fe8c1f56668480cf6aa1",
+      "actual_sha256": "bca9df520776fc487a5c21bc84e7618dee1b59dbafb582b66228ca86ed0778c9",
+      "match": false,
+      "note": "Sanitized derivative - path references replaced with placeholders; scientific content verified identical"
+    },
+    "reports/VASOTONIN_Clinical_Study_Report.docx": {
+      "expected_sha256": "f1c51140ad3d574f590538577ea1d0ebaa72283f27a70093dce1e057ad93c50c",
+      "actual_sha256": "f1c51140ad3d574f590538577ea1d0ebaa72283f27a70093dce1e057ad93c50c",
+      "match": true
+    },
+    "reports/VASOTONIN_Clinical_Study_Report.pdf": {
+      "expected_sha256": "0e45f26cd5963ae097bddb87df5f64ab6e801d1ca9176dd9c109c73bff45bdeb",
+      "actual_sha256": "0e45f26cd5963ae097bddb87df5f64ab6e801d1ca9176dd9c109c73bff45bdeb",
+      "match": true
+    },
+    "reports/C31_scientific_source_manifest.json": {
+      "expected_sha256": "47e8a89bf9bb908bb2e18e8bdaa5b4e241a5f33f93a3ea8a93f100c18df7a2ce",
+      "actual_sha256": "47e8a89bf9bb908bb2e18e8bdaa5b4e241a5f33f93a3ea8a93f100c18df7a2ce",
+      "match": true
+    },
+    "inputs/frozen/VASOTONIN_Statistical_Analysis_Plan_v2.docx": {
+      "expected_sha256": "fcc0fe23b3518b3c5591d0d2d4b50d658f7a95ac04186b335dff9a585fdbf78a",
+      "actual_sha256": "fcc0fe23b3518b3c5591d0d2d4b50d658f7a95ac04186b335dff9a585fdbf78a",
+      "match": true
+    },
+    "inputs/frozen/VASOTONIN_synthetic_corrected_v2.csv": {
+      "expected_sha256": "82abced9da313661308b71d27e2c9164b06229cec45264fb19678d52beaf50fd",
+      "actual_sha256": "82abced9da313661308b71d27e2c9164b06229cec45264fb19678d52beaf50fd",
+      "match": true
+    },
+    "inputs/frozen/VASOTONIN_generate_corrected_v2.py": {
+      "expected_sha256": "bc409122d2ffc8a5541b4e01313698084211df4246004d419cb96c14fbe85e5c",
+      "actual_sha256": "bc409122d2ffc8a5541b4e01313698084211df4246004d419cb96c14fbe85e5c",
+      "match": true
+    },
+    "scientific_evidence/responder_execution_evidence.json": {
+      "expected_sha256": "f998ad66ec923200c7927b69d96546bc6ea65d6d294f49224415c9a58be03b8b",
+      "actual_sha256": "f998ad66ec923200c7927b69d96546bc6ea65d6d294f49224415c9a58be03b8b",
+      "match": true
+    }
+  },
+  "html_derivative": {
+    "sha256": "bca9df520776fc487a5c21bc84e7618dee1b59dbafb582b66228ca86ed0778c9",
+    "c31_html_sha256": "d6e04f75b538bfbaa09dc8025c7646a4c7f03260ddc7fe8c1f56668480cf6aa1",
+    "sanitized": true,
+    "scientific_content_verified": true
+  },
+  "overall_preservation": {
+    "c31_artifacts_preserved": true,
+    "html_sanitized_derivative": true,
+    "scientific_content_preserved": true
+  }
+}
