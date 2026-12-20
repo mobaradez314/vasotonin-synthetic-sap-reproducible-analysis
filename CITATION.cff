@@ -1,0 +1,52 @@
+cff-version: 1.2.0
+message: "If you use this work, please cite it as below."
+title: "VASOTONIN Synthetic Clinical Trial: Statistical Analysis with AI-Assisted Workflow"
+authors:
+  - family-names: Baradez
+    given-names: Marc-Olivier
+    affiliation: "Independent Researcher (Former Head of Data Sciences, CGT Catapult)"
+version: "v2.3.0-final-publication"
+date-released: 2026-12-20
+url: "https://github.com/mobaradez314/vasotonin-synthetic-sap-reproducible-analysis"
+repository: "https://github.com/mobaradez314/vasotonin-synthetic-sap-reproducible-analysis"
+repository-code: "https://github.com/mobaradez314/vasotonin-synthetic-sap-reproducible-analysis"
+repository-artifact: "https://github.com/mobaradez314/vasotonin-synthetic-sap-reproducible-analysis/releases"
+license: "MIT"
+keywords:
+  - synthetic-clinical-trial
+  - statistical-analysis
+  - mmrm
+  - multiple-imputation
+  - mnar-sensitivity
+  - multiplicity-control
+  - simulation-validation
+  - ai-assisted-research
+  - hermes-agent
+  - vault-first-knowledge-retrieval
+abstract: |
+  This repository contains the statistical analysis of the VASOTONIN synthetic clinical trial,
+  a hypothetical Phase III hypertension study (VST-301-SYN-V2) with 272 randomized participants. The analysis
+  implements a frozen Statistical Analysis Plan (SAP v2.0) including primary MMRM with full Kenward-Roger inference,
+  supporting MAR multiple imputation, MNAR delta-adjusted and jump-to-reference sensitivity analyses, secondary
+  endpoints (DBP, HR, dual-target responder), fixed-sequence multiplicity control, and a preserved 4,000-analysis
+  historical simulation campaign.
+
+  The study was executed by the Hermes AI agent (Nous Research) under a vault-first knowledge retrieval architecture
+  combining two registered Obsidian vaults, with essential human and external-LLM supervision. The public report package supports artifact verification; fresh scientific re-execution has not been established.
+
+  **Critical Qualifications:**
+  - Entirely synthetic data — no clinical efficacy or safety established
+  - Scientific qualification: PARTIALLY_QUALIFIED
+  - SAP compliance: PARTIAL
+  - Responder confirmatory eligibility: NOT_ESTABLISHED (post hoc Firth, unverified convergence, MI limitations)
+  - HR interpretation: DESCRIPTIVE_ONLY (no confirmatory Gate 4 eligibility)
+  - Historical simulations: HISTORICAL_ONLY (Python approximate-KR only, not current R full-KR/Firth pipeline)
+  - External supervision required for figure correction and report production
+  - No validation for regulated clinical use
+
+  Principal publication documents:
+  1. Owner-accepted Clinical Study Report — reports/report.md (PDF, HTML and DOCX alongside)
+  2. TRACEABILITY.md — provenance chain with documented gaps
+  3. SCIENTIFIC_QUALIFICATION.md — all limitations and qualifications
+  4. AI_METHODOLOGY.md — actual workflow, vault architecture, verification, external intervention
+  5. REPRODUCIBILITY.md — A–E reproducibility guide

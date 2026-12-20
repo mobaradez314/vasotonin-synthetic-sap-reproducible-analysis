@@ -1,0 +1,16 @@
+{
+  "converged": true,
+  "estimate": -3.3889929763,
+  "se": 0.99454729089,
+  "df": 258.4062125413,
+  "ci_95": [
+    -5.3474423716,
+    -1.430543581
+  ],
+  "t_stat": -3.4075734832752493,
+  "p_value": 0.00076004231436,
+  "covariance": "unstructured",
+  "df_method": "kenward-roger",
+  "reml_loglik": -3306.56,
+  "n_iter": 1316
+}

@@ -1,0 +1,135 @@
+{
+  "config_preset": "option_b",
+  "scenarios": [
+    {
+      "name": "null_mar_mmr",
+      "n_replicates": 500,
+      "base_seed": 100000,
+      "treatment_effect": 0.0,
+      "mechanism": "MAR",
+      "delta": null,
+      "analysis_method": "MMRM",
+      "n_imputations": 10
+    },
+    {
+      "name": "null_mar_mi",
+      "n_replicates": 500,
+      "base_seed": 200000,
+      "treatment_effect": 0.0,
+      "mechanism": "MAR",
+      "delta": null,
+      "analysis_method": "MAR_MI",
+      "n_imputations": 100
+    },
+    {
+      "name": "null_mnar_delta_m5_mmr",
+      "n_replicates": 500,
+      "base_seed": 300000,
+      "treatment_effect": 0.0,
+      "mechanism": "MNAR_DELTA",
+      "delta": -5.0,
+      "analysis_method": "MMRM",
+      "n_imputations": 10
+    },
+    {
+      "name": "null_mnar_delta_m5_mi",
+      "n_replicates": 500,
+      "base_seed": 400000,
+      "treatment_effect": 0.0,
+      "mechanism": "MNAR_DELTA",
+      "delta": -5.0,
+      "analysis_method": "MAR_MI",
+      "n_imputations": 100
+    },
+    {
+      "name": "nonnull_mar_mmr",
+      "n_replicates": 250,
+      "base_seed": 500000,
+      "treatment_effect": -8.25,
+      "mechanism": "MAR",
+      "delta": null,
+      "analysis_method": "MMRM",
+      "n_imputations": 10
+    },
+    {
+      "name": "nonnull_mar_mi",
+      "n_replicates": 250,
+      "base_seed": 600000,
+      "treatment_effect": -8.25,
+      "mechanism": "MAR",
+      "delta": null,
+      "analysis_method": "MAR_MI",
+      "n_imputations": 100
+    },
+    {
+      "name": "nonnull_mnar_delta_m5_mmr",
+      "n_replicates": 250,
+      "base_seed": 700000,
+      "treatment_effect": -8.25,
+      "mechanism": "MNAR_DELTA",
+      "delta": -5.0,
+      "analysis_method": "MMRM",
+      "n_imputations": 10
+    },
+    {
+      "name": "nonnull_mnar_delta_m5_mi",
+      "n_replicates": 250,
+      "base_seed": 800000,
+      "treatment_effect": -8.25,
+      "mechanism": "MNAR_DELTA",
+      "delta": -5.0,
+      "analysis_method": "MAR_MI",
+      "n_imputations": 100
+    },
+    {
+      "name": "null_mnar_delta_p5_mmr",
+      "n_replicates": 250,
+      "base_seed": 900000,
+      "treatment_effect": 0.0,
+      "mechanism": "MNAR_DELTA",
+      "delta": 5.0,
+      "analysis_method": "MMRM",
+      "n_imputations": 10
+    },
+    {
+      "name": "null_mnar_delta_p5_mi",
+      "n_replicates": 250,
+      "base_seed": 1000000,
+      "treatment_effect": 0.0,
+      "mechanism": "MNAR_DELTA",
+      "delta": 5.0,
+      "analysis_method": "MAR_MI",
+      "n_imputations": 100
+    },
+    {
+      "name": "nonnull_mnar_delta_p5_mmr",
+      "n_replicates": 250,
+      "base_seed": 1100000,
+      "treatment_effect": -8.25,
+      "mechanism": "MNAR_DELTA",
+      "delta": 5.0,
+      "analysis_method": "MMRM",
+      "n_imputations": 10
+    },
+    {
+      "name": "nonnull_mnar_delta_p5_mi",
+      "n_replicates": 250,
+      "base_seed": 1200000,
+      "treatment_effect": -8.25,
+      "mechanism": "MNAR_DELTA",
+      "delta": 5.0,
+      "analysis_method": "MAR_MI",
+      "n_imputations": 100
+    }
+  ],
+  "total_scenarios": 12,
+  "total_independent_trials_raw": 4000,
+  "total_analysis_executions": 4000,
+  "mmrm_trials": 2000,
+  "mi_trials": 2000,
+  "paired_design_note": "MMRM and MI scenarios intended as paired analyses on same datasets; independent trial count is max per condition. Current implementation generates data separately per scenario.",
+  "stochastic_mar": true,
+  "resume": true,
+  "workers": 1,
+  "output_dir": null
+}

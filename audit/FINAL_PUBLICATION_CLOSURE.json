@@ -1,0 +1,84 @@
+{
+  "scope": "Local documentation and accepted manuscript; not a public release receipt",
+  "version": "v2.3.0-final-publication",
+  "historical_documentation_source": "71f916a2a9c0307034bdd9b4f961ef24ea567777",
+  "accepted_archive_sha256": "e945d9ea6ebe61ac661ee281f544cd3d377de956e8d9b990aa134414a218e58a",
+  "accepted_reports": {
+    "report.docx": "3f5ca707ddd43100f74998fdd8c8c605edaa0851617a49f3c8d5138d01cd2a36",
+    "report.html": "0eb635b09eadee5812d500012098a8a4722ab1738d67635c43051452c81caa04",
+    "report.md": "836752948bcbf80b697c9446fe47ed498a684a1d7e847a07de190a6b9ff8414e",
+    "report.pdf": "197906d73fe35c1032707fad8bdd3c54ae476a90b4792880ab046bff0db6a35a"
+  },
+  "acceptance_record": "docs/OWNER_ACCEPTANCE.md",
+  "issues": [
+    {
+      "id": "TABLE-003",
+      "disposition": "Table 3 restored from supplied SAP excerpts; original rendered table not recovered.",
+      "classification": "RESOLVED_IN_ACCEPTED_ARTIFACT"
+    },
+    {
+      "id": "DEV-001",
+      "disposition": "Report correctly cites authoritative R full-KR results. Python implementation preserved for historical comparison. No correction needed for publication.",
+      "classification": "DISCLOSED_LIMITATION"
+    },
+    {
+      "id": "DEV-002",
+      "disposition": "Explicitly documented in Table 8, Section 6.2, and Section 13. 20-iteration diagnostic run is separate configuration (different RNG/algorithm) and cannot validate 10-iteration set. MAR MI correctly classified as SUPPORTING SENSITIVITY.",
+      "classification": "DISCLOSED_LIMITATION"
+    },
+    {
+      "id": "DEV-003",
+      "disposition": "Explicitly labelled HISTORICAL_ONLY in Table 17 and Section 9.3. MNAR-labelled scenarios do not isolate pure MNAR. No new simulation campaign authorised for closure.",
+      "classification": "DISCLOSED_LIMITATION"
+    },
+    {
+      "id": "DEV-010",
+      "disposition": "Pooling arithmetic verified conditional on 100 supplied records. Firth post hoc; convergence unproven; silent fallback possible; 10-iter MI convergence NOT_ESTABLISHED; canonical V2 vs persisted result discrepancy. Gate 3 confirmatory eligibility NOT_ESTABLISHED. HR Gate 4 not eligible downstream.",
+      "classification": "DISCLOSED_LIMITATION"
+    },
+    {
+      "id": "DEV-011",
+      "disposition": "Explicitly qualified as SENSITIVITY ONLY in Table 14 and Section 8.2. Not a confirmatory gate.",
+      "classification": "DISCLOSED_LIMITATION"
+    },
+    {
+      "id": "DEV-008",
+      "disposition": "Execution SHA256 (8c2eb943...) vs current SHA256 (2732d861...) documented. Historical source not separately archived. Reproducibility Level 4 has environmental limitation.",
+      "classification": "DISCLOSED_LIMITATION"
+    },
+    {
+      "id": "DEV-009",
+      "disposition": "Documented limitation. Does not affect preserved numerical results.",
+      "classification": "DISCLOSED_LIMITATION"
+    },
+    {
+      "id": "FIG-004",
+      "disposition": "Numerical values in plot-data JSON are correct (signs, CIs, units, method labels). Visual geometry displacement documented. Figure 4 is 3-row BP only (no responder row).",
+      "classification": "DISCLOSED_LIMITATION"
+    },
+    {
+      "id": "EXT-001",
+      "disposition": "Transparently documented as essential external intervention. Autonomous verification did not detect all defects. Seven figures (3, 5, 6, 8, 9, 10, 11) preserved byte-for-byte from C27.",
+      "classification": "DISCLOSED_LIMITATION"
+    },
+    {
+      "id": "C43-METADATA",
+      "disposition": "C43 is a historical source. The owner-accepted sanitised successor is the publication manuscript.",
+      "classification": "RESOLVED_IN_ACCEPTED_ARTIFACT"
+    },
+    {
+      "id": "REPORT-COMPLETION",
+      "disposition": "External review and production were necessary; owner acceptance supersedes the earlier pending review status.",
+      "classification": "DISCLOSED_LIMITATION"
+    }
+  ],
+  "scientific_qualification": "PARTIALLY_QUALIFIED",
+  "sap_compliance": "PARTIAL",
+  "responder_confirmatory_eligibility": "NOT_ESTABLISHED",
+  "hr_interpretation": "DESCRIPTIVE_ONLY",
+  "limitations": [
+    "No new statistical execution or report regeneration in documentation integration.",
+    "No exhaustive cross-format text equivalence or full-resolution page-by-page verification claimed.",
+    "Public release identity, accessibility and release-wide manifest verification are outside this record."
+  ]
+}

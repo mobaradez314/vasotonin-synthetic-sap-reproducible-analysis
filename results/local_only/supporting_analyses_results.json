@@ -1,0 +1,179 @@
+{
+  "complete_case_ancova": {
+    "model": "ANCOVA_complete_case_HC3",
+    "n_complete_cases": 240,
+    "n_placebo": 119,
+    "n_vasotonin": 121,
+    "treatment_effect": {
+      "estimate": -3.379671508088812,
+      "se": 1.1038045344459506,
+      "df": 224.0,
+      "t_stat": -3.0618387609589064,
+      "p_value": 0.002468793202582566,
+      "ci_95": [
+        -5.554840822582493,
+        -1.2045021935951303
+      ]
+    },
+    "adjusted_means": {
+      "placebo": {
+        "mean": 146.65549502748053,
+        "se": 1.9500474283023417
+      },
+      "vasotonin": {
+        "mean": 143.2758235193917,
+        "se": 1.9043633324584963
+      }
+    },
+    "coefficients": {
+      "intercept": 67.9780865537774,
+      "treatment": -3.379671508088812,
+      "sbp_baseline": 0.5240531428818085,
+      "stratum_sbp_high": -0.5043079250041533,
+      "stratum_age_old": 0.3160610114879508,
+      "site_SITE-02": -1.1107061215452434,
+      "site_SITE-03": 5.166848505500811,
+      "site_SITE-04": -0.988679010700559,
+      "site_SITE-05": 2.617908300812109,
+      "site_SITE-06": -5.339787473062,
+      "site_SITE-07": -2.6451429651430187,
+      "site_SITE-08": -1.5254243509554641,
+      "site_SITE-09": -0.004205416782019738,
+      "site_SITE-10": -1.3659569645363636,
+      "site_SITE-11": -1.3824243199302035,
+      "site_SITE-12": 3.1215883001232134
+    },
+    "se": {
+      "intercept": 32.76297628856942,
+      "treatment": 1.1038045344459506,
+      "sbp_baseline": 0.22554454623069037,
+      "stratum_sbp_high": 1.8813549594873926,
+      "stratum_age_old": 1.1706040311957469,
+      "site_SITE-02": 2.4891643268163155,
+      "site_SITE-03": 2.226605023351854,
+      "site_SITE-04": 2.358557254449212,
+      "site_SITE-05": 2.4471610265445447,
+      "site_SITE-06": 2.9155038324400833,
+      "site_SITE-07": 2.148297402224443,
+      "site_SITE-08": 1.97731653046923,
+      "site_SITE-09": 2.916663953975632,
+      "site_SITE-10": 2.2795926184338224,
+      "site_SITE-11": 2.245852356224883,
+      "site_SITE-12": 2.4878554049438404
+    },
+    "inference_reference": "t-distribution with residual df"
+  },
+  "marginal_ols_clustered": {
+    "model": "OLS_longitudinal_clustered_CR2",
+    "n_observations": 1013,
+    "n_subjects": 272,
+    "observations_per_visit": {
+      "2": 263,
+      "4": 256,
+      "8": 254,
+      "12": 240
+    },
+    "treatment_contrast_cr2": {
+      "estimate": -3.3342108662019503,
+      "se": 1.0231260484468145,
+      "t_stat": -3.2588466213557394
+    },
+    "treatment_contrast_cr0": {
+      "estimate": -3.3342108662019503,
+      "se": 1.0094295783512164,
+      "t_stat": -3.303064362001348
+    },
+    "marginal_means_week12": {
+      "placebo": {
+        "mean": 145.59800970322627,
+        "se": 1.175466036026883
+      },
+      "vasotonin": {
+        "mean": 142.26379883702432,
+        "se": 1.1491260237810208
+      }
+    },
+    "coefficients": {
+      "intercept": 56.059800733004934,
+      "treatment": -3.287432720560604,
+      "visit_4": 11.484127408902442,
+      "visit_8": 9.791573175341496,
+      "visit_12": -3.5950736657501445,
+      "treatment_x_visit_4": -0.6708017266145144,
+      "treatment_x_visit_8": -0.06621910360201679,
+      "treatment_x_visit_12": -0.04677814564134635,
+      "sbp_baseline_x_visit_2": 0.6099398283591757,
+      "sbp_baseline_x_visit_4": 0.5277403306957849,
+      "sbp_baseline_x_visit_8": 0.5350620006494826,
+      "sbp_baseline_x_visit_12": 0.6196626831699783,
+      "stratum_sbp_high": -1.462124460879356,
+      "stratum_age_old": -0.13393338520630857,
+      "site_SITE-02": -1.0034913101002965,
+      "site_SITE-03": 6.478178359292814,
+      "site_SITE-04": 0.8157168097249756,
+      "site_SITE-05": 4.655626393647461,
+      "site_SITE-06": -2.6247562759503404,
+      "site_SITE-07": 0.9190310548117369,
+      "site_SITE-08": 0.13627564580744456,
+      "site_SITE-09": 2.116924535678345,
+      "site_SITE-10": 0.5521139175694478,
+      "site_SITE-11": 0.9391282140232925,
+      "site_SITE-12": 4.516340047264365
+    },
+    "se_cr2": {
+      "intercept": 20.114363198683485,
+      "treatment": 0.9715594525218703,
+      "visit_4": 21.918289703560674,
+      "visit_8": 22.77814653358128,
+      "visit_12": 23.364176066381575,
+      "treatment_x_visit_4": 1.3464594173510374,
+      "treatment_x_visit_8": 1.3739287901724018,
+      "treatment_x_visit_12": 1.3935639480911302,
+      "sbp_baseline_x_visit_2": 0.13573057701100477,
+      "sbp_baseline_x_visit_4": 0.1374836892671647,
+      "sbp_baseline_x_visit_8": 0.1446022896869738,
+      "sbp_baseline_x_visit_12": 0.1498675514626425,
+      "stratum_sbp_high": 0.9320465169985305,
+      "stratum_age_old": 0.5456428529028249,
+      "site_SITE-02": 1.2727387872909213,
+      "site_SITE-03": 1.1284325993780455,
+      "site_SITE-04": 1.1664035553426675,
+      "site_SITE-05": 1.1497709017476432,
+      "site_SITE-06": 1.375326984844277,
+      "site_SITE-07": 1.1144587237931203,
+      "site_SITE-08": 1.1879525612768553,
+      "site_SITE-09": 1.2370199964131117,
+      "site_SITE-10": 1.1623354284545744,
+      "site_SITE-11": 1.108585249034832,
+      "site_SITE-12": 1.152889193924229
+    },
+    "se_cr0": {
+      "intercept": 19.67397217294339,
+      "treatment": 0.9593894499057359,
+      "visit_4": 21.73626126461736,
+      "visit_8": 22.58757918537735,
+      "visit_12": 23.15415024205808,
+      "treatment_x_visit_4": 1.338047686998948,
+      "treatment_x_visit_8": 1.3652743894733244,
+      "treatment_x_visit_12": 1.3843335609935896,
+      "sbp_baseline_x_visit_2": 0.13271686693831045,
+      "sbp_baseline_x_visit_4": 0.1344127064085675,
+      "sbp_baseline_x_visit_8": 0.1414245010863344,
+      "sbp_baseline_x_visit_12": 0.14655504223922,
+      "stratum_sbp_high": 0.9027758442184297,
+      "stratum_age_old": 0.528161557886213,
+      "site_SITE-02": 1.2297706976923437,
+      "site_SITE-03": 1.0940440319711897,
+      "site_SITE-04": 1.132341414134948,
+      "site_SITE-05": 1.1145645807742344,
+      "site_SITE-06": 1.32820150801945,
+      "site_SITE-07": 1.0776136973084414,
+      "site_SITE-08": 1.150618718048563,
+      "site_SITE-09": 1.1968042142669766,
+      "site_SITE-10": 1.1280671024410034,
+      "site_SITE-11": 1.0730730042230137,
+      "site_SITE-12": 1.1177239761550755
+    },
+    "note": "Not the primary likelihood-based MMRM; estimator-comparison sensitivity only. Cluster-robust SE with CR2 adjustment."
+  }
+}

@@ -1,0 +1,203 @@
+{
+  "dbp": {
+    "endpoint": "DBP",
+    "model": "MMRM_REML_unstructured",
+    "convergence": {
+      "success": true,
+      "message": "CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH",
+      "n_iter": 26
+    },
+    "covariance": [
+      [
+        21.74307413167343,
+        2.5035370633240333,
+        2.3107085317678755,
+        3.0315352972546905
+      ],
+      [
+        2.5035370633240333,
+        24.1644114465763,
+        3.125834907162512,
+        2.20092474934234
+      ],
+      [
+        2.3107085317678755,
+        3.125834907162512,
+        20.400966987451195,
+        6.4157258067949465
+      ],
+      [
+        3.0315352972546905,
+        2.20092474934234,
+        6.4157258067949465,
+        22.42733571275369
+      ]
+    ],
+    "week12_contrast": {
+      "estimate": -2.5127378337,
+      "se": 0.61018431013,
+      "df": 240.6041675438,
+      "t_stat": -4.117,
+      "p_value": 5.2568538349e-05,
+      "ci_95": [
+        -3.7147231674,
+        -1.3107525
+      ],
+      "df_method": "kenward-roger (full, mmrm 0.3.19)"
+    },
+    "marginal_means_week12": {
+      "placebo": {
+        "mean": 91.27527390294118,
+        "se": 0.7753749550470623
+      },
+      "vasotonin": {
+        "mean": 88.7625507721711,
+        "se": 0.768661994328925
+      }
+    },
+    "observed_week12_by_arm": {
+      "0": 119,
+      "1": 121
+    }
+  },
+  "responder": {
+    "endpoint": "Responder (SBP<140 & DBP<90)",
+    "analysis": "Firth penalized logistic regression with marginal standardization and Barnard-Rubin pooling (V2 implementation)",
+    "note": "Firth penalized logistic regression with marginal standardization; Barnard-Rubin pooling with df_complete=255; complete separation detected in all 100 imputations with full covariate model; Firth penalization provides finite unbiased estimates",
+    "n_imputations": 100,
+    "n_iterations": 10,
+    "n_complete_cases_per_imputation": 272,
+    "responder_rates": {
+      "placebo": 0.12176470588235296,
+      "vasotonin": 0.22125
+    },
+    "risk_difference": {
+      "estimate": 0.105777,
+      "se": 0.046752,
+      "ci_95": [
+        0.013659,
+        0.197896
+      ],
+      "df": 229.5,
+      "p_value": 0.024602,
+      "within_var": 0.002012,
+      "between_var": 0.000172,
+      "total_var": 0.002184,
+      "fmi": 0.0875
+    },
+    "odds_ratio": {
+      "estimate": 2.030156,
+      "ci_95": [
+        1.081752,
+        3.810055
+      ],
+      "log_or": 0.708113,
+      "se_log_or": 0.319501,
+      "df": 229.4,
+      "t_stat": 2.216,
+      "p_value": 0.027652,
+      "within_var": 0.0894,
+      "between_var": 0.0076,
+      "total_var": 0.102,
+      "fmi": 0.0876
+    },
+    "missing_by_arm": {
+      "placebo": 17,
+      "vasotonin": 15
+    },
+    "df_complete": 255
+  },
+  "hr": {
+    "endpoint": "HR",
+    "model": "MMRM_REML_unstructured",
+    "convergence": {
+      "success": true,
+      "message": "CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH",
+      "n_iter": 28
+    },
+    "covariance": [
+      [
+        20.982383471035494,
+        0.5881793877885335,
+        0.3615617826946489,
+        0.8350502024520019
+      ],
+      [
+        0.5881793877885335,
+        24.075715320029822,
+        -0.7038238752256888,
+        1.1307440753766573
+      ],
+      [
+        0.3615617826946489,
+        -0.7038238752256888,
+        19.220694081310068,
+        1.5850668174738947
+      ],
+      [
+        0.8350502024520019,
+        1.1307440753766573,
+        1.5850668174738947,
+        21.177602029468556
+      ]
+    ],
+    "week12_contrast": {
+      "estimate": 1.0055,
+      "se": 0.5947,
+      "df": 235.5,
+      "t_stat": 1.691,
+      "p_value": 0.0922,
+      "ci_95": [
+        -0.166,
+        2.177
+      ],
+      "method": "R mmrm 0.3.19 full Kenward-Roger"
+    },
+    "marginal_means_week12": {
+      "placebo": {
+        "mean": 73.09188435547532,
+        "se": 0.6904096689210536
+      },
+      "vasotonin": {
+        "mean": 74.09734400618002,
+        "se": 0.6853150808401413
+      }
+    },
+    "observed_week12_by_arm": {
+      "0": 119,
+      "1": 121
+    }
+  },
+  "multiplicity": {
+    "hierarchy": [
+      {
+        "endpoint": "Primary SBP",
+        "method": "MMRM (R mmrm full KR)",
+        "p_value": 0.00076,
+        "decision": "PASS"
+      },
+      {
+        "endpoint": "Secondary DBP",
+        "method": "MMRM (R mmrm full KR)",
+        "p_value": 5.3e-05,
+        "decision": "PASS"
+      },
+      {
+        "endpoint": "Secondary Responder",
+        "method": "Firth penalized logistic (MI-aware)",
+        "p_value": 0.0246,
+        "decision": "PASS"
+      },
+      {
+        "endpoint": "Secondary HR",
+        "method": "MMRM (R mmrm full KR)",
+        "p_value": 0.0922,
+        "decision": "FAIL"
+      }
+    ],
+    "stopping_rule": "Fixed-sequence at alpha=0.05: stop at first non-significant test",
+    "final_conclusion": "Three endpoints met multiplicity-controlled confirmatory criteria: Primary SBP, Secondary DBP, Secondary Responder. HR failed; hierarchy stops at HR.",
+    "algorithm_verification": "PASS",
+    "note": "Uses authoritative R mmrm Kenward-Roger for SBP/DBP/HR; Firth penalized logistic for responder."
+  }
+}

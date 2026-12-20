@@ -1,0 +1,129 @@
+{
+  "method": "MAR_MI_PMM_MICE_chained_equations",
+  "n_imputations": 100,
+  "n_iterations": 10,
+  "donor_pool_size": 5,
+  "n_missing_sbp_wk12": 32,
+  "n_missing_dbp_wk12": 32,
+  "pooled_estimate_sbp": -3.2954013457965288,
+  "pooled_se_sbp": 1.0589243980605598,
+  "pooled_ci_95_sbp": [
+    -5.381763434339078,
+    -1.2090392572539796
+  ],
+  "df": 231.47457018129148,
+  "within_var": 1.035855590720532,
+  "between_var": 0.08461909909642276,
+  "total_var": 1.121320880807919,
+  "fmi": 0.08409799470615928,
+  "relative_efficiency": 0.9991597267059287,
+  "cache_key": "d7978451680de8ecfb18b5d2d2853618",
+  "cache_used": false,
+  "convergence_diagnostics": {
+    "sbp_wk2": {
+      "r_hat": 1.0214662721512753,
+      "monte_carlo_error": 0.2288443490983089,
+      "between_chain_var": 5.236973611422867,
+      "within_chain_var": 3.652173401920442,
+      "trace_means_last": [
+        146.62222222222223,
+        146.29999999999998,
+        144.5111111111111,
+        145.0222222222222,
+        144.4333333333333
+      ]
+    },
+    "sbp_wk4": {
+      "r_hat": 1.0175283353216746,
+      "monte_carlo_error": 0.1523083522525201,
+      "between_chain_var": 2.3197834165877746,
+      "within_chain_var": 1.7137384418402757,
+      "trace_means_last": [
+        147.10625,
+        145.38125,
+        145.49375,
+        145.35000000000002,
+        147.31875000000002
+      ]
+    },
+    "sbp_wk8": {
+      "r_hat": 1.0494357744210459,
+      "monte_carlo_error": 0.18682830312644874,
+      "between_chain_var": 3.4904814849108217,
+      "within_chain_var": 1.7338369101508917,
+      "trace_means_last": [
+        143.7722222222222,
+        144.48333333333332,
+        143.46666666666667,
+        145.14444444444445,
+        144.81666666666666
+      ]
+    },
+    "sbp_wk12": {
+      "r_hat": 1.0418555414244208,
+      "monte_carlo_error": 0.14945570592473056,
+      "between_chain_var": 2.2337008033459544,
+      "within_chain_var": 1.2043918055555545,
+      "trace_means_last": [
+        145.296875,
+        145.27187500000002,
+        144.278125,
+        143.90625,
+        143.94062499999998
+      ]
+    },
+    "dbp_wk2": {
+      "r_hat": 1.0035333407870324,
+      "monte_carlo_error": 0.15192213927221884,
+      "between_chain_var": 2.3080336401047457,
+      "within_chain_var": 2.1554460356652934,
+      "trace_means_last": [
+        90.86666666666667,
+        92.4,
+        89.52222222222223,
+        93.21111111111111,
+        89.84444444444443
+      ]
+    },
+    "dbp_wk4": {
+      "r_hat": 1.0129337673132217,
+      "monte_carlo_error": 0.12980314548381977,
+      "between_chain_var": 1.6848856577493683,
+      "within_chain_var": 1.336841436631944,
+      "trace_means_last": [
+        90.575,
+        89.54374999999999,
+        90.78125,
+        91.35625,
+        90.48750000000001
+      ]
+    },
+    "dbp_wk8": {
+      "r_hat": 1.0045773908046665,
+      "monte_carlo_error": 0.10719615139569645,
+      "between_chain_var": 1.1491014874049075,
+      "within_chain_var": 1.052524626200275,
+      "trace_means_last": [
+        90.9,
+        91.2388888888889,
+        90.42777777777778,
+        91.65,
+        91.43333333333334
+      ]
+    },
+    "dbp_wk12": {
+      "r_hat": 1.0275652964175448,
+      "monte_carlo_error": 0.09884212077755293,
+      "between_chain_var": 0.9769764839804362,
+      "within_chain_var": 0.6267071245659719,
+      "trace_means_last": [
+        91.703125,
+        91.36875,
+        91.60312499999999,
+        90.43125,
+        90.15
+      ]
+    }
+  },
+  "note": "V2 SAP-conformant: Genuine MICE with chained equations, PMM with stochastic donor selection from pool, parameter uncertainty, longitudinal conditioning, convergence diagnostics."
+}

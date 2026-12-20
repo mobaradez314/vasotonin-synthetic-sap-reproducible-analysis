@@ -1,0 +1,47 @@
+[
+  {
+    "historical_ci": [
+      -5.356473747095636,
+      -1.4215247937806723
+    ],
+    "authoritative_ci": [
+      -5.3474423716,
+      -1.430543581
+    ],
+    "endpoint_displacement_pt": [
+      0.18216284374699016,
+      0.18190893821383963
+    ],
+    "status": "historical vector geometry retained; not exact"
+  },
+  {
+    "historical_ci": [
+      -5.322794169340347,
+      -1.3329804723700278
+    ],
+    "authoritative_ci": [
+      -5.322794169340347,
+      -1.3329804723700278
+    ],
+    "endpoint_displacement_pt": [
+      0.0,
+      0.0
+    ],
+    "status": "historical vector geometry retained; not exact"
+  },
+  {
+    "historical_ci": [
+      -3.72299049240336,
+      -1.3024803237989415
+    ],
+    "authoritative_ci": [
+      -3.7147231674,
+      -1.3107525
+    ],
+    "endpoint_displacement_pt": [
+      0.16675194531777623,
+      0.1668497939753493
+    ],
+    "status": "historical vector geometry retained; not exact"
+  }
+]

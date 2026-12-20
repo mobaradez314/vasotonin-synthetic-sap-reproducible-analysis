@@ -1,0 +1,41 @@
+{
+  "method": "fixed_sequence",
+  "alpha": 0.05,
+  "hierarchy": [
+    {
+      "endpoint": "Primary SBP (MMRM - R mmrm full KR)",
+      "p_value": 0.00076,
+      "tested": true,
+      "significant": true,
+      "reason": "Tested in sequence per SAP \u00a78.1"
+    },
+    {
+      "endpoint": "Secondary DBP (MMRM - R mmrm full KR)",
+      "p_value": 5.3e-05,
+      "tested": true,
+      "significant": true,
+      "reason": "Tested in sequence per SAP \u00a78.1"
+    },
+    {
+      "endpoint": "Secondary Responder (Firth penalized logistic - MI-aware)",
+      "p_value": 0.024602,
+      "tested": true,
+      "significant": true,
+      "reason": "Tested in sequence per SAP \u00a78.1"
+    },
+    {
+      "endpoint": "Secondary HR (MMRM - R mmrm full KR)",
+      "p_value": 0.0922,
+      "tested": true,
+      "significant": false,
+      "reason": "Tested but not significant at \u03b1=0.05"
+    }
+  ],
+  "final_inference": {
+    "primary_sbp_mmr": "CONFIRMATORY (p=0.00076)",
+    "secondary_dbp": "CONFIRMATORY (p=0.000053)",
+    "secondary_responder": "CONFIRMATORY (p=0.0246)",
+    "secondary_hr": "NOT SIGNIFICANT (p=0.0922, tested)",
+    "mar_mi_sbp": "SUPPORTING SENSITIVITY ANALYSIS (p=0.0012, not a separate confirmatory gate)"
+  }
+}
